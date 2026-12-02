@@ -43,3 +43,16 @@ En pantallas de celular (≤760 px) la app cambia sola a modo aplicativo:
 
 El archivo único `UCI_Occidente_3D_Avatares_v7_Abrir.html` también trae el modo móvil (sin instalación/offline).
 Los datos siguen guardándose solo en el navegador de cada dispositivo: lo que registres en el celular no se sincroniza con el PC (usa Exportar/Importar respaldo).
+
+## v8.3 — navegación fácil y consolidado descargable
+
+- **Pantalla de inicio** con 4 accesos grandes: Ver las UCI en 3D, Costo por paciente, Inventario y Descargar informes.
+- **Lenguaje sencillo** en toda la app (sin «JSON», «kardex», «vóxel», etc.). Los términos técnicos quedan solo en los CSV avanzados.
+- **Inventario simplificado**: 5 pestañas a la vista (Existencias, Pedir insumos, Consumo por cama, Consumo del área, Informes) y el resto en «⋯ Más opciones» (entradas y traslados, proyección, insumos por tipo de paciente, copia de seguridad).
+- **Recorrido guiado** de 6 pasos la primera vez que se abre el 3D; se repite desde «?» (computador) o «Más → Recorrido guiado» (celular).
+- **Ayudas ⓘ** junto a las cifras, aviso «✓ Guardado en este equipo» y botones de 44 px en pantallas táctiles.
+- **Descargar consolidado** (botón arriba, en Inicio, en Inventario → Informes y en «Más» del celular): elige UCI y período, y descarga
+  - **Excel (.xlsx)** con 9 hojas: Resumen, Costo por UCI, Costo por tipo de paciente, Costo por cama, Existencias hoy, Pedidos, Consumos por UCI, Entradas y salidas, Insumos sin precio. Se genera en el navegador, sin librerías.
+  - **PDF / Imprimir**: resumen de 1 a 3 páginas (elegir «Guardar como PDF» en la ventana de impresión).
+- El consolidado usa los datos guardados en **este** navegador (una sola persona).
+- Código nuevo en `app/guia.js` y `app/guia.css`.

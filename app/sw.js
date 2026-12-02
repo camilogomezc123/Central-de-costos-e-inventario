@@ -1,6 +1,6 @@
 /* Service worker UCI Occidente 3D: funciona sin conexión. Sube la versión al cambiar archivos. */
-const CACHE="uci3d-v8.2";
-const FILES=["./","./index.html","./style.css","./inventario.css","./mobile.css","./data.js","./inventario_seed.js","./avatares.js","./engine.js","./inventario.js","./app.js","./mobile.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
+const CACHE="uci3d-v8.3";
+const FILES=["./","./index.html","./style.css","./inventario.css","./mobile.css","./guia.css","./data.js","./inventario_seed.js","./avatares.js","./engine.js","./inventario.js","./app.js","./mobile.js","./guia.js","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;

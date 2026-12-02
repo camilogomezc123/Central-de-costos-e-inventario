@@ -1,0 +1,149 @@
+/* UCI Occidente 3D · Navegación amigable, recorrido guiado y consolidado */
+
+/* ---- Lectura más cómoda: textos algo más grandes ---- */
+.stat-label{font-size:12px;display:flex;align-items:center;gap:6px}
+.tab{font-size:13px}
+.unit-button .unit-name{font-size:13px}
+.inv-btn{font-size:12.5px;padding:10px 14px}
+.inv-table table,.matrix-table{font-size:12.5px}
+.inv-note{font-size:12.5px}
+.inv-help{font-size:12px}
+.inv-tabs button{font-size:13px}
+.break-label,.break-value{font-size:12px}
+.cost-subline,.reference-strip,.reference-note{font-size:11px}
+.scene-help{font-size:11.5px}
+.profile-chip{font-size:11.5px}
+.panel-top p,.pending-alert p{font-size:12px}
+
+/* ---- Botón principal de descarga y ayuda ---- */
+.cons-top{background:#55e0cb;color:#06232d;border:0;border-radius:10px;padding:10px 16px;font-weight:800;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px #55e0cb33}
+.cons-top:hover{filter:brightness(1.08)}
+.side-cons{width:100%;margin-top:4px;background:#1d5c63;border-color:#4aa8a3;color:#eafffb;font-size:12px}
+.icon-button{width:38px;height:38px;font-size:16px}
+
+/* ---- Ayudas ⓘ ---- */
+.info-i{display:inline-grid;place-items:center;width:18px;height:18px;min-height:0!important;padding:0;border-radius:50%;border:1px solid #4c7f93;background:#123247;color:#9fe9da;font:700 11px/1 Georgia,serif;font-style:italic;cursor:pointer;flex:0 0 auto;vertical-align:middle}
+.info-i:hover,.info-i:focus-visible{background:#1d5466;color:#fff;outline:none}
+.ui-info-pop{position:fixed;z-index:120;background:#f4fbfd;color:#0b2433;border-radius:10px;padding:11px 13px;font-size:13px;line-height:1.45;box-shadow:0 12px 34px #000a}
+
+/* ---- Aviso «Guardado» ---- */
+.ui-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;z-index:130;background:#123f3a;border:1px solid #3fc9a8;color:#c9fff0;padding:11px 18px;border-radius:999px;font-weight:700;font-size:13px;box-shadow:0 10px 30px #0008;transition:opacity .2s,transform .2s;pointer-events:none}
+.ui-toast.show{opacity:1;transform:translate(-50%,0)}
+@media(max-width:760px){.ui-toast{bottom:calc(80px + env(safe-area-inset-bottom))}}
+
+.m-sheet-card button[hidden]{display:none!important}
+
+/* ---- Inicio ---- */
+.home{padding:6px 0 10px}
+.home-hero{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+.home-hero h2{font-size:clamp(22px,2.4vw,30px);margin:6px 0 6px;letter-spacing:-.02em}
+.home-hero p{margin:0;color:#a9c2d1;font-size:14px}
+.home-guide{background:#123f47;border:1px solid #3fa59b;color:#bff8ec;border-radius:999px;padding:11px 18px;font-weight:750;font-size:13.5px;cursor:pointer}
+.home-guide:hover{background:#18525a}
+.home-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.home-card{display:flex;flex-direction:column;align-items:flex-start;gap:10px;text-align:left;padding:22px 20px;min-height:190px;border-radius:16px;border:1px solid #2c5367;background:linear-gradient(150deg,#123049,#0d2336);color:#e9f6ff;cursor:pointer;font:inherit;transition:transform .15s,border-color .15s,background .15s}
+.home-card:hover,.home-card:focus-visible{transform:translateY(-2px);border-color:#5bedd4;background:linear-gradient(150deg,#16405a,#0f2a40);outline:none}
+.home-card .ico{font-size:38px;line-height:1}
+.home-card b{font-size:18px}
+.home-card span{color:#a7c0cf;font-size:13.5px;line-height:1.45}
+.home-card .go{margin-top:auto;color:#5bedd4;font-weight:800;font-size:13px}
+.home-card.primary{border-color:#3fa59b;background:linear-gradient(150deg,#145055,#0e2f3c)}
+.home-tips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.home-tips div{background:#0e2537;border:1px solid #23435a;border-radius:12px;padding:13px 15px;color:#a9c3d2;font-size:13px;line-height:1.5}
+.home-tips b{color:#e2f5ff}
+@media(max-width:1120px){.home-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-tips{grid-template-columns:1fr}}
+@media(max-width:760px){.home-hero{margin-bottom:12px}.home-hero h2{font-size:22px}.home-guide{width:100%}.home-grid{gap:10px}.home-card{min-height:150px;padding:16px 14px}.home-card .ico{font-size:32px}.home-card b{font-size:16px}.home-card span{font-size:13px}.home-card .go{display:none}}
+.patient-panel.flash{animation:uiFlash 1.4s ease}
+@keyframes uiFlash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 4px #5bedd4aa}}
+
+/* ---- Detalle técnico plegable ---- */
+details.tech{margin-top:8px}
+details.tech summary{cursor:pointer;color:#f7cf89;font-size:11.5px;font-weight:700}
+details.tech p{font-size:11px!important;opacity:.9}
+
+/* ---- Inventario: «Más opciones» ---- */
+.inv-more-toggle{border-style:dashed!important}
+.inv-more{display:contents}
+.inv-more[hidden]{display:none}
+.inv-loc-label{display:flex;align-items:center;gap:8px;color:#a8c4d3;font-size:12.5px;font-weight:700}
+.cons-cta{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(120deg,#14505a,#0f3346);border:1px solid #3fa59b;border-radius:14px;padding:16px 18px;margin:12px 0}
+.cons-cta strong{font-size:16px}
+.cons-cta p{margin:5px 0 0;color:#bfe3e4;font-size:13px}
+.inv-adv{margin:12px 0;border:1px solid #2c4d61;border-radius:12px;padding:10px 14px;background:#0f283a}
+.inv-adv summary{cursor:pointer;color:#a8c4d3;font-weight:700;font-size:13px}
+
+/* ---- Ventana del consolidado ---- */
+.cons-modal{max-width:520px}
+.cons-modal h2{margin:6px 0 4px}
+.cons-modal>p{margin:0 0 14px;font-size:13.5px!important;line-height:1.5!important}
+.cons-field{display:block;margin:14px 0;color:#cfe4ee;font-weight:700;font-size:13.5px}
+.cons-field select,.cons-field input[type=date]{display:block;width:100%;margin-top:7px;padding:11px;background:#0a1c2e;border:1px solid #3d6376;border-radius:9px;color:#eef8fd;font:inherit;font-weight:500}
+.cons-periods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cons-periods label{display:flex;align-items:center;gap:8px;padding:11px 12px;border:1px solid #33586d;border-radius:10px;background:#0f2a3e;font-weight:600;font-size:13px;cursor:pointer}
+.cons-periods input{accent-color:#55e0cb;width:17px;height:17px}
+.cons-periods label:has(input:checked){border-color:#55e0cb;background:#134650}
+.cons-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cons-dates[hidden]{display:none}
+.cons-formats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.cons-formats button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 10px;border-radius:12px;border:1px solid #3fa59b;background:#14505a;color:#eafffb;font:inherit;font-weight:800;font-size:15px;cursor:pointer}
+.cons-formats button small{font-weight:500;font-size:11.5px;color:#bfe3e4}
+.cons-formats button:hover{filter:brightness(1.12)}
+.cons-formats .ico{font-size:28px}
+.cons-error{color:#ffb4b4;font-size:13px;min-height:1em;margin:8px 0 0}
+.cons-foot{font-size:12px!important;color:#9db8c6!important;line-height:1.5!important;margin:12px 0 0!important}
+.help-steps{margin:10px 0 0;padding-left:22px;color:#d4e7f0;font-size:14px;line-height:1.6}
+.help-steps li{margin-bottom:6px}
+.help-note{font-size:12.5px!important;line-height:1.55!important;background:#0f2a3e;border-radius:10px;padding:10px 12px;margin-top:12px}
+.modal-cta{gap:10px;flex-wrap:wrap}
+.modal-cta .ghost{background:transparent!important;color:#9fe9da!important;border:1px solid #3fa59b!important}
+
+/* ---- Recorrido guiado ---- */
+.ui-guide{position:fixed;inset:0;z-index:110}
+.ui-guide[hidden]{display:none}
+.ui-guide-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 9999px rgba(2,10,18,.72);outline:3px solid #5bedd4;transition:all .25s ease;pointer-events:none}
+.ui-guide-card{position:fixed;max-height:calc(100dvh - 32px);overflow:auto;background:#f4fbfd;color:#0b2433;border-radius:16px;padding:16px 16px 12px;box-shadow:0 18px 50px #000b;transition:top .25s,left .25s}
+.ui-guide-count{color:#1f6f78;font-weight:800;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.ui-guide-card h3{margin:5px 0 6px;font-size:18px}
+.ui-guide-card p{margin:0 0 12px;font-size:14px;line-height:1.5;color:#2a4553}
+.ui-guide-actions{display:flex;gap:8px;align-items:center}
+.ui-guide-actions span{flex:1}
+.ui-guide-actions button{border:0;border-radius:10px;padding:10px 15px;font:inherit;font-weight:800;font-size:13.5px;cursor:pointer;background:#1f6f78;color:#fff}
+.ui-guide-actions .ghost{background:transparent;color:#1f6f78}
+.ui-guide-actions [hidden]{display:none}
+
+/* ---- Pantallas táctiles: botones de 44 px ---- */
+@media(pointer:coarse){
+  button:not(.info-i):not(.bed-label):not(.avatar-choice),.tab,.inv-btn,.secondary-button,select,
+  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),label.inv-btn{min-height:44px}
+  .inv-check input,.inv-supports input,input[type=checkbox]{width:22px;height:22px}
+  .info-i{width:24px;height:24px;font-size:13px}
+}
+
+/* ---- Informe para imprimir / guardar como PDF ---- */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body.printing{background:#fff!important;color:#111!important;padding:0!important;min-height:0!important}
+  body.printing #printArea footer{display:block!important}
+  #printArea th.n{text-align:right}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing #printArea{display:block;font:10.5pt/1.4 "Segoe UI",Arial,sans-serif;color:#111}
+  #printArea header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #1f6f78;padding-bottom:6px;margin-bottom:10px}
+  #printArea h1{font-size:17pt;margin:0;color:#0b4f5c}
+  #printArea header p{margin:3px 0 0;color:#333}
+  #printArea .gen{font-size:9pt;color:#555}
+  #printArea .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0 4px}
+  #printArea .k{border:1px solid #bcd;border-radius:6px;padding:6px 8px}
+  #printArea .k small{display:block;color:#555;font-size:8.5pt}
+  #printArea .k b{font-size:13pt;color:#0b4f5c}
+  #printArea h2{font-size:12pt;color:#0b4f5c;margin:14px 0 5px;break-after:avoid}
+  #printArea h3{font-size:10.5pt;margin:8px 0 4px}
+  #printArea table{width:100%;border-collapse:collapse;break-inside:auto}
+  #printArea tr{break-inside:avoid}
+  #printArea th{background:#1f6f78!important;color:#fff!important;text-align:left;padding:4px 6px;font-size:9pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printArea td{border-bottom:1px solid #d5dde2;padding:3.5px 6px;font-size:9.5pt}
+  #printArea td.n{text-align:right;font-variant-numeric:tabular-nums}
+  #printArea table.small td,#printArea table.small th{font-size:8.5pt}
+  #printArea .muted{color:#777;font-style:italic}
+  #printArea footer{margin-top:14px;border-top:1px solid #bbb;padding-top:6px;font-size:8.5pt;color:#444;text-align:left}
+}

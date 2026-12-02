@@ -11,97 +11,131 @@
   <link rel="icon" type="image/png" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="theme-color" content="#071727" />
-  <title>UCI Occidente 3D · Simulador de costo paciente-día</title>
-  <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./inventario.css" /><link rel="stylesheet" href="./mobile.css" />
+  <title>UCI Occidente 3D · Costos e inventario</title>
+  <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./inventario.css" /><link rel="stylesheet" href="./mobile.css" /><link rel="stylesheet" href="./guia.css" />
 </head>
 <body>
 <div class="app-shell">
-  <aside class="sidebar" aria-label="Navegación de unidades">
+  <aside class="sidebar" aria-label="Elegir UCI">
     <div class="brand">
       <div class="brand-logo"><svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M7 24h9l5-12 7 23 5-11h8" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 9h30M9 39h30" opacity=".3" stroke="currentColor" stroke-width="2"/></svg></div>
-      <div><strong>UCI OCCIDENTE</strong><small>LABORATORIO DE COSTOS · 3D</small></div>
+      <div><strong>UCI OCCIDENTE</strong><small>COSTOS E INVENTARIO</small></div>
     </div>
-    <div class="side-head">EXPLORAR UNIDADES <span id="unitTotal">74 CAMAS</span></div>
+    <div class="side-head">ELIGE UNA UCI <span id="unitTotal">74 CAMAS</span></div>
     <nav id="unitList" class="unit-list"></nav>
     <div class="side-foot">
-      <span class="pulse"><span class="pulse-dot"></span> Simulador local activo</span>
-      <p>Datos referenciales 2026. Sin pacientes reales ni información personal.</p>
-      <button id="exportBtn" class="secondary-button" type="button">↓ Exportar escenario JSON</button>
+      <span class="pulse"><span class="pulse-dot"></span> Tus datos se guardan en este equipo</span>
+      <p>Cifras de referencia 2026. No contiene pacientes reales ni datos personales.</p>
+      <button class="secondary-button side-cons" type="button" data-cons>📥 Descargar consolidado</button>
     </div>
   </aside>
 
   <main class="main">
     <header class="topbar">
-      <div class="headline"><div class="eyebrow">TORRE DE CONTROL / MODELO ECONÓMICO</div><h1>UCI en <span>3D</span> <span class="headline-dot">·</span> Costos por paciente</h1><p>Recorre las camas, selecciona un paciente y descubre cómo se construye su costo diario.</p></div>
-      <div class="top-actions"><span class="pill subtle"><span class="live-dot"></span> Interactivo</span><button id="helpBtn" type="button" class="icon-button" title="Cómo usar">?</button></div>
+      <div class="headline"><div class="eyebrow">UCI OCCIDENTE · COSTOS E INVENTARIO</div><h1>UCI en <span>3D</span> <span class="headline-dot">·</span> Costos por paciente</h1><p>Recorre las camas, toca un paciente y mira cuánto cuesta su día.</p></div>
+      <div class="top-actions"><button id="consTop" type="button" class="cons-top" data-cons>📥 Descargar consolidado</button><button id="helpBtn" type="button" class="icon-button" title="Ayuda" aria-label="Ayuda">?</button></div>
     </header>
 
-    <div class="nav-tabs" role="tablist" aria-label="Vistas del simulador">
-      <button class="tab active" data-view="tour" role="tab" aria-selected="true">◫ <span>Recorrido 3D</span></button>
-      <button class="tab" data-view="inputs" role="tab" aria-selected="false">▤ <span>Matriz de consumos</span></button>
-      <button class="tab" data-view="inventory" role="tab" aria-selected="false">▤ <span>Inventario y bodega</span></button>
-      <button class="tab" data-view="method" role="tab" aria-selected="false">⌁ <span>Metodología</span></button>
+    <div class="nav-tabs" role="tablist" aria-label="Secciones">
+      <button class="tab active" data-view="home" role="tab" aria-selected="true">🏠 <span>Inicio</span></button>
+      <button class="tab" data-view="tour" role="tab" aria-selected="false">🧊 <span>Recorrido 3D</span></button>
+      <button class="tab" data-view="inventory" role="tab" aria-selected="false">📦 <span>Inventario</span></button>
+      <button class="tab" data-view="inputs" role="tab" aria-selected="false">💲 <span>Precios de insumos</span></button>
+      <button class="tab" data-view="method" role="tab" aria-selected="false">📘 <span>Cómo se calcula</span></button>
       <div class="tabs-filler"></div><span class="subtitle-pill" id="selectedUnitBadge">NEURO · 8 CAMAS</span>
     </div>
 
-    <section id="tourView" class="tour-layout view-section">
+    <section id="homeView" class="view-section home">
+      <div class="home-hero"><div><div class="eyebrow">BIENVENIDO</div><h2>¿Qué quieres hacer hoy?</h2><p>Toca una opción. Siempre puedes volver aquí con «Inicio».</p></div><button id="homeGuide" type="button" class="home-guide">▶ Ver recorrido guiado (1 minuto)</button></div>
+      <div class="home-grid">
+        <button type="button" class="home-card" data-home="tour"><span class="ico">🏥</span><b>Ver las UCI en 3D</b><span>Recorre las camas de cada unidad y mira qué paciente hay en cada una.</span><span class="go">Abrir →</span></button>
+        <button type="button" class="home-card" data-home="cost"><span class="ico">💰</span><b>Costo por paciente</b><span>Mira cuánto cuesta un día de una cama y de dónde sale ese valor.</span><span class="go">Abrir →</span></button>
+        <button type="button" class="home-card" data-home="inventory"><span class="ico">📦</span><b>Inventario</b><span>Existencias de bodega, pedidos a bodega y consumo de cada cama.</span><span class="go">Abrir →</span></button>
+        <button type="button" class="home-card primary" data-home="download"><span class="ico">📥</span><b>Descargar informes</b><span>Un consolidado con costos, existencias, pedidos y consumos en Excel o PDF.</span><span class="go">Descargar →</span></button>
+      </div>
+      <div class="home-tips">
+        <div><b>💾 Se guarda solo.</b> Lo que registras queda en este equipo y navegador. Para pasarlo a otro equipo usa «Guardar copia de seguridad» en Inventario.</div>
+        <div><b>ⓘ ¿Qué significa?</b> Toca la <i>i</i> junto a cualquier cifra para ver una explicación corta.</div>
+        <div><b>📊 Cifras de referencia.</b> Los costos son estimados y solo suman lo que ya tiene precio. No es contabilidad auditada.</div>
+      </div>
+    </section>
+
+    <section id="tourView" class="tour-layout view-section" hidden>
       <div class="stage-area">
         <div class="stats-grid">
-          <div class="stat"><div class="stat-label">Camas de la unidad</div><div class="stat-value" id="kpiBeds">8 <span>camas</span></div></div>
-          <div class="stat"><div class="stat-label">Ocupación simulada</div><div class="stat-value" id="kpiOcc">95<span>%</span></div></div>
-          <div class="stat"><div class="stat-label">Dotación asistencial/día</div><div class="stat-value" id="kpiStaff">—</div></div>
-          <div class="stat"><div class="stat-label">Costo conocido / paciente</div><div class="stat-value emphasis" id="kpiCost">—</div></div>
+          <div class="stat"><div class="stat-label">Camas de la unidad <button type="button" class="info-i" data-info="Número de camas que tiene esta UCI.">i</button></div><div class="stat-value" id="kpiBeds">8 <span>camas</span></div></div>
+          <div class="stat"><div class="stat-label">Ocupación (supuesta) <button type="button" class="info-i" data-info="Porcentaje de camas ocupadas que se usa para el cálculo. No es la ocupación real del día; puedes cambiarla en «Cómo se calcula».">i</button></div><div class="stat-value" id="kpiOcc">95<span>%</span></div></div>
+          <div class="stat"><div class="stat-label">Personal por paciente/día <button type="button" class="info-i" data-info="Lo que cuesta al día el personal (enfermería, auxiliares, fisioterapia y médico intensivista) repartido entre los pacientes de la UCI.">i</button></div><div class="stat-value" id="kpiStaff">—</div></div>
+          <div class="stat"><div class="stat-label">Costo estimado por paciente/día <button type="button" class="info-i" data-info="Suma del personal y de los insumos que ya tienen precio para la cama seleccionada. No es el costo total: faltan medicamentos, laboratorio y otros servicios.">i</button></div><div class="stat-value emphasis" id="kpiCost">—</div></div>
         </div>
         <div class="viewport-wrap" id="viewportWrap">
-          <canvas id="scene" aria-label="Entorno tridimensional interactivo de cubículos de UCI"></canvas>
-          <div id="sceneLabels" class="scene-labels" aria-label="Seleccionar cubículo"></div>
-          <div class="viewport-top"><div><span class="world-label">◉ ESCENA 3D INTERACTIVA</span><h2 id="sceneTitle">UCI Neurovascular</h2><small>Selecciona un cubículo para abrir su ficha</small></div><div class="voxel-badge">VÓXEL <span>●</span> WEBGL</div></div>
-          <div class="viewport-bottom"><div class="scene-help"><span class="help-icon">✋</span> Arrastra para girar <span class="dot-separator">·</span> Rueda para acercar <span class="dot-separator">·</span> Clic para entrar</div><div class="camera-controls"><button id="zoomOut" title="Alejar" type="button">−</button><button id="zoomIn" title="Acercar" type="button">+</button><button id="resetCamera" type="button">↺ <span>Vista general</span></button></div></div>
-          <div id="webglWarning" class="webgl-warning" hidden>Tu navegador no admite WebGL. Abre esta página en Chrome, Edge o Firefox actualizado.</div>
+          <canvas id="scene" aria-label="Vista en 3D de las camas de la UCI"></canvas>
+          <div id="sceneLabels" class="scene-labels" aria-label="Seleccionar cama"></div>
+          <div class="viewport-top"><div><span class="world-label">RECORRIDO DE LA UNIDAD</span><h2 id="sceneTitle">UCI Neurovascular</h2><small>Toca una cama para ver su paciente y su costo</small></div></div>
+          <div class="viewport-bottom"><div class="scene-help"><span class="help-icon">✋</span> Arrastra para girar <span class="dot-separator">·</span> Usa + y − para acercar <span class="dot-separator">·</span> Toca una cama para elegirla</div><div class="camera-controls"><button id="zoomOut" title="Alejar" aria-label="Alejar" type="button">−</button><button id="zoomIn" title="Acercar" aria-label="Acercar" type="button">+</button><button id="resetCamera" type="button">↺ <span>Ver todo</span></button></div></div>
+          <div id="webglWarning" class="webgl-warning" hidden>Tu navegador no puede mostrar la vista 3D. Abre esta página en Chrome, Edge o Firefox actualizado.</div>
         </div>
         <div class="bottom-bar">
-          <div class="bottom-left"><strong>PERFILES DISPONIBLES</strong><span>Clic sobre un color o cama</span></div>
+          <div class="bottom-left"><strong>TIPO DE PACIENTE</strong><span>Elige uno para la cama seleccionada</span></div>
           <div class="profiles-line" id="profileLegend"></div>
         </div>
       </div>
 
       <aside class="patient-panel" aria-live="polite">
-        <div class="panel-top"><div class="patient-eyebrow"><span class="patient-dot" id="patientDot"></span> PACIENTE SIMULADO · <span id="patientRoom">CUBÍCULO 01</span></div><h2 id="patientName">Crítico ventilado TOT</h2><p id="patientDesc">Ventilación mecánica invasiva por tubo orotraqueal.</p></div>
+        <div class="panel-top"><div class="patient-eyebrow"><span class="patient-dot" id="patientDot"></span> PACIENTE DE EJEMPLO · <span id="patientRoom">CAMA 01</span></div><h2 id="patientName">Crítico ventilado TOT</h2><p id="patientDesc">Ventilación mecánica invasiva por tubo orotraqueal.</p></div>
         <div class="patient-voxel-frame"><div class="voxel-person" id="voxelPerson"><div class="pixel-pillow"></div><div class="pixel-head"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="mouth"></i></div><div class="pixel-hair"></div><div class="pixel-body"></div><div class="pixel-arms"></div><div class="pixel-blanket"></div><div class="pixel-device" id="pixelDevice"></div><div class="pixel-monitor"><b>♥ 96</b><span>▁▁╱╲▂╱╲▁</span></div></div><span id="patientStatus" class="frame-status">VM INVASIVA</span></div>
-        <div class="profile-selector"><label for="profileSelect">Tipo de paciente en este cubículo</label><select id="profileSelect"></select></div>
-        <button id="openPatientInventory" class="open-matrix" type="button" style="margin:9px 0 13px">📦 Insumos de esta cama · Ver inventario <span>↗</span></button>
-        <div class="cost-card"><div class="cost-label">COSTO POR PACIENTE · 24 HORAS</div><div class="cost-value" id="patientCost">$0</div><div class="cost-subline">Subtotal conocido — <strong>no es costo total</strong></div><div class="reference-strip"><span>Referencia facturada histórica/día</span><strong id="patientBilled">—</strong></div><div class="reference-note">No es margen: faltan costos y reconocimiento efectivo.</div></div>
-        <div class="cost-section-heading"><strong>¿DE DÓNDE SALE EL COSTO?</strong><button id="editAssumptions" type="button">Editar supuestos ↗</button></div>
+        <div class="profile-selector"><label for="profileSelect">Tipo de paciente en esta cama</label><select id="profileSelect"></select></div>
+        <button id="openPatientInventory" class="open-matrix" type="button" style="margin:9px 0 13px">📦 Insumos de esta cama <span>↗</span></button>
+        <div class="cost-card"><div class="cost-label">COSTO ESTIMADO DE UN DÍA <button type="button" class="info-i" data-info="Lo que cuesta un día (24 horas) de esta cama: personal más los insumos que ya tienen precio. Es un valor parcial, no el costo total.">i</button></div><div class="cost-value" id="patientCost">$0</div><div class="cost-subline">Solo suma lo que ya tiene precio — <strong>no es el costo total</strong></div><div class="reference-strip"><span>Lo que se facturaba por día (referencia)</span><strong id="patientBilled">—</strong></div><div class="reference-note">No lo compares como ganancia: aún faltan costos por incluir.</div></div>
+        <div class="cost-section-heading"><strong>¿DE DÓNDE SALE EL COSTO?</strong><button id="editAssumptions" type="button">Cambiar valores ↗</button></div>
         <div class="breakdown" id="breakdown"></div>
-        <div class="pending-alert"><span>!</span><div><strong>Costeo parcial</strong><p id="pendingNote">Varios insumos aún no tienen precio. Medicamentos, laboratorios y otros servicios no están incluidos.</p></div></div>
-        <button class="open-matrix" id="openMatrixBtn" type="button">Ver todos los insumos y editar precios <span>↗</span></button>
+        <div class="pending-alert"><span>!</span><div><strong>Este costo está incompleto</strong><p id="pendingNote">Varios insumos aún no tienen precio. Medicamentos, laboratorios y otros servicios no están incluidos.</p><details class="tech"><summary>Ver detalle técnico</summary><p id="pendingTech"></p></details></div></div>
+        <button class="open-matrix" id="openMatrixBtn" type="button">Ver y completar precios de insumos <span>↗</span></button>
       </aside>
     </section>
 
     <section id="inputsView" class="view-section inner-page" hidden>
-      <div class="inner-title"><div><div class="eyebrow">COSTEO DIRECTO / PDF + EXCEL</div><h2>Matriz editable de insumos</h2><p>Cambia un precio unitario. El costo de los pacientes se actualiza inmediatamente y se guarda en este navegador.</p></div><div class="completion" id="completionStatus">6 / 53 CON PRECIO</div></div>
-      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="all">Todos los insumos</option><option value="pending">Solo pendientes</option><option value="priced">Con precio</option></select><button id="restorePrices" type="button" class="secondary-button">Restaurar precios originales</button></div>
-      <div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo del PDF</th><th>TOT</th><th>TQT</th><th>Vasoactivo</th><th>Estable</th><th>Piso</th><th>Precio unitario (COP)</th><th>Estado</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
-      <div class="matrix-second"><div><div class="eyebrow">MÓDULO DE VENTILACIÓN MECÁNICA</div><h3>Insumos específicos y periodicidad</h3><p>Los ítems que sustituyen cantidades del PDF no se suman dos veces. Los que son nuevos se integran únicamente cuando tienen precio.</p></div><div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo ventilación</th><th>Equivalente por día</th><th>Tratamiento</th><th>Precio (COP)</th></tr></thead><tbody id="vmBody"></tbody></table></div></div>
+      <div class="inner-title"><div><div class="eyebrow">PRECIOS DE INSUMOS</div><h2>Precios de los insumos</h2><p>Escribe el precio por unidad de cada insumo. El costo de los pacientes se actualiza al instante y queda guardado en este equipo. Las columnas muestran cuántas unidades usa al día cada tipo de paciente.</p></div><div class="completion" id="completionStatus">6 / 53 CON PRECIO</div></div>
+      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="all">Todos los insumos</option><option value="pending">Solo los que faltan por precio</option><option value="priced">Solo los que tienen precio</option></select><button id="restorePrices" type="button" class="secondary-button">Volver a los precios originales</button></div>
+      <div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo</th><th>Ventilado TOT</th><th>Ventilado TQT</th><th>Con vasopresor</th><th>Estable</th><th>Para piso</th><th>Precio por unidad ($)</th><th>Estado</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
+      <div class="matrix-second"><div><div class="eyebrow">INSUMOS DEL RESPIRADOR</div><h3>Insumos extra de pacientes con respirador</h3><p>Se suman solo a pacientes ventilados (TOT o TQT) y solo cuando tienen precio. Los que reemplazan un insumo de la lista de arriba no se cuentan dos veces.</p></div><div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo del respirador</th><th>Cantidad por día</th><th>Cómo se cuenta</th><th>Precio ($)</th></tr></thead><tbody id="vmBody"></tbody></table></div></div>
     </section>
 
     <section id="inventoryView" class="view-section" hidden>
-      <div class="inv-title"><div><div class="eyebrow">BODEGA CENTRAL · KARDEX · COSTO POR PACIENTE</div><h2>Inventario inteligente UCI</h2><p>Solicitud por unidad, conteo físico, traslado y consumo por cubículo. Basado en inventario semanal noviembre 2026.</p></div><div class="inv-head-actions"><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ Datos fuente</button><select id="invLocation" aria-label="Bodega o UCI"></select><button class="inv-btn secondary" id="invBackup" type="button">↓ Respaldo JSON</button><label class="inv-btn secondary" for="invImport">↑ Importar respaldo</label><input type="file" accept="application/json" id="invImport" /></div></div>
-      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">▤ Existencias</button><button data-invview="pedidos">📋 Pedido por UCI</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Registro diario por UCI</button><button data-invview="plantillas">⚙ Plantillas de paciente</button><button data-invview="movimientos">↔ Movimientos</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="informes">📊 Informes y trazabilidad</button></div>
-      <div id="invLive" class="eyebrow">Modo local</div><div id="invNotice" hidden></div><div id="invBody"></div>
+      <div class="inv-title"><div><div class="eyebrow">BODEGA Y UCI</div><h2>Inventario</h2><p>Consulta existencias, pide insumos a bodega y registra lo que se gasta en cada cama. Datos base: inventario de noviembre de 2026.</p></div><div class="inv-head-actions"><label class="inv-loc-label" for="invLocation">Ver:</label><select id="invLocation" aria-label="Bodega o UCI"></select><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ ¿De dónde salen los datos?</button></div></div>
+      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
+      <div id="invLive" class="eyebrow">Guardado en este equipo</div><div id="invNotice" hidden></div><div id="invBody"></div>
     </section>
 
     <section id="methodView" class="view-section inner-page" hidden>
-      <div class="inner-title"><div><div class="eyebrow">METODOLOGÍA TRANSPARENTE</div><h2>Así se calcula cada peso</h2><p>El simulador evita presentar como costo completo valores que todavía son parciales.</p></div></div>
-      <div class="steps"><article class="step"><span>01</span><div><h3>Unidad y ocupación</h3><p>Seleccionas una de las ocho UCI. Camas y personal proceden de la distribución que definió Coordinación. La ocupación es un supuesto modificable, no actividad registrada.</p></div></article><article class="step"><span>02</span><div><h3>Dotación por cama ocupada</h3><p>La estructura laboral estimada por turno se prorratea entre camas ocupadas. Fisioterapia y terapia respiratoria son un único recurso, compartido en Respiratoria + UCIN.</p></div></article><article class="step"><span>03</span><div><h3>Intensivista según cobertura real</h3><p>7 especialistas 24/7 a $105.800/h: 1 Neuro, 1 CV, 1 C, 1 Quirúrgica, 1 General y 2 Torre B. Respiratoria/UCIN tienen cero asignados directamente en este presupuesto parcial; puede existir cobertura compartida aún no imputada.</p></div></article><article class="step"><span>04</span><div><h3>Consumos por condición clínica</h3><p>El PDF institucional registra cantidades para TOT, TQT, crítico, estable y piso. El extracto de costos proporciona precio en 6 de 53 referencias. Los 11 insumos de VM requieren reglas para no duplicarlos.</p></div></article><article class="step"><span>05</span><div><h3>Conciliación financiera</h3><p>El presupuesto contable anual 2026 sirve como referencia agregada, pero NO se agrega encima de costos directos ya incluidos. Los valores facturados por cama-día son otra magnitud distinta de los costos institucionales.</p></div></article></div>
-      <div class="formula-box"><div class="eyebrow">ECUACIÓN DEL SIMULADOR</div><div class="formula">Costo conocido = (nómina mensual UCI ÷ 30 ÷ camas ocupadas) + (médicos por UCI × 24 × tarifa/hora ÷ camas ocupadas) + Σ(cantidad × precio unitario) + costos adicionales ingresados</div><p>Los ítems sin precio no se sustituyen por cero como costo real: aparecen pendientes y quedan fuera del subtotal. Esta herramienta no debe utilizarse para tomar decisiones clínicas ni calcular EBITDA auditado sin reconciliar contabilidad, contratos, nómina, dispensación y actividad.</p></div>
-      <div class="settings-card" id="settings"><div><div class="eyebrow">SIMULACIÓN EN VIVO</div><h3>Variables que puedes cambiar</h3><p>Los parámetros actualizan automáticamente la escena y el costeo, sin modificar el archivo original.</p></div><div class="settings-grid"><label>Ocupación de esta UCI <div class="slider-row"><input id="occupancySlider" type="range" min="40" max="100" step="1" value="95" /><strong id="occupancyLabel">95%</strong></div></label><label>Tarifa intensivista (COP/h) <input id="doctorRate" type="number" min="0" step="100" value="105800" /></label><label>Guantes ventilado: fuente de consumo <select id="gloveSource" aria-label="Fuente para guantes del paciente ventilado"><option value="pdf">PDF: 2 cajas/día (por validar)</option><option value="excel">Excel VM: 12 pares/día (supuesto)</option></select></label><label>Pares por caja de guantes (por verificar) <input id="glovePairs" type="number" min="1" step="1" value="50" /></label><label>Referencia facturada al día (COP) <input id="billedInput" type="number" min="0" step="10000" value="2488500" /></label><label>Medicamentos adicionales por paciente-día (escenario) <input id="medInput" type="number" min="0" step="1000" value="0" /></label><label>Laboratorio adicional por paciente-día (escenario) <input id="labInput" type="number" min="0" step="1000" value="0" /></label><label>Oxígeno, hotelería y otros por paciente-día (escenario) <input id="otherInput" type="number" min="0" step="1000" value="0" /></label></div><div class="settings-footer"><div>Estos importes son <strong>entradas de simulación</strong>; si permanecen en cero, no significa que el paciente no los consuma.</div><button id="resetScenario" type="button" class="secondary-button">Restaurar escenario</button></div></div>
+      <div class="inner-title"><div><div class="eyebrow">CÓMO SE CALCULA</div><h2>Así se calcula cada peso</h2><p>La herramienta no presenta como costo completo los valores que todavía son parciales.</p></div></div>
+      <div class="steps"><article class="step"><span>01</span><div><h3>Unidad y ocupación</h3><p>Seleccionas una de las ocho UCI. Camas y personal proceden de la distribución que definió Coordinación. La ocupación es un supuesto que puedes cambiar, no la actividad registrada.</p></div></article><article class="step"><span>02</span><div><h3>Personal por cama ocupada</h3><p>El costo del personal por turno se reparte entre las camas ocupadas. Fisioterapia y terapia respiratoria son un único recurso, compartido en Respiratoria + UCIN.</p></div></article><article class="step"><span>03</span><div><h3>Médico intensivista</h3><p>7 especialistas 24/7 a $105.800/h: 1 Neuro, 1 CV, 1 C, 1 Quirúrgica, 1 General y 2 Torre B. Respiratoria y UCIN no tienen intensivista asignado en este presupuesto parcial; puede existir cobertura compartida aún no incluida.</p></div></article><article class="step"><span>04</span><div><h3>Insumos según el tipo de paciente</h3><p>La lista institucional (PDF) indica cantidades para paciente con tubo (TOT), traqueostomía (TQT), crítico, estable y piso. Solo 6 de 53 insumos tienen precio hoy. Los 11 insumos del respirador se cuentan sin duplicarlos.</p></div></article><article class="step"><span>05</span><div><h3>Comparación con contabilidad</h3><p>El presupuesto contable anual 2026 sirve como referencia general, pero NO se suma encima de los costos ya incluidos. Lo facturado por cama-día es otra medida distinta del costo.</p></div></article></div>
+      <div class="formula-box"><div class="eyebrow">LA FÓRMULA</div><div class="formula">Costo estimado = (nómina mensual de la UCI ÷ 30 ÷ camas ocupadas) + (médicos de la UCI × 24 h × tarifa por hora ÷ camas ocupadas) + Σ(cantidad × precio de cada insumo) + costos adicionales que agregues</div><p>Los insumos sin precio no se cuentan como cero: aparecen como pendientes y quedan fuera del subtotal. Esta herramienta no debe usarse para decisiones clínicas ni para calcular resultados financieros auditados sin conciliar contabilidad, contratos, nómina, dispensación y actividad.</p></div>
+      <div class="settings-card" id="settings"><div><div class="eyebrow">VALORES QUE PUEDES CAMBIAR</div><h3>Ajusta los supuestos</h3><p>Al cambiar un valor se actualizan la vista 3D y los costos. No se modifica ningún archivo original.</p></div><div class="settings-grid"><label>Ocupación de esta UCI <div class="slider-row"><input id="occupancySlider" type="range" min="40" max="100" step="1" value="95" /><strong id="occupancyLabel">95%</strong></div></label><label>Tarifa del intensivista ($ por hora) <input id="doctorRate" type="number" min="0" step="100" value="105800" /></label><label>Guantes del paciente ventilado: ¿qué cantidad usar? <select id="gloveSource" aria-label="Fuente para guantes del paciente ventilado"><option value="pdf">Lista PDF: 2 cajas/día (por validar)</option><option value="excel">Excel del respirador: 12 pares/día (supuesto)</option></select></label><label>Pares por caja de guantes (por verificar) <input id="glovePairs" type="number" min="1" step="1" value="50" /></label><label>Lo que se factura por día ($, referencia) <input id="billedInput" type="number" min="0" step="10000" value="2488500" /></label><label>Medicamentos adicionales por paciente al día ($) <input id="medInput" type="number" min="0" step="1000" value="0" /></label><label>Laboratorio adicional por paciente al día ($) <input id="labInput" type="number" min="0" step="1000" value="0" /></label><label>Oxígeno, hotelería y otros por paciente al día ($) <input id="otherInput" type="number" min="0" step="1000" value="0" /></label></div><div class="settings-footer"><div>Estos valores son <strong>supuestos</strong>; si quedan en cero no significa que el paciente no los consuma.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportBtn" class="secondary-button" type="button">💾 Guardar copia de estos supuestos</button><button id="resetScenario" type="button" class="secondary-button">Volver a los valores originales</button></div></div></div>
     </section>
 
-    <footer>UCI Occidente 3D · Prototipo funcional local · Versión 8.0 | avatares y camas estilo bloque (Mario, Disney y más) + inventarios · Cifras referenciales para análisis gerencial, no datos clínicos individuales.</footer>
+    <footer>UCI Occidente 3D · Versión 8.3 · Cifras de referencia para análisis gerencial, no datos clínicos individuales. Los personajes de juegos y cuentos son homenajes no oficiales hechos con bloques de color.</footer>
   </main>
 </div>
-<div id="helpModal" class="modal-backdrop" hidden><div class="modal"><button id="closeHelp" class="modal-close" type="button" aria-label="Cerrar">×</button><div class="eyebrow">GUÍA RÁPIDA</div><h2>¡Bienvenido al simulador 3D!</h2><p>1. Elige una UCI a la izquierda.<br>2. Gira la escena arrastrando el mouse; utiliza la rueda para acercarte.<br>3. Haz clic en un cubículo o en su etiqueta de color para seleccionar el paciente.<br>4. Cambia su perfil y consulta el desglose de costos.<br>5. Ve a «Matriz de consumos» para completar precios.<br>6. En «Metodología», modifica ocupación, honorarios y costos adicionales.</p><div class="modal-cta"><button id="startExplore" type="button">Entendido, explorar UCI</button></div></div></div>
+
+<div id="helpModal" class="modal-backdrop" hidden><div class="modal"><button id="closeHelp" class="modal-close" type="button" aria-label="Cerrar">×</button><div class="eyebrow">AYUDA</div><h2>¿Cómo se usa?</h2>
+  <ol class="help-steps"><li><b>Elige una UCI</b> en la lista (a la izquierda en el computador, arriba en el celular).</li><li><b>Toca una cama</b> en la vista 3D para ver su paciente y el costo de su día.</li><li><b>Cambia el tipo de paciente</b> para ver cómo cambia el costo.</li><li><b>Inventario:</b> revisa existencias, pide insumos a bodega y registra lo que se gastó.</li><li><b>Descargar consolidado:</b> obtén un Excel o PDF con todo.</li></ol>
+  <p class="help-note">💾 Todo lo que registras queda guardado en este equipo y navegador. Si cambias de equipo, usa «Guardar copia de seguridad» (Inventario → Más opciones) y luego «Recuperar copia» en el otro equipo.</p>
+  <div class="modal-cta"><button id="startGuide" type="button" class="ghost">▶ Ver recorrido guiado</button><button id="startExplore" type="button">Entendido</button></div></div></div>
+
+<div id="consModal" class="modal-backdrop" hidden><div class="modal cons-modal" role="dialog" aria-labelledby="consTitle"><button class="modal-close" type="button" data-close aria-label="Cerrar">×</button><div class="eyebrow">INFORME</div><h2 id="consTitle">📥 Descargar consolidado</h2><p>Un solo archivo con costos, existencias, pedidos y consumos. Elige qué incluir y el formato.</p>
+  <label class="cons-field" for="consUnit">1. ¿De qué UCI?<select id="consUnit"></select></label>
+  <div class="cons-field">2. ¿Qué período?
+    <div class="cons-periods"><label><input type="radio" name="consPeriod" value="week" checked /> Esta semana <small>(jue–mié)</small></label><label><input type="radio" name="consPeriod" value="month" /> Este mes</label><label><input type="radio" name="consPeriod" value="custom" /> Elegir fechas</label><label><input type="radio" name="consPeriod" value="all" /> Todo el historial</label></div>
+    <div class="cons-dates" id="consDates" hidden><label class="cons-field">Desde<input type="date" id="consFrom" /></label><label class="cons-field">Hasta<input type="date" id="consTo" /></label></div>
+  </div>
+  <div class="cons-field">3. ¿En qué formato?
+    <div class="cons-formats"><button type="button" id="consXlsx"><span class="ico">📊</span>Excel<small>Todas las tablas, para filtrar</small></button><button type="button" id="consPdf"><span class="ico">🖨</span>PDF / Imprimir<small>Resumen de 1 a 3 páginas</small></button></div>
+  </div>
+  <p class="cons-error" id="consError" role="alert"></p>
+  <p class="cons-foot">Para PDF: en la ventana de impresión elige «Guardar como PDF». Los costos son estimados con los precios actuales y las existencias son las de hoy.</p>
+</div></div>
+
 <script src="./data.js"></script>
 <script src="./inventario_seed.js"></script>
 <script src="./avatares.js"></script>
@@ -109,5 +143,6 @@
 <script src="./inventario.js"></script>
 <script src="./app.js"></script>
 <script src="./mobile.js"></script>
+<script src="./guia.js"></script>
 </body>
 </html>
