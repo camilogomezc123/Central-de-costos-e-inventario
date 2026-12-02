@@ -1,0 +1,45 @@
+# UCI Occidente 3D — avatares v7
+
+Abre UCI_Occidente_3D_Avatares_v7_Abrir.html en Chrome o Edge o abre app/index.html en Live Server desde Visual Studio Code. En Inventario > Paciente / cama selecciona el avatar del cubículo desde la galería. Las selecciones se guardan en localStorage y aparecen en el visor 3D.
+
+La colección contiene 5 modelos originales y 12 homenajes voxel a personajes de videojuegos y cuentos, más un jefe de enfermería víbora original. Los homenajes son aproximaciones no oficiales: **no incluyen recursos, marcas ni diseños licenciados**. Para publicar o usar la identidad exacta de personajes de Disney/Nintendo/Sega/Pokémon comercial o institucionalmente, obtener autorización de los titulares o sustituirlos por avatares propios.
+
+Los avatares son exclusivamente decorativos y NO afectan estado clínico, plantillas de insumos, cálculos ni kardex. Los datos siguen almacenados solo en el navegador, sin sincronización.
+
+## v8 — estilo bloque (Minecraft-like)
+
+- **Camas estilo bloque**: patas y base de madera, colchón, almohada, cabecero/piecero y manta con textura pixelada. La manta toma el color del personaje.
+- **Avatares estilo bloque**: cabeza cúbica 8×8×8 con cara en pixel-art, torso, brazos y bloques extra (gorras, orejas, coronas, pelo).
+- **35 avatares** agrupados: Originales (6), Mundo Mario (13: Mario, Luigi, Peach, Daisy, Yoshi, Toad, Bowser, Wario, Waluigi, Rosalina, Boo, Donkey Kong, Goomba), Mundo Disney (13: Mickey, Minnie, Donald, Goofy, Elsa, Anna, Olaf, Moana, Ariel, Stitch, Simba, Woody, Buzz) y Otros juegos (Sonic, Pikachu, Kirby).
+- La galería muestra miniaturas pixel-art de cada cara.
+- Para **añadir un personaje** edita `app/avatares.js`: agrega un objeto con `face` (8 filas de 8 letras), `pal` (colores), `x` (bloques extra) y colores de `torso`, `sleeve`, `hand`, `blanket`.
+- Tras cambiar archivos de `app/`, ejecuta `node build_bundle.js` para regenerar el HTML de un solo archivo.
+- Las selecciones guardadas de la v7 siguen siendo válidas (se conservaron los mismos identificadores).
+
+## v8.1 — equipo UCI y pacientes (de las ilustraciones)
+
+- **Pacientes UCI** (avatares de cama): Paciente rizado, Paciente señora, Abuelo, Abuela y Paciente con barba, con bata de hospital y manta azul. El tubo (TOT/TQT), los vasoactivos, etc. siguen saliendo del estado clínico de la cama.
+- **Equipo UCI de pie** en el centro del servicio, en estilo bloque: médico intensivista, médica, enfermera con cofia, enfermera auxiliar, jefe de enfermería, terapeuta respiratorio (con ventilador), fisioterapeuta (con caminador), enfermera pediátrica, logística (con caja), administrativa, servicios generales (trapero y carro), la Jefe Víbora y el robot asistente.
+- Se rediseñaron el robot y la Jefe Víbora para que se parezcan a las ilustraciones.
+- El equipo se define en `STAFF` dentro de `app/avatares.js` (posición `pos`, giro `rot`, cara, ropa y accesorios). Se puede ocultar desde código con `engine.setStaffVisible(false)`.
+
+## v8.2 — formato aplicativo móvil (PWA)
+
+En pantallas de celular (≤760 px) la app cambia sola a modo aplicativo:
+
+- **Barra inferior**: 🧊 3D · 🛏 Cama · 📦 Inventario · 💲 Precios · ☰ Más (metodología, guía, exportar, instalar).
+- **Barra superior compacta** con las UCI en chips deslizables.
+- **3D casi a pantalla completa**: arrastra con un dedo para girar, **pellizca para acercar** y toca una cama. Abajo aparece una tarjeta con la cama seleccionada y su costo; al tocarla se abre la ficha.
+- **Ficha de cama a pantalla completa** con botón “‹ Volver al 3D”.
+- Enlaces directos: `index.html#3d`, `#bed`, `#inventory`, `#inputs`.
+
+### Abrirla en el celular
+1. Enciende Apache en XAMPP.
+2. Con el celular en la misma red Wi-Fi abre: `http://<IP-del-PC>/Inventario%20UCIS/UCI_Occidente_3D_Avatares_v7/app/`
+   (la IP del PC se ve con `ipconfig`; por ejemplo 192.168.x.x).
+3. Android (Chrome): menú ⋮ → “Añadir a pantalla de inicio”. iPhone (Safari): Compartir → “Añadir a pantalla de inicio”.
+
+**Instalación completa y modo sin conexión** (service worker `sw.js`) requieren **HTTPS** (o `localhost`). Para eso publica la carpeta `app/` en un hosting estático con HTTPS (GitHub Pages, Netlify, servidor del hospital con certificado). Al cambiar archivos sube la versión `CACHE` en `app/sw.js`.
+
+El archivo único `UCI_Occidente_3D_Avatares_v7_Abrir.html` también trae el modo móvil (sin instalación/offline).
+Los datos siguen guardándose solo en el navegador de cada dispositivo: lo que registres en el celular no se sincroniza con el PC (usa Exportar/Importar respaldo).
