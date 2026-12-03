@@ -96,3 +96,43 @@ Se adapta la forma en que hoy se lleva el inventario en la hoja de cálculo (hoj
 - **Alertas de digitación** al escribir en la planilla: si un valor es muy superior a lo normal, pide confirmación.
 - **Inicio** avisa: cierre de la semana pendiente, pedidos a la bodega principal sin recibir, préstamos pendientes y metas por revisar.
 - Los nombres de las personas de los préstamos se guardan solo en este equipo.
+
+## v8.7 — ayudas al pasar el mouse en Inventario
+
+- Al **pasar el mouse** (o moverse con Tab) sobre cada pestaña del inventario aparece una burbuja que explica para qué sirve: Existencias, Planilla semanal, Cierre y pedido, Conteo rápido, Pedir insumos, Despachar pedidos, Consumo vs. bodega, Préstamos, Consumo por cama, Consumo del área, Informes y las de «Más opciones» (Entradas y traslados, Proyección 7 días, Insumos por tipo de paciente, Unidades y metas, Importar/exportar Excel, copias de seguridad).
+- También tienen ayuda las pestañas principales (Inicio, Recorrido 3D, Inventario, Precios, Cómo se calcula) y el selector «Ver».
+- Debajo de las pestañas del inventario hay una franja **«¿Qué hace …?»** con la explicación de la pestaña abierta; así también se entiende en el celular, donde no hay mouse.
+- Los textos se editan en `app/ayudas.js` (objeto `AYUDAS`).
+
+## v8.8 — Google Sheets en vivo y costo mensual
+
+La hoja de Google «LISTADO DE INVENTARIO» **no tiene precios**: tiene cantidades (consumo diario por UCI, existencias, pedidos). La app las cruza con el **precio por unidad** de cada insumo (Inventario → Existencias → Precio por unidad) y calcula el costo.
+
+- Nueva pestaña **Inventario → 💰 Costo mensual**: costo de cada mes y de cada UCI, comparación con el mes anterior, insumos que más costaron e insumos consumidos **sin precio** (no suman hasta que les pongas precio).
+- **Conexión en vivo**: la app consulta la hoja cada 2, 5, 15 o 60 minutos mientras está abierta (y al volver a la pestaña). Si cambia el consumo en la hoja o cambias un precio, el costo se recalcula solo. No duplica: cada lectura reemplaza lo importado antes. Si estás escribiendo en una casilla, espera y lo intenta después.
+
+### Conectar la hoja (una vez, el dueño de la hoja)
+La hoja es privada, así que el navegador no puede leerla directo. Se usa un puente de **solo lectura** con Google Apps Script:
+1. En la hoja: **Extensiones → Apps Script**. Pega `google-apps-script/Codigo.gs` y cambia `CLAVE` por una clave larga.
+2. **Implementar → Nueva implementación → Aplicación web**. Ejecutar como: *Yo*. Quién tiene acceso: *Cualquier persona*. Autoriza.
+3. Copia la URL que termina en `/exec`.
+4. En la app: **Inventario → 💰 Costo mensual → ☁ Conectar Google Sheets**, pega la URL y la clave → *Probar* → *Guardar y actualizar*.
+
+Seguridad: sin la clave el puente no entrega nada; la hoja **PRESTAMOS no se envía** (tiene nombres de personas); la URL y la clave se guardan solo en el navegador de cada equipo (nunca en el código ni en GitHub). Para cortar el acceso: Apps Script → Implementar → Gestionar implementaciones → Archivar.
+
+## v8.9 — Hojas del archivo y revisión mensual de variación de costos
+
+### 📗 Hojas del archivo (Inventario → primera pestaña después de Existencias)
+Es el mismo libro de Google Sheets con el que trabajan las auxiliares, para que cualquiera lo use sin aprender algo nuevo:
+- **Pestañas abajo**, igual que en Google Sheets: PRESTAMOS · INVENTARIO · CONSUMO · UCIN · NEUROVASCULAR · GENERAL · RESPIRATORIA · CARDIOVASCULAR · TORRE C · QUIRÚRGICA · TORRE B · COORDINACIÓN - ADM. En el celular se elige la hoja en el selector «Hoja».
+- **Hoja de cada UCI**: título «UNIDAD DE CUIDADOS INTENSIVOS … · MES …», bloques semanales **J V S D L M M** con la fecha, columna **TOTAL** por semana, **TOTAL MES** y **COSTO MES**. Los días en gris son del mes anterior o siguiente (como en la hoja). Se escribe directo en la casilla: se guarda sola (mismo registro que la Planilla semanal, con alerta si el valor es raro) y recalcula totales y costo. Enter / ↑ ↓ cambian de fila.
+- **CONSUMO**: lo que gastaron todas las UCI por semana del mes, TOTAL MES, precio por unidad y costo del mes.
+- **INVENTARIO**: cantidad sugerida y, por cada cierre semanal del mes, EXISTENCIA, PEDIR y consumo de cada UCI.
+- **PRESTAMOS**: las dos tablas lado a lado («Solicitud de préstamo de UCI a otras áreas» y «Préstamo a otras áreas de la bodega UCI») con FECHA, INSUMO, CANTIDAD, PRESENTACIÓN, SERVICIO, RESPONSABLE, FECHA DE PAGO y QUIÉN RECIBE. Pendientes en amarillo.
+- Encabezados azul oscuro y filas alternadas en azul claro, como el archivo.
+
+### 📈 Revisión mensual de variación de costos (💰 Costo mensual)
+- La app **guarda los precios vigentes de cada mes** (y cada cambio de precio con su fecha), así un mes ya cerrado se valora con los precios que tenía, no con los de hoy.
+- **El primer uso de cada mes** consulta la hoja de Google (si está conectada), congela los precios del mes que terminó y avisa: «Revisión mensual de costos de … lista: N insumos con variación ≥ 20 %».
+- En «Costo mensual» aparece **Variación frente al mes anterior**: diferencia total separada en **por cambio de consumo** y **por cambio de precio**, variación por UCI y tabla de insumos con variación ≥ 20 % (cantidad, precio y costo antes → ahora, y causa principal: consumo, precio, ambos, insumo nuevo o que dejó de usarse), más la lista de cambios de precio del mes.
+- El umbral se cambia en `app/sheets-sync.js` (`VAR_PCT`). Antes de esta versión no había histórico de precios: los meses anteriores se valoran con el precio más cercano conocido.

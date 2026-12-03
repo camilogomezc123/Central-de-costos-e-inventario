@@ -629,6 +629,160 @@ html[data-theme=light] .sem-dir label:has(input:checked){background:#dcf7ef;bord
 
 </style>
 
+<style>
+/* Ayudas al pasar el mouse (ayudas.js) */
+.ui-help-pop{position:fixed;z-index:130;display:flex;flex-direction:column;gap:4px;padding:11px 13px;border-radius:11px;background:#f4fbfd;color:#0b2433;font-size:13px;line-height:1.45;box-shadow:0 12px 34px rgba(0,0,0,.45);pointer-events:none;animation:uiHelpIn .12s ease}
+.ui-help-pop[hidden]{display:none}
+.ui-help-pop strong{font-size:13.5px;color:#0d5c58}
+.ui-help-pop:before{content:"";position:absolute;left:calc(var(--arrow-x,50%) - 7px);width:14px;height:14px;background:inherit;transform:rotate(45deg)}
+.ui-help-pop[data-side=below]:before{top:-6px}
+.ui-help-pop[data-side=above]:before{bottom:-6px}
+@keyframes uiHelpIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+[data-help]{cursor:help}
+#invNav [data-help],.tab[data-help],button[data-help],label[data-help],select[data-help]{cursor:pointer}
+.inv-tab-help{display:flex;gap:10px;align-items:flex-start;margin:8px 0 12px;padding:10px 13px;border-radius:12px;border:1px solid rgba(91,237,212,.28);background:rgba(91,237,212,.07);font-size:13px;line-height:1.45;color:inherit}
+.inv-tab-help[hidden]{display:none}
+.inv-tab-help b{color:#5bedd4}
+.ith-ico{font-size:16px;line-height:1.2;color:#5bedd4}
+[data-theme=light] .inv-tab-help{border-color:rgba(13,120,110,.3);background:rgba(13,120,110,.07)}
+[data-theme=light] .inv-tab-help b,[data-theme=light] .ith-ico{color:#0d6f66}
+[data-theme=light] .ui-help-pop{background:#0f2638;color:#eaf6fb}
+[data-theme=light] .ui-help-pop strong{color:#7ff0dc}
+@media (prefers-reduced-motion:reduce){.ui-help-pop{animation:none}}
+.inv-tab-help .ith-txt{display:block!important;flex:1;margin:0;font-size:13px!important;line-height:1.5;text-align:left;color:inherit}
+.inv-tab-help .ith-tit{display:inline!important;font-size:13px}
+.inv-tab-help .ith-desc{display:inline!important;font-size:13px;opacity:.92}
+
+</style>
+
+<style>
+/* «Hojas del archivo» (semanal.js → renderHojas): aspecto de la hoja de Google de las auxiliares */
+.hj-book{display:flex;flex-direction:column;border:1px solid #c7d3dd;border-radius:12px;overflow:hidden;background:#fff;color:#1f2a33}
+.hj-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:#f1f5f8;border-bottom:1px solid #d5dee6}
+.hj-file{font-size:20px}
+.hj-name{font-size:14px;letter-spacing:.02em;color:#1d6b3a;margin-right:auto}
+.hj-bar .sem-week b{color:#1f2a33}
+.hj-bar input[type=search],.hj-bar select{padding:6px 10px;border-radius:8px;border:1px solid #c7d3dd;background:#fff;color:#1f2a33;font:inherit;font-size:13px}
+.hj-bar .inv-check{color:#1f2a33;font-size:13px}
+.hj-pick{display:none;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.hj-tip{margin:0;padding:8px 12px;font-size:12.5px;line-height:1.45;background:#fffbe6;border-bottom:1px solid #eadf9c;color:#4a4220}
+.hj-sheet{overflow:auto;max-height:calc(100vh - 300px);min-height:260px;background:#fff}
+/* rejilla tipo hoja de cálculo */
+.hj-grid{border-collapse:collapse;font-size:12.5px;min-width:max-content;color:#1f2a33}
+.hj-grid th,.hj-grid td{border:1px solid #cfd8e0;padding:3px 6px;white-space:nowrap;height:26px}
+.hj-grid thead th{background:#1f3864;color:#fff;font-weight:700;text-align:center;position:sticky;z-index:2}
+.hj-grid thead tr:nth-child(1) th{top:0}
+.hj-grid thead tr:nth-child(2) th{top:30px}
+.hj-grid thead tr:nth-child(3) th{top:58px}
+.hj-grid .hj-title th{background:#16294a;font-size:13.5px;letter-spacing:.03em;height:30px;text-align:left;padding-left:12px}
+.hj-grid thead th small{display:block;font-weight:500;font-size:10.5px;opacity:.85}
+.hj-grid tbody tr:nth-child(even) td,.hj-grid tbody tr:nth-child(even) th{background:#dde8f6}
+.hj-grid tbody tr:nth-child(odd) td,.hj-grid tbody tr:nth-child(odd) th{background:#fff}
+.hj-grid tbody tr:hover td,.hj-grid tbody tr:hover th{background:#fff3c4}
+.hj-grid .n{text-align:right;font-variant-numeric:tabular-nums}
+.hj-first{position:sticky;left:0;z-index:1;text-align:left!important;min-width:210px;max-width:300px;white-space:normal!important;font-weight:600;box-shadow:1px 0 0 #9fb0c0}
+.hj-grid thead .hj-first{z-index:3}
+.hj-first small{display:block;font-weight:400;font-size:10.5px;color:#5d6d7a}
+.hj-grid thead .hj-wk{background:#2f5597}
+.hj-grid thead .hj-d{min-width:38px;padding:2px}
+.hj-grid thead .hj-out{background:#7f8fa6}
+.hj-grid thead .hj-today{background:#0f9d58}
+.hj-grid thead .hj-wt,.hj-grid thead .hj-tm{background:#203864}
+.hj-grid thead .hj-ex{background:#385723}
+.hj-grid td.hj-out{background:#eceff2!important}
+.hj-grid td.hj-wt{background:#c9daf8!important;font-weight:700;text-align:right;min-width:44px}
+.hj-grid td.hj-tm{background:#b4c7e7!important;font-weight:700;text-align:right;min-width:70px}
+.hj-grid td.hj-ex{background:#e2efda!important}
+.hj-cell{width:44px;padding:2px 3px;border:0;background:transparent;color:inherit;font:inherit;text-align:right;-moz-appearance:textfield;appearance:textfield}
+.hj-cell::-webkit-outer-spin-button,.hj-cell::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hj-cell:focus{outline:2px solid #1a73e8;outline-offset:-1px;background:#fff}
+.hj-cell:disabled{color:#9aa6b0}
+.hj-cell.sem-saved{background:#c6efce}
+.hj-grid tfoot th,.hj-grid tfoot td{background:#1f3864;color:#fff;position:sticky;bottom:0}
+.hj-grid tfoot td.hj-tm{background:#203864!important;color:#fff}
+.hj-np{color:#b26a00;font-size:11px;font-weight:600}
+.hj-pend td{background:#fff2cc!important}
+.hj-empty{padding:14px!important;text-align:center;color:#5d6d7a;white-space:normal!important}
+.hj-two{display:flex;gap:18px;align-items:flex-start;padding:10px;min-width:max-content}
+.hj-loan .hj-title th{text-align:center}
+/* pestañas de hoja abajo, como en Google Sheets */
+.hj-tabs{display:flex;gap:2px;overflow-x:auto;padding:0 8px;background:#f1f5f8;border-top:1px solid #d5dee6;scrollbar-width:thin}
+.hj-tab{flex:0 0 auto;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:transparent;color:#3c4a55;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.hj-tab:hover{background:#e3ebf1}
+.hj-tab.on{background:#fff;color:#188038;border-bottom-color:#188038}
+@media(max-width:760px){
+  .hj-pick{display:flex}
+  .hj-name{display:none}
+  .hj-sheet{max-height:calc(100dvh - 330px)}
+  .hj-first{min-width:150px;max-width:170px}
+  .hj-two{flex-direction:column}
+}
+
+</style>
+
+<style>
+/* Google Sheets en vivo + Costo mensual (sheets-sync.js) */
+.ss-status{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 14px;border-radius:13px;border:1px solid #2b5265;background:rgba(16,36,56,.7);margin-bottom:14px;font-size:13px;line-height:1.45}
+.ss-status>div{flex:1;min-width:220px}
+.ss-status small{color:#93acbf}
+.ss-dot{width:11px;height:11px;border-radius:50%;background:#7b8c99;flex:0 0 auto}
+.ss-status.on .ss-dot{background:#5bedd4;box-shadow:0 0 0 4px rgba(91,237,212,.15)}
+.ss-status.err{border-color:#a35a2c;background:rgba(80,40,20,.35)}.ss-status.err .ss-dot{background:#feb061}
+.ss-errtxt{color:#feb061}
+.ss-dot.spin{animation:ssPulse 1s ease-in-out infinite}
+@keyframes ssPulse{50%{opacity:.3}}
+.ss-head{display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.ss-head label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700}
+.ss-head select{min-width:190px}
+.ss-note{flex:1;min-width:240px;margin:0;font-size:12.5px;color:#93acbf}
+.ss-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:16px}
+.ss-kpi{display:flex;flex-direction:column;gap:3px;padding:12px 14px;border-radius:13px;border:1px solid #2b5265;background:#102438}
+.ss-kpi small{font-size:11px;color:#93acbf;text-transform:uppercase;letter-spacing:.04em}
+.ss-kpi b{font-size:20px}.ss-kpi.big b{font-size:26px;color:#5bedd4}
+.ss-kpi span{font-size:12px;color:#93acbf}.ss-kpi .up{color:#ff8f9f}.ss-kpi .down{color:#7ee6a9}
+.ss-kpi.warn{border-color:#8a6a2a}
+.ss-h3{margin:18px 0 8px;font-size:15px;display:flex;align-items:center;gap:10px}
+.ss-mini{padding:4px 10px!important;font-size:12px!important}
+.ss-bars{display:flex;flex-direction:column;gap:6px}
+.ss-bar{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;grid-template-rows:auto auto;column-gap:12px;align-items:center;padding:8px 12px;border-radius:11px;border:1px solid transparent;background:rgba(16,36,56,.55);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ss-bar:hover{border-color:#2e6177}.ss-bar.sel{border-color:#5bedd4;background:rgba(91,237,212,.08)}
+.ss-bn{font-weight:700;font-size:13px}
+.ss-bt{height:12px;border-radius:6px;background:rgba(147,172,191,.15);overflow:hidden}
+.ss-bt i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#38bdf8,#5bedd4)}
+.ss-bv{font-weight:800;font-size:14px}
+.ss-bar small{grid-column:2/4;font-size:11px;color:#93acbf}
+.ss-missing{margin-top:14px;padding:10px 14px;border-radius:12px;border:1px solid #8a6a2a;background:rgba(80,60,20,.2)}
+.ss-missing summary{cursor:pointer;font-weight:700;color:#feb061}
+.ss-missing ul{columns:2;margin:8px 0 0;padding-left:18px;font-size:12.5px}
+.ss-modal{max-width:560px}
+.ss-modal label{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-size:13px;font-weight:600}
+.ss-modal input[type=url],.ss-modal input[type=password]{padding:10px 12px;border-radius:10px;border:1px solid #2b5265;background:#0b1c2d;color:inherit;font:inherit}
+.ss-modal .inv-check{flex-direction:row;align-items:center;font-weight:500}
+.ss-steps{margin:8px 0 6px;padding-left:20px;font-size:13px;line-height:1.55}
+.ss-steps code{font-size:12px}
+.ss-row{display:flex;align-items:center;gap:10px}
+.ss-actions{display:flex;gap:8px;align-items:center;margin-top:14px}.ss-actions span{flex:1}
+.ss-msg{min-height:1.2em;font-size:13px;margin:10px 0 0}
+[data-theme=light] .ss-status,[data-theme=light] .ss-kpi,[data-theme=light] .ss-bar{background:#f4f8fb;border-color:#c9d9e3}
+[data-theme=light] .ss-kpi.big b{color:#0d6f66}
+[data-theme=light] .ss-modal input[type=url],[data-theme=light] .ss-modal input[type=password]{background:#fff;border-color:#c9d9e3}
+@media(max-width:760px){.ss-bar{grid-template-columns:1fr auto}.ss-bt{grid-column:1/3;grid-row:2}.ss-bar small{grid-column:1/3}.ss-missing ul{columns:1}}
+/* variación mensual */
+.ss-kpi b.up,.ss-var .up{color:#ff8f9f}.ss-kpi b.down,.ss-var .down{color:#7ee6a9}
+.ss-partial{margin:0 0 10px;color:#feb061}
+.ss-uvar{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.ss-uv{display:inline-flex;align-items:baseline;gap:6px;padding:5px 10px;border-radius:999px;border:1px solid #2b5265;background:rgba(16,36,56,.55);font-size:12.5px}
+.ss-uv small{color:#93acbf;font-size:11px}
+.ss-uv.hot{border-color:#feb061;background:rgba(254,176,97,.1)}
+.ss-var td small{display:block;font-size:11px;opacity:.85}
+.ss-var th small{font-weight:400;opacity:.8}
+.ss-pch summary{color:#5bedd4}.ss-pch{border-color:#2b5265;background:rgba(16,36,56,.4)}
+[data-theme=light] .ss-uv{background:#f4f8fb;border-color:#c9d9e3}
+[data-theme=light] .ss-kpi b.up,[data-theme=light] .ss-var .up{color:#c0283f}
+[data-theme=light] .ss-kpi b.down,[data-theme=light] .ss-var .down{color:#137a43}
+
+</style>
+
   <script>try{var t=localStorage.getItem("uci_tema"),z=localStorage.getItem("uci_texto");if(t)document.documentElement.dataset.theme=t;if(z)document.documentElement.dataset.text=z}catch(e){}</script>
 </head>
 <body>
@@ -726,7 +880,7 @@ html[data-theme=light] .sem-dir label:has(input:checked){background:#dcf7ef;bord
 
     <section id="inventoryView" class="view-section" hidden>
       <div class="inv-title"><div><div class="eyebrow">BODEGA Y UCI</div><h2>Inventario</h2><p>Consulta existencias, pide insumos a bodega y registra lo que se gasta en cada cama. Datos base: inventario de noviembre de 2026.</p></div><div class="inv-head-actions"><label class="inv-loc-label" for="invLocation">Ver:</label><select id="invLocation" aria-label="Bodega o UCI"></select><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ ¿De dónde salen los datos?</button></div></div>
-      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="planilla">🗓 Planilla semanal</button><button data-invview="cierre">✅ Cierre y pedido</button><button data-invview="conteo">🔢 Conteo rápido</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="despachos">🚚 Despachar pedidos</button><button data-invview="cruce">📊 Consumo vs. bodega</button><button data-invview="prestamos">🤝 Préstamos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button data-invview="unidades">📏 Unidades y metas</button><button data-invview="archivo">📥 Importar / exportar el archivo de Excel</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
+      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="hojas">📗 Hojas del archivo</button><button data-invview="planilla">🗓 Planilla semanal</button><button data-invview="cierre">✅ Cierre y pedido</button><button data-invview="conteo">🔢 Conteo rápido</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="despachos">🚚 Despachar pedidos</button><button data-invview="cruce">📊 Consumo vs. bodega</button><button data-invview="prestamos">🤝 Préstamos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="costomes">💰 Costo mensual</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button data-invview="unidades">📏 Unidades y metas</button><button data-invview="archivo">📥 Importar / exportar el archivo de Excel</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
       <div class="inv-live-row"><div id="invLive" class="eyebrow">Guardado en este equipo</div><button id="invUndo" type="button" class="inv-btn secondary inv-undo" hidden>↶ Deshacer</button></div><div id="invNotice" role="status" aria-live="polite" hidden></div><div id="invBody"></div>
     </section>
 
@@ -1611,7 +1765,7 @@ function renderPlanilla(){const k=K(),t=today(),units=UNITS();P.ws=P.ws||weekSta
   k.el('plExcel').onclick=()=>exportWorkbook(4);
   k.el('invBody').querySelectorAll('.pl-cell').forEach(inp=>{inp.addEventListener('change',()=>commitCell(inp));inp.addEventListener('keydown',e=>{if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const col=[...k.el('invBody').querySelectorAll(`.pl-cell[data-date="${inp.dataset.date}"]`)],i=col.indexOf(inp),nx=col[i+(e.key==='ArrowUp'?-1:1)];if(nx){nx.focus();nx.select()}else inp.blur()})});
 }
-function commitCell(inp){const k=K(),st=k.st,unit=P.unit,item=inp.dataset.item,d=inp.dataset.date,x=k.getSku(item);
+function commitCell(inp,unitArg){const k=K(),st=k.st,unit=unitArg||P.unit,item=inp.dataset.item,d=inp.dataset.date,x=k.getSku(item);
   const cell=st.moves.filter(m=>m.type==='consumo_sala'&&m.from===unit&&m.itemId===item&&k.recordDate(m)===d),cur=cell.reduce((a,m)=>a+(Number(m.qty)||0),0);
   const reset=()=>{inp.value=cur?+cur.toFixed(4):''};const raw=inp.value.trim(),v=raw===''?0:num(raw);
   if(v===null||v<0){reset();k.notice('Escribe un número igual o mayor que cero.');return}
@@ -1622,7 +1776,7 @@ function commitCell(inp){const k=K(),st=k.st,unit=P.unit,item=inp.dataset.item,d
   const removed=own.map(m=>({...m}));st.moves=st.moves.filter(m=>!own.includes(m));const added=[],q=+(v-other).toFixed(4);
   if(q>0){const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:item,qty:q};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);added.push(m.id)}
   k.pushUndo({label:`Planilla de ${unitName(unit)} ${dm(d)}: ${x?.name||item} ${nf(cur)} → ${nf(v)}`,moves:added,restore:removed});k.log('planilla',{unit,item,date:d,antes:cur,ahora:v});k.persist();k.head();
-  const tr=inp.closest('tr');tr.querySelector('[data-tot]').textContent=nf([...tr.querySelectorAll('.pl-cell')].reduce((a,i)=>a+(num(i.value)||0),0));inp.classList.add('sem-saved');setTimeout(()=>inp.classList.remove('sem-saved'),900);
+  const tr=inp.closest('tr');if(inp.classList.contains('pl-cell'))tr.querySelector('[data-tot]').textContent=nf([...tr.querySelectorAll('.pl-cell')].reduce((a,i)=>a+(num(i.value)||0),0));inp.classList.add('sem-saved');setTimeout(()=>inp.classList.remove('sem-saved'),900);
   if(settings().planillaFromBodega){const b=k.stock('central',item);if(b!==null&&b<0)k.notice(`Ojo: con este registro la bodega central queda en ${nf(b)} de «${x?.name}». Revisa el conteo en «Cierre y pedido».`)}}
 
 /* ================= 2 y 3. Cierre semanal, pedido a bodega principal y cuadre ================= */
@@ -1936,7 +2090,90 @@ function alertItems(){const k=K();if(!k)return [];const st=k.st,out=[],t=today()
   const av=avgWeekly(),rev=items().filter(x=>metaFlag(x.target??null,av.get(x.id)?.avg));if(rev.length)out.push(alertBtn('unidades','central','📏',`${rev.length} ${rev.length===1?'insumo':'insumos'} con la cantidad sugerida por revisar`,'La meta no alcanza para una semana o parece estar en otra unidad.'));
   return out}
 
-window.UciSemanal={views:{planilla:renderPlanilla,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
+/* ================= 6. Hojas del archivo: la misma forma de trabajar del Google Sheets de las auxiliares ================= */
+const H={sheet:'ucin',month:null,q:'',onlyUsed:false};
+const HOJA_TABS=()=>[['prestamos','PRESTAMOS'],['inventario','INVENTARIO'],['consumo','CONSUMO'],...UNITS().map(u=>[u.id,SHEET_NAME[u.id]||String(u.name).toUpperCase()])];
+const monthDays=ym=>{const [y,m]=ym.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();return Array.from({length:n},(_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`)};
+const monthWeeks=ym=>{const d=monthDays(ym),out=[];for(let ws=weekStart(d[0]);ws<=d[d.length-1];ws=addDays(ws,7))out.push(ws);return out};
+const shiftMonth=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
+const priceOf=x=>{const p=x?.price;return p==null||p===''||!Number.isFinite(Number(p))?null:Number(p)};
+const costOf=(x,q)=>{const p=priceOf(x);return p==null?null:q*p/(Number(x?.clinicalToStock)>0?Number(x.clinicalToStock):1)};
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+const z=v=>v?nf(v):'';
+const HOJA_TIP={
+  uci:'Igual que la hoja de la UCI en el archivo: una fila por insumo y una casilla por día, de <b>jueves a miércoles</b>. Escribe lo que se gastó y sal de la casilla: se guarda sola y suma en TOTAL. Los días en gris son del mes anterior o siguiente (como en la hoja). <b>Enter</b> o <b>↑ ↓</b> pasan a la fila de abajo o de arriba.',
+  consumo:'Igual que la hoja CONSUMO: suma lo que gastaron todas las UCI en cada semana del mes. Se llena sola con lo que se escribe en la hoja de cada UCI. Con el precio por unidad calcula el costo del mes de cada insumo.',
+  inventario:'Igual que la hoja INVENTARIO: cantidad sugerida, lo que había en la bodega UCI al cerrar cada semana (EXISTENCIA), lo que se pidió (PEDIR) y lo que gastó cada UCI. Para contar y pedir usa «Cierre y pedido»; aquí se ve el resultado como en la hoja.',
+  prestamos:'Igual que la hoja PRESTAMOS: a la izquierda lo que la UCI pide prestado a otras áreas y a la derecha lo que la bodega UCI presta. Lo que no tiene FECHA DE PAGO sigue pendiente (en amarillo). Los nombres quedan solo en este equipo.'
+};
+function renderHojas(){const k=K(),t=today(),cur=t.slice(0,7);H.month=H.month||cur;
+  const tabs=HOJA_TABS();if(!tabs.some(([id])=>id===H.sheet))H.sheet='ucin';
+  const ym=H.month,mo=Number(ym.slice(5,7)),mesTxt=MES[mo-1]+' '+ym.slice(0,4),kind=['prestamos','inventario','consumo'].includes(H.sheet)?H.sheet:'uci';
+  const sheet=kind==='prestamos'?hojaPrestamos(ym,t):kind==='inventario'?hojaInventario(ym,t):kind==='consumo'?hojaConsumo(ym,t):hojaUci(H.sheet,ym,t);
+  k.el('invBody').innerHTML=`<div class="hj-book">
+  <div class="hj-bar"><span class="hj-file" aria-hidden="true">📗</span><b class="hj-name">LISTADO DE INVENTARIO</b>
+   <span class="sem-week"><button type="button" class="inv-btn secondary" id="hjPrev" aria-label="Mes anterior">◀</button><b>${mesTxt}</b><button type="button" class="inv-btn secondary" id="hjNext" aria-label="Mes siguiente" ${ym>=cur?'disabled':''}>▶</button>${ym!==cur?'<button type="button" class="inv-btn secondary" id="hjNow">Este mes</button>':''}</span>
+   <label class="hj-pick">Hoja <select id="hjSheet">${tabs.map(([id,n])=>`<option value="${esc(id)}" ${id===H.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+   ${kind==='prestamos'?'<button type="button" class="inv-btn" id="hjLoan">➕ Registrar préstamo</button>':`<input id="hjSearch" type="search" placeholder="Buscar insumo…" value="${esc(H.q)}" aria-label="Buscar insumo"/><label class="inv-check"><input type="checkbox" id="hjUsed" ${H.onlyUsed?'checked':''}/>Solo filas con datos</label>`}
+   ${kind==='inventario'?'<button type="button" class="inv-btn" id="hjCierre">✅ Ir a cierre y pedido</button>':''}
+  </div>
+  <p class="hj-tip">${HOJA_TIP[kind]}</p>
+  <div class="hj-sheet" data-nosearch>${sheet}</div>
+  <nav class="hj-tabs" aria-label="Hojas del archivo">${tabs.map(([id,n])=>`<button type="button" class="hj-tab ${id===H.sheet?'on':''}" data-hoja="${esc(id)}" ${id===H.sheet?'aria-current="page"':''}>${esc(n)}</button>`).join('')}</nav></div>`;
+  const body=k.el('invBody'),go=()=>{rerender();if(kind!=='prestamos'){const s=k.el('hjSearch');if(s&&document.activeElement!==s&&H._focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}H._focus=false};
+  k.el('hjPrev').onclick=()=>{H.month=shiftMonth(ym,-1);go()};k.el('hjNext').onclick=()=>{H.month=shiftMonth(ym,1);go()};k.el('hjNow')&&(k.el('hjNow').onclick=()=>{H.month=cur;go()});
+  k.el('hjSheet').onchange=e=>{H.sheet=e.target.value;go()};
+  body.querySelectorAll('[data-hoja]').forEach(b=>b.onclick=()=>{H.sheet=b.dataset.hoja;go();k.el('invBody').querySelector('.hj-tab.on')?.scrollIntoView({block:'nearest',inline:'center'})});
+  k.el('hjSearch')&&(k.el('hjSearch').oninput=e=>{H.q=e.target.value;H._focus=true;go()});
+  k.el('hjUsed')&&(k.el('hjUsed').onchange=e=>{H.onlyUsed=e.target.checked;go()});
+  const nav=v=>document.querySelector(`#invNav [data-invview="${v}"]`)?.click();
+  k.el('hjLoan')&&(k.el('hjLoan').onclick=()=>nav('prestamos'));k.el('hjCierre')&&(k.el('hjCierre').onclick=()=>nav('cierre'));
+  if(kind==='uci')bindHojaUci(body,H.sheet);
+}
+function hojaRows(rows){const q=clean(H.q);return rows.filter(r=>(!q||clean(r.x.name).includes(q))&&(!H.onlyUsed||r.used))}
+function hojaUci(unit,ym,t){const weeks=monthWeeks(ym),from=weeks[0],to=addDays(weeks[weeks.length-1],6),idx=consIndex(from,to),inM=d=>d.slice(0,7)===ym;
+  const all=items().map(x=>{const wk=weeks.map(ws=>weekDays(ws).map(d=>cv(idx,unit,x.id,d)));const month=weeks.reduce((a,ws,w)=>a+weekDays(ws).reduce((b,d,i)=>b+(inM(d)?wk[w][i]:0),0),0);return {x,wk,month,used:wk.some(w=>w.some(v=>v>0))}});
+  const rows=hojaRows(all),cost=rows.reduce((a,r)=>a+(costOf(r.x,r.month)||0),0),name=SHEET_NAME[unit]||unitName(unit).toUpperCase(),mes=MES[Number(ym.slice(5,7))-1];
+  const title=unit==='administracion'?`COORDINACIÓN - ADMINISTRATIVO · MES ${mes}`:`UNIDAD DE CUIDADOS INTENSIVOS ${name} · MES ${mes}`;
+  return `<table class="hj-grid hj-uci"><thead><tr class="hj-title"><th colspan="${2+weeks.length*8+2}">${esc(title)}</th></tr>
+  <tr><th rowspan="2" class="hj-first">INSUMO</th>${weeks.map(ws=>`<th colspan="8" class="hj-wk">${dm(ws)} – ${dm(addDays(ws,6))}</th>`).join('')}<th rowspan="2" class="hj-tm">TOTAL MES</th><th rowspan="2" class="hj-tm">COSTO MES</th></tr>
+  <tr>${weeks.map(ws=>weekDays(ws).map((d,i)=>`<th class="hj-d${inM(d)?'':' hj-out'}${d===t?' hj-today':''}">${DL[i]}<small>${d.slice(8)}</small></th>`).join('')+'<th class="hj-wt">TOTAL</th>').join('')}</tr></thead>
+  <tbody>${rows.map(r=>{const c=costOf(r.x,r.month);return `<tr data-row="${esc(r.x.id)}"><th class="hj-first" scope="row">${esc(r.x.name)}<small>${esc(emp(r.x))}</small></th>${weeks.map((ws,w)=>weekDays(ws).map((d,i)=>`<td class="${inM(d)?'':'hj-out'}"><input class="hj-cell" type="number" inputmode="decimal" min="0" step="any" data-item="${esc(r.x.id)}" data-date="${d}" data-wk="${w}" value="${r.wk[w][i]?+r.wk[w][i].toFixed(4):''}" ${d>t?'disabled title="Día futuro"':''} aria-label="${esc(r.x.name)}, ${DNAME[i]} ${dm(d)}"/></td>`).join('')+`<td class="hj-wt" data-wt="${w}">${z(r.wk[w].reduce((a,b)=>a+b,0))}</td>`).join('')}<td class="hj-tm" data-mt>${z(r.month)}</td><td class="hj-tm" data-ct>${c==null?(r.month?'<span class="hj-np" title="Este insumo no tiene precio">sin precio</span>':''):(r.month?money(c):'')}</td></tr>`}).join('')||`<tr><td colspan="${2+weeks.length*8+2}" class="hj-empty">${H.onlyUsed?'Este mes no hay consumos. Desmarca «Solo filas con datos» para escribir.':'Ningún insumo coincide con la búsqueda.'}</td></tr>`}</tbody>
+  <tfoot><tr><th class="hj-first">COSTO DE LA HOJA</th><td colspan="${weeks.length*8}"></td><td class="hj-tm"></td><td class="hj-tm" data-ctot><b>${money(cost)}</b></td></tr></tfoot></table>`}
+function bindHojaUci(body,unit){const ym=H.month,inM=d=>d.slice(0,7)===ym;
+  const recalc=tr=>{const x=K().getSku(tr.dataset.row),cells=[...tr.querySelectorAll('.hj-cell')];
+    tr.querySelectorAll('[data-wt]').forEach(td=>{td.textContent=z(cells.filter(c=>c.dataset.wk===td.dataset.wt).reduce((a,c)=>a+(num(c.value)||0),0))});
+    const m=cells.filter(c=>inM(c.dataset.date)).reduce((a,c)=>a+(num(c.value)||0),0),c=costOf(x,m);tr.querySelector('[data-mt]').textContent=z(m);
+    tr.querySelector('[data-ct]').innerHTML=c==null?(m?'<span class="hj-np">sin precio</span>':''):(m?money(c):'');
+    const tot=[...body.querySelectorAll('tr[data-row]')].reduce((a,r)=>{const xx=K().getSku(r.dataset.row),mm=[...r.querySelectorAll('.hj-cell')].filter(i=>inM(i.dataset.date)).reduce((s,i)=>s+(num(i.value)||0),0);return a+(costOf(xx,mm)||0)},0);
+    const ct=body.querySelector('[data-ctot]');if(ct)ct.innerHTML=`<b>${money(tot)}</b>`};
+  body.querySelectorAll('.hj-cell').forEach(inp=>{inp.addEventListener('change',()=>{commitCell(inp,unit);recalc(inp.closest('tr'))});
+    inp.addEventListener('keydown',e=>{if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const col=[...body.querySelectorAll(`.hj-cell[data-date="${inp.dataset.date}"]`)],i=col.indexOf(inp),nx=col[i+(e.key==='ArrowUp'?-1:1)];if(nx){nx.focus();nx.select()}else inp.blur()})});
+}
+function monthConsByWeek(ym){const weeks=monthWeeks(ym),from=weeks[0],to=addDays(weeks[weeks.length-1],6),k=K(),r=new Map();
+  for(const m of k.st.moves){if(!isCons(m))continue;const d=k.recordDate(m);if(!d||d<from||d>to)continue;const w=Math.floor(daysBetween(from,d)/7);let e=r.get(m.itemId);if(!e){e={wk:weeks.map(()=>0),month:0,by:{}};r.set(m.itemId,e)}const q=Number(m.qty)||0;e.wk[w]+=q;if(d.slice(0,7)===ym){e.month+=q;e.by[m.from]=(e.by[m.from]||0)+q}}
+  return {weeks,r}}
+function hojaConsumo(ym){const {weeks,r}=monthConsByWeek(ym),mes=MES[Number(ym.slice(5,7))-1];
+  const rows=hojaRows(items().map(x=>{const e=r.get(x.id)||{wk:weeks.map(()=>0),month:0};return {x,...e,used:e.month>0||e.wk.some(v=>v>0),cost:costOf(x,e.month)}}));
+  const tot=rows.reduce((a,b)=>a+(b.cost||0),0);
+  return `<table class="hj-grid"><thead><tr class="hj-title"><th colspan="${weeks.length+5}">CONSUMO DE INSUMOS · TODAS LAS UCI · MES ${mes}</th></tr>
+  <tr><th class="hj-first">INSUMO</th><th>PRESENTACIÓN</th>${weeks.map(ws=>`<th class="hj-wk">SEMANA<small>${dm(ws)} – ${dm(addDays(ws,6))}</small></th>`).join('')}<th class="hj-tm">TOTAL MES</th><th class="hj-tm">PRECIO UNIDAD</th><th class="hj-tm">COSTO MES</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><th class="hj-first" scope="row">${esc(r.x.name)}</th><td>${esc(r.x.presentation||'')}</td>${r.wk.map(v=>`<td class="n">${z(v)}</td>`).join('')}<td class="hj-tm n">${z(r.month)}</td><td class="n">${priceOf(r.x)==null?'<span class="hj-np">sin precio</span>':money(priceOf(r.x))}</td><td class="hj-tm n">${r.cost?money(r.cost):''}</td></tr>`).join('')||`<tr><td colspan="${weeks.length+5}" class="hj-empty">Sin datos.</td></tr>`}</tbody>
+  <tfoot><tr><th class="hj-first">COSTO DEL MES</th><td colspan="${weeks.length+3}"></td><td class="hj-tm n"><b>${money(tot)}</b></td></tr></tfoot></table>`}
+function hojaInventario(ym){const weeks=monthWeeks(ym),units=UNITS(),mes=MES[Number(ym.slice(5,7))-1];
+  const W=weeks.map(ws=>({ws,cl:closingOf(ws,true),wc:weekCons(ws)}));
+  const rows=hojaRows(items().map(x=>{const per=W.map(w=>{const s=w.cl?.rows.find(r=>r.id===x.id),c=w.wc.get(x.id)||{by:{},total:0};return {ex:s?.counted??null,ped:s?.order||0,by:c.by,tot:c.total}});return {x,per,used:per.some(p=>p.ex!=null||p.ped||p.tot)}}));
+  const span=2+units.length;
+  return `<table class="hj-grid hj-inv"><thead><tr class="hj-title"><th colspan="${3+weeks.length*span}">INVENTARIO BODEGA UCI · MES ${mes}</th></tr>
+  <tr><th rowspan="2" class="hj-first">INSUMO</th><th rowspan="2">PRESENTACIÓN</th><th rowspan="2" class="hj-tm">CANTIDAD SUGERIDA</th>${W.map(w=>`<th colspan="${span}" class="hj-wk">CIERRE ${dm(addDays(w.ws,6))}${w.cl?'':' <small>(sin cierre)</small>'}</th>`).join('')}</tr>
+  <tr>${W.map(()=>`<th class="hj-ex">EXISTENCIA</th><th class="hj-ex">PEDIR</th>${units.map(u=>`<th>${esc(INV_COL[u.id]||u.name)}</th>`).join('')}`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><th class="hj-first" scope="row">${esc(r.x.name)}</th><td>${esc(r.x.presentation||'')}</td><td class="hj-tm n">${r.x.target??''}</td>${r.per.map(p=>`<td class="hj-ex n">${p.ex==null?'':nf(p.ex)}</td><td class="hj-ex n">${z(p.ped)}</td>${units.map(u=>`<td class="n">${z(p.by[u.id])}</td>`).join('')}`).join('')}</tr>`).join('')||`<tr><td colspan="${3+weeks.length*span}" class="hj-empty">Sin datos.</td></tr>`}</tbody></table>`}
+function hojaPrestamos(ym,t){const list=coll('loans').filter(l=>l.status==='pendiente'||String(l.date||'').slice(0,7)===ym||String(l.returnDate||'').slice(0,7)===ym).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const tbl=(dir,title,servicio)=>{const L2=list.filter(l=>l.dir===dir);return `<table class="hj-grid hj-loan"><thead><tr class="hj-title"><th colspan="8">${title}</th></tr><tr><th>FECHA</th><th>INSUMO</th><th>CANTIDAD</th><th>PRESENTACION</th><th>${servicio}</th><th>RESPONSABLE</th><th>FECHA DE PAGO</th><th>QUIEN RECIBE</th></tr></thead>
+   <tbody>${L2.map(l=>`<tr class="${l.status==='pendiente'?'hj-pend':''}"><td>${l.date?dmy(l.date):esc(l.dateText||'')}</td><td>${esc(l.itemName)}</td><td class="n">${nf(l.qty)}</td><td>${esc(l.pres||'')}</td><td>${esc(l.area||'')}</td><td>${esc(l.resp||'')}</td><td>${l.status==='pendiente'?`<span class="hj-np">pendiente${l.date?' · '+daysBetween(l.date,t)+' días':''}</span>`:(l.returnDate?dmy(l.returnDate):esc(l.returnText||'✓'))}</td><td>${esc(l.who||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="hj-empty">Sin préstamos este mes.</td></tr>'}</tbody></table>`};
+  return `<div class="hj-two">${tbl('recibe','SOLICITUD DE PRÉSTAMO DE UCI A OTRAS ÁREAS','SERVICIO QUE PRESTA')}${tbl('presta','PRÉSTAMO A OTRAS ÁREAS DE LA BODEGA UCI','SERVICIO QUE SOLICITA')}</div>`}
+
+window.UciSemanal={views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
 })();
 
 </script>
@@ -2597,6 +2834,354 @@ function setup(){
   renderHome();checkBanner();
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+
+</script>
+<script>
+/* UCI Occidente 3D · Conexión en vivo con Google Sheets + Costo mensual
+ * - Lee el archivo «LISTADO DE INVENTARIO» a través del puente de solo lectura (google-apps-script/Codigo.gs).
+ * - Cada pocos minutos trae el consumo diario de cada UCI y las cantidades sugeridas, y los aplica con el
+ *   mismo importador del archivo de Excel (no duplica: reemplaza lo importado antes).
+ * - Pestaña «💰 Costo mensual»: cruza el consumo con el precio por unidad de cada insumo, por mes y por UCI.
+ *   Si cambias un precio o llega consumo nuevo de la hoja, el costo se recalcula solo.
+ * La URL y la clave se guardan solo en este navegador (localStorage), nunca en el código.
+ */
+(function(){
+'use strict';
+const CFG_KEY='uci_sheet_sync_v1',STATE_KEY='uci_sheet_sync_state_v1';
+const K=()=>window.UciInventory?._core;
+const SEM=()=>window.UciSemanal;
+const $=s=>document.querySelector(s);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+const nf=n=>Number(n||0).toLocaleString('es-CO',{maximumFractionDigits:1});
+const MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const monthName=ym=>{const [y,m]=ym.split('-');return MESES[Number(m)-1]+' '+y};
+const prevMonth=ym=>{let [y,m]=ym.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+String(m).padStart(2,'0')};
+const load=(k,d)=>{try{return Object.assign({},d,JSON.parse(localStorage.getItem(k)||'{}'))}catch(e){return {...d}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let cfg=load(CFG_KEY,{url:'',key:'',minutes:5,auto:true,counts:false});
+let state=load(STATE_KEY,{last:null,lastChange:null,hash:null,error:null,title:'',sheets:0});
+let busySync=false,selMonth=null,selUnit='all';
+
+/* ---------- lectura del puente ---------- */
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)+':'+s.length}
+function validUrl(u){return /^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u||'')}
+async function fetchSheets(){
+  if(!validUrl(cfg.url))throw new Error('La dirección debe ser la del puente de Apps Script (https://script.google.com/…/exec).');
+  const sep=cfg.url.includes('?')?'&':'?';
+  const ctl=new AbortController(),t=setTimeout(()=>ctl.abort(),45000);
+  let res;try{res=await fetch(cfg.url+sep+'clave='+encodeURIComponent(cfg.key||'')+'&t='+Date.now(),{cache:'no-store',redirect:'follow',signal:ctl.signal})}
+  catch(e){throw new Error(navigator.onLine?'No se pudo conectar con Google (revisa la URL y que la implementación tenga acceso «Cualquier persona»).':'Sin conexión a internet.')}
+  finally{clearTimeout(t)}
+  if(!res.ok)throw new Error('Google respondió con error '+res.status+'.');
+  let data;try{data=await res.json()}catch(e){throw new Error('La respuesta no es del puente (¿la URL termina en /exec?).')}
+  if(!data.ok)throw new Error(data.error||'El puente rechazó la consulta.');
+  if(!Array.isArray(data.sheets))throw new Error('Respuesta sin hojas.');
+  return data;
+}
+function userBusy(){
+  if(document.querySelector('.modal-backdrop:not([hidden]),#uiGuide:not([hidden])'))return true;
+  const a=document.activeElement;return !!(a&&a.matches?.('input,textarea,select,[contenteditable="true"]'));
+}
+async function sync(manual=false){
+  if(busySync)return;if(!cfg.url||!cfg.key){if(manual)openConfig();return}
+  if(!manual&&userBusy()){setTimeout(()=>sync(false),30000);return}
+  const k=K(),sem=SEM();if(!k||!sem?.parseWorkbook||!sem?.applyImport)return;
+  busySync=true;paintStatus('Consultando Google Sheets…');
+  try{
+    const data=await fetchSheets();
+    const sheets=data.sheets.map(s=>({name:String(s.name||''),rows:(s.rows||[]).map(r=>Array.isArray(r)?r:[])}));
+    const h=hash(JSON.stringify(sheets));
+    state.last=new Date().toISOString();state.error=null;state.title=data.title||'';state.sheets=sheets.length;
+    if(h!==state.hash||manual&&!k.st.moves.some(m=>m.source==='importado')){
+      const parsed=sem.parseWorkbook(sheets);
+      if(!parsed.consumption.length&&!parsed.targets.size)throw new Error('No se encontraron las hojas INVENTARIO ni las hojas de las UCI.');
+      const prevView=k.view,prevLoc=k.location,keepLoans=parsed.loans.length?null:(k.st.loans||[]).filter(l=>l.source==='importado');
+      sem.applyImport(parsed,{cons:true,targets:true,newItems:true,counts:!!cfg.counts,loans:!!parsed.loans.length});
+      if(keepLoans?.length){const ids=new Set((k.st.loans||[]).map(l=>l.id));k.st.loans=(k.st.loans||[]).concat(keepLoans.filter(l=>!ids.has(l.id)))}
+      k.view=prevView;k.location=prevLoc;k.persist();
+      state.hash=h;state.lastChange=state.last;state.warnings=parsed.warnings.slice(0,6);state.cons=parsed.consumption.length;
+      save(STATE_KEY,state);
+      if(document.querySelector('#inventoryView:not([hidden])'))k.render();
+      window.dispatchEvent(new CustomEvent('uci:saved'));window.dispatchEvent(new CustomEvent('uci:sheet-sync',{detail:{changed:true}}));
+      window.UciUI?.toast?.('☁ Consumo actualizado desde Google Sheets');
+    }else{save(STATE_KEY,state);window.dispatchEvent(new CustomEvent('uci:sheet-sync',{detail:{changed:false}}));if(manual)window.UciUI?.toast?.('☁ Sin cambios en la hoja')}
+  }catch(e){state.error=e.message;state.lastError=new Date().toISOString();save(STATE_KEY,state);if(manual)alert('No se pudo actualizar: '+e.message)}
+  finally{busySync=false;paintStatus();if(K()?.view==='costomes'&&document.querySelector('#inventoryView:not([hidden])'))renderCosto()}
+}
+function due(){if(!cfg.auto||!cfg.url||!cfg.key)return false;const last=state.last?Date.parse(state.last):0;return Date.now()-last>=Math.max(1,Number(cfg.minutes)||5)*60000}
+setInterval(()=>{if(document.visibilityState==='visible'&&navigator.onLine&&due())sync(false)},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&due())sync(false)});
+window.addEventListener('online',()=>{if(due())sync(false)});
+
+/* ---------- revisión mensual: histórico de precios y variabilidad del costo ---------- */
+const VAR_PCT=0.2;                       // se marca si el costo de un insumo cambia 20 % o más
+const nextMonth=ym=>{let [y,m]=ym.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+String(m).padStart(2,'0')};
+function priceBook(){const st=K().st;if(!st.priceMonths||typeof st.priceMonths!=='object')st.priceMonths={};return st.priceMonths}
+function currentPrices(){const o={};for(const x of K().st.catalog||[]){const p=x.price;if(p!=null&&p!==''&&Number.isFinite(Number(p)))o[x.id]=Number(p)}return o}
+// Guarda los precios vigentes de cada mes: al primer uso del mes («first») y los últimos («last»), con cada cambio.
+function snapshotMonth(){const k=K();if(!k?.st)return {ym:null,isNew:false};const ym=k.date().slice(0,7),pb=priceBook(),now=currentPrices();let e=pb[ym],isNew=false,changed=false;
+  if(!e){e=pb[ym]={first:now,last:{...now},opened:new Date().toISOString(),changes:[]};isNew=changed=true}
+  else{for(const id of new Set([...Object.keys(e.last),...Object.keys(now)])){const a=e.last[id]??null,b=now[id]??null;if(a===b)continue;e.changes.push({id,date:k.date(),before:a,after:b});if(b==null)delete e.last[id];else e.last[id]=b;changed=true}}
+  if(changed)k.persist();return {ym,isNew}}
+// Precio con el que se valora un mes: el del mes (si quedó guardado); si no, el del mes siguiente más cercano; si no, el actual.
+function priceFor(ym,id,x){const k=K(),cur=k.date().slice(0,7),pb=priceBook();
+  if(ym>=cur){const p=x?.price;return p==null||p===''||!Number.isFinite(Number(p))?{p:null,hist:true}:{p:Number(p),hist:true}}
+  if(pb[ym]&&id in pb[ym].last)return {p:pb[ym].last[id],hist:true};
+  for(const m of Object.keys(pb).sort())if(m>ym&&id in pb[m].first)return {p:pb[m].first[id],hist:true};
+  const p=x?.price;return {p:p==null||p===''||!Number.isFinite(Number(p))?null:Number(p),hist:false}}
+function variability(by,ym){const M=by.get(ym),P=by.get(prevMonth(ym)),k=K();if(!M||!P)return null;
+  const rows=[];const ids=new Set([...M.items.keys(),...P.items.keys()]);
+  for(const id of ids){const a=M.items.get(id),b=P.items.get(id),x=k.getSku(id);
+    const qc=a?.qty||0,qp=b?.qty||0,vc=a?.value||0,vp=b?.value||0,pc=a?.price??priceFor(ym,id,x).p,pp=b?.price??priceFor(prevMonth(ym),id,x).p;
+    if(!vc&&!vp)continue;
+    const d=vc-vp,pct=vp>0?d/vp:(vc>0?Infinity:0);
+    const effQ=qp>0?vp*(qc/qp-1):vc,effP=d-effQ,dPrice=pp>0&&pc!=null?(pc-pp)/pp:0;
+    const both=Math.abs(dPrice)>=0.005&&Math.min(Math.abs(effP),Math.abs(effQ))>=0.3*Math.abs(d);const cause=!qp?'nuevo':!qc?'sinuso':both?'ambos':Math.abs(dPrice)>=0.005&&Math.abs(effP)>=Math.abs(effQ)?'precio':'consumo';
+    rows.push({id,name:x?.name||a?.name||b?.name||id,pres:x?.presentation||'',qc,qp,vc,vp,pc,pp,d,pct,effQ,effP,dPrice,cause})}
+  const minAbs=Math.max(1,0.002*Math.max(M.total,P.total));
+  const flagged=rows.filter(r=>(Math.abs(r.pct)>=VAR_PCT&&Math.abs(r.d)>=minAbs)||Math.abs(r.dPrice)>=0.005).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
+  const effP=rows.reduce((s,r)=>s+r.effP,0),effQ=rows.reduce((s,r)=>s+r.effQ,0);
+  const units=new Map();for(const id of new Set([...M.units.keys(),...P.units.keys()])){const c=M.units.get(id)?.value||0,p=P.units.get(id)?.value||0;units.set(id,{c,p,d:c-p,pct:p>0?(c-p)/p:null})}
+  return {rows,flagged,effP,effQ,units,total:M.total,prevTotal:P.total}}
+const CAUSE={ambos:['⚖','Cambiaron el consumo y el precio'],precio:['💲','Cambió el precio'],consumo:['📦','Cambió el consumo'],nuevo:['🆕','No se usó el mes anterior'],sinuso:['⏸','No se usó este mes']};
+const pctTxt=p=>p===Infinity?'nuevo':(p>0?'▲ ':'▼ ')+Math.abs(Math.round(p*100))+'%';
+function variabilityHTML(by,ym,uname){const V=variability(by,ym),k=K(),cur=k.date().slice(0,7),pb=priceBook(),ch=(pb[ym]?.changes||[]).filter(c=>c.before!=null&&c.after!=null&&c.before!==c.after);
+  if(!V)return `<h3 class="ss-h3">📈 Variación frente al mes anterior</h3><div class="inv-note">No hay consumo de ${esc(monthName(prevMonth(ym)))} para comparar.</div>`;
+  const hist=Object.keys(pb).some(m=>m<=prevMonth(ym));
+  return `<h3 class="ss-h3">📈 Variación frente a ${esc(monthName(prevMonth(ym)))}</h3>
+  ${ym===cur?`<p class="ss-note ss-partial">⏳ ${esc(monthName(ym))} todavía no termina: la comparación es parcial. La revisión completa se hace sola el primer día del mes siguiente.</p>`:''}
+  <div class="ss-kpis">
+   <div class="ss-kpi"><small>Diferencia de costo</small><b class="${V.total-V.prevTotal>0?'up':'down'}">${V.total-V.prevTotal>=0?'+':'−'}${money(Math.abs(V.total-V.prevTotal))}</b><span>${money(V.prevTotal)} → ${money(V.total)}</span></div>
+   <div class="ss-kpi"><small>Por cambio de consumo</small><b>${V.effQ>=0?'+':'−'}${money(Math.abs(V.effQ))}</b><span>se gastó más o menos cantidad</span></div>
+   <div class="ss-kpi ${Math.abs(V.effP)>=1?'warn':''}"><small>Por cambio de precio</small><b>${V.effP>=0?'+':'−'}${money(Math.abs(V.effP))}</b><span>${hist?`${ch.length} cambios de precio registrados en el mes`:'aún no hay histórico de precios del mes anterior'}</span></div>
+   <div class="ss-kpi ${V.flagged.length?'warn':''}"><small>Insumos con variación ≥ ${Math.round(VAR_PCT*100)}%</small><b>${V.flagged.length}</b><span>de ${V.rows.length} consumidos</span></div>
+  </div>
+  <div class="ss-uvar">${[...V.units.entries()].sort((a,b)=>Math.abs(b[1].d)-Math.abs(a[1].d)).map(([id,u])=>`<span class="ss-uv ${u.pct!=null&&Math.abs(u.pct)>=VAR_PCT?'hot':''}"><b>${esc(uname(id))}</b> ${u.pct==null?'nuevo':pctTxt(u.pct)} <small>${money(u.p)} → ${money(u.c)}</small></span>`).join('')}</div>
+  ${V.flagged.length?`<div class="inv-table ss-var"><table><thead><tr><th>Insumo</th><th>Cantidad<br><small>antes → ahora</small></th><th>Precio por unidad<br><small>antes → ahora</small></th><th>Costo<br><small>antes → ahora</small></th><th>Variación</th><th>Causa principal</th></tr></thead><tbody>
+   ${V.flagged.slice(0,40).map(r=>`<tr><td>${esc(r.name)}<small>${esc(r.pres)}</small></td><td>${nf(r.qp)} → <b>${nf(r.qc)}</b></td><td>${r.pp==null?'—':money(r.pp)} → <b class="${r.dPrice>0.004?'up':r.dPrice<-0.004?'down':''}">${r.pc==null?'—':money(r.pc)}</b>${Math.abs(r.dPrice)>=0.005?` <small class="${r.dPrice>0?'up':'down'}">${pctTxt(r.dPrice)}</small>`:''}</td><td>${money(r.vp)} → <b>${money(r.vc)}</b></td><td class="${r.d>0?'up':'down'}"><b>${pctTxt(r.pct)}</b><small>${r.d>=0?'+':'−'}${money(Math.abs(r.d))}</small></td><td>${CAUSE[r.cause][0]} ${CAUSE[r.cause][1]}</td></tr>`).join('')}
+  </tbody></table></div>`:`<div class="inv-note">✓ Ningún insumo cambió su costo ${Math.round(VAR_PCT*100)}% o más frente al mes anterior.</div>`}
+  ${ch.length?`<details class="ss-missing ss-pch"><summary>💲 ${ch.length} cambios de precio en ${esc(monthName(ym))}</summary><ul>${ch.slice(-60).reverse().map(c=>`<li>${esc(k.getSku(c.id)?.name||c.id)}: ${money(c.before)} → <b>${money(c.after)}</b> <small>(${esc(c.date)})</small></li>`).join('')}</ul></details>`:''}`}
+// Revisión mensual automática: el primer uso de cada mes consulta la hoja, congela los precios del mes que terminó
+// y avisa cuántos insumos variaron.
+async function monthlyReview(){const k=K();if(!k?.st)return;const {ym,isNew}=snapshotMonth();if(!ym)return;
+  const st=k.st;st.monthReviews=st.monthReviews||{};const done=prevMonth(ym);if(st.monthReviews[done])return;
+  if(cfg.url&&cfg.key){try{await sync(false)}catch(e){}}
+  const by=monthData(),V=variability(by,done);
+  st.monthReviews[done]={at:new Date().toISOString(),total:V?.total??by.get(done)?.total??0,prevTotal:V?.prevTotal??null,flagged:V?.flagged.length??0,effP:V?.effP??0,effQ:V?.effQ??0};k.persist();
+  if(by.get(done)?.lines)window.UciUI?.toast?.(`📊 Revisión mensual de costos de ${monthName(done)} lista: ${V?V.flagged.length+' insumos con variación ≥ '+Math.round(VAR_PCT*100)+'%':'sin mes anterior para comparar'}. Míralo en 💰 Costo mensual.`);
+  if(isNew&&K()?.view==='costomes')renderCosto()}
+
+/* ---------- costo mensual ---------- */
+function monthData(){
+  const k=K(),st=k.st,by=new Map();
+  for(const m of st.moves){if(m.type!=='consumo_sala'&&m.type!=='consumo_paciente')continue;
+    const d=k.recordDate(m)||'';const ym=d.slice(0,7);if(!/^\d{4}-\d{2}$/.test(ym))continue;
+    const x=k.getSku(m.itemId),qty=Number(m.qty)||0;if(!qty)continue;
+    const price=priceFor(ym,m.itemId,x).p;
+    const conv=Number(m.conversionAtMovement)>0?Number(m.conversionAtMovement):(Number(x?.clinicalToStock)>0?Number(x.clinicalToStock):1);
+    const value=price==null||!Number.isFinite(price)?null:qty*price/conv;
+    let M=by.get(ym);if(!M){M={units:new Map(),items:new Map(),total:0,lines:0,noPrice:0,fromSheet:0,fromApp:0};by.set(ym,M)}
+    let U=M.units.get(m.from);if(!U){U={value:0,lines:0,noPrice:0,items:new Map()};M.units.set(m.from,U)}
+    for(const T of [M,U]){T.lines++;if(value==null)T.noPrice++;else T.value=(T.value||0)+value}
+    if(value!=null){M.total+=value;if(m.source==='importado')M.fromSheet+=value;else M.fromApp+=value}
+    for(const [map,key] of [[M.items,m.itemId],[U.items,m.itemId]]){let I=map.get(key);if(!I){I={id:key,name:x?.name||key,pres:x?.presentation||'',qty:0,value:0,price,noPrice:value==null};map.set(key,I)}I.qty+=qty;if(value!=null)I.value+=value}
+  }
+  return by;
+}
+function statusHTML(){
+  if(!cfg.url||!cfg.key)return `<div class="ss-status off"><span class="ss-dot"></span><div><b>Google Sheets sin conectar.</b> El costo se calcula con el consumo registrado en la app o importado del archivo de Excel. Conecta la hoja para que se actualice solo.</div><button class="inv-btn" type="button" data-ss="config">☁ Conectar Google Sheets</button></div>`;
+  const ago=t=>{if(!t)return 'nunca';const s=(Date.now()-Date.parse(t))/1000;return s<60?'hace un momento':s<3600?`hace ${Math.round(s/60)} min`:s<86400?`hace ${Math.round(s/3600)} h`:new Date(t).toLocaleString('es-CO',{dateStyle:'short',timeStyle:'short'})};
+  const err=state.error&&(!state.last||Date.parse(state.lastError||0)>Date.parse(state.last));
+  return `<div class="ss-status ${err?'err':'on'}"><span class="ss-dot"></span><div><b>${err?'⚠ No se pudo actualizar':'☁ Conectado a Google Sheets'}</b>${state.title?` · ${esc(state.title)}`:''}<br><small>Última consulta: ${ago(state.last)} · último cambio en la hoja: ${ago(state.lastChange)} · ${cfg.auto?`se revisa cada ${esc(cfg.minutes)} min mientras la app está abierta`:'actualización automática apagada'}${err?` · <span class="ss-errtxt">${esc(state.error)}</span>`:''}</small></div><button class="inv-btn" type="button" data-ss="now" ${busySync?'disabled':''}>${busySync?'Actualizando…':'↻ Actualizar ahora'}</button><button class="inv-btn secondary" type="button" data-ss="config">⚙</button></div>`;
+}
+function paintStatus(msg){const el=$('#ssStatus');if(!el)return;el.innerHTML=msg?`<div class="ss-status on"><span class="ss-dot spin"></span><div><b>${esc(msg)}</b></div></div>`:statusHTML()}
+function renderCosto(){
+  const k=K();if(!k)return;const body=k.el('invBody');if(!body)return;snapshotMonth();
+  const by=monthData(),months=[...by.keys()].sort().reverse(),cur=k.date().slice(0,7);
+  if(!selMonth||!by.has(selMonth))selMonth=by.has(cur)?cur:(months[0]||cur);
+  const M=by.get(selMonth)||{units:new Map(),items:new Map(),total:0,lines:0,noPrice:0,fromSheet:0,fromApp:0},P=by.get(prevMonth(selMonth));
+  const LOC=(k.LOC||[]).filter(l=>l.id!=='central'),uname=id=>LOC.find(l=>l.id===id)?.name||(id==='central'?'Bodega central':id);
+  const rowsU=[...M.units.entries()].map(([id,U])=>({id,name:uname(id),...U})).sort((a,b)=>b.value-a.value);
+  const max=Math.max(1,...rowsU.map(r=>r.value));
+  const delta=P&&P.total>0?(M.total-P.total)/P.total:null;
+  const src=selUnit==='all'?M.items:(M.units.get(selUnit)?.items||new Map());
+  const items=[...src.values()].sort((a,b)=>b.value-a.value||b.qty-a.qty);
+  const priced=items.filter(i=>!i.noPrice),missing=items.filter(i=>i.noPrice);
+  const pctPriced=M.lines?Math.round(100*(M.lines-M.noPrice)/M.lines):0;
+  body.innerHTML=`<div id="ssStatus">${statusHTML()}</div>
+  <div class="ss-head"><label>Mes <select id="ssMonth">${(months.length?months:[cur]).map(m=>`<option value="${m}" ${m===selMonth?'selected':''}>${esc(monthName(m))}</option>`).join('')}</select></label>
+   <p class="ss-note">Costo = cantidad consumida × precio por unidad del insumo (el que está en «Existencias → Precio por unidad»). Si cambias un precio, este cálculo cambia de inmediato.</p></div>
+  <div class="ss-kpis">
+   <div class="ss-kpi big"><small>Costo conocido de ${esc(monthName(selMonth))}</small><b>${money(M.total)}</b>${delta!=null?`<span class="${delta>0?'up':'down'}">${delta>0?'▲':'▼'} ${Math.abs(Math.round(delta*100))}% vs. ${esc(monthName(prevMonth(selMonth)))}</span>`:''}</div>
+   <div class="ss-kpi"><small>Desde Google Sheets / archivo</small><b>${money(M.fromSheet)}</b></div>
+   <div class="ss-kpi"><small>Registrado en la app (camas y área)</small><b>${money(M.fromApp)}</b></div>
+   <div class="ss-kpi ${M.noPrice?'warn':''}"><small>Consumos con precio</small><b>${pctPriced}%</b><span>${M.noPrice?`${M.noPrice} registros sin precio no suman`:'todo tiene precio'}</span></div>
+  </div>
+  ${!M.lines?`<div class="inv-note">No hay consumos registrados en ${esc(monthName(selMonth))}. ${cfg.url?'Revisa que la hoja de cada UCI tenga el mes en el título y datos en los días.':'Conecta Google Sheets o importa el archivo en «Importar / exportar Excel».'}</div>`:`
+  <h3 class="ss-h3">Costo por UCI</h3>
+  <div class="ss-bars">${rowsU.map(r=>`<button type="button" class="ss-bar ${selUnit===r.id?'sel':''}" data-ssunit="${esc(r.id)}" data-help="Ver los insumos que más costaron en ${esc(r.name)}"><span class="ss-bn">${esc(r.name)}</span><span class="ss-bt"><i style="width:${Math.max(2,100*r.value/max)}%"></i></span><span class="ss-bv">${money(r.value)}</span><small>${r.lines} registros${r.noPrice?` · ${r.noPrice} sin precio`:''}</small></button>`).join('')}</div>
+  ${variabilityHTML(by,selMonth,uname)}
+  <h3 class="ss-h3">Insumos que más costaron ${selUnit==='all'?'(todas las UCI)':'· '+esc(uname(selUnit))} ${selUnit!=='all'?'<button type="button" class="inv-btn secondary ss-mini" data-ssunit="all">Ver todas</button>':''}</h3>
+  <div class="inv-table"><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Cantidad</th><th>Precio por unidad</th><th>Costo del mes</th><th>% del total</th></tr></thead><tbody>
+   ${priced.slice(0,25).map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.pres)}</td><td>${nf(i.qty)}</td><td>${money(i.price)}</td><td><b>${money(i.value)}</b></td><td>${M.total?Math.round(100*i.value/(selUnit==='all'?M.total:(M.units.get(selUnit)?.value||1))):0}%</td></tr>`).join('')||'<tr><td colspan="6">Ningún insumo consumido tiene precio todavía.</td></tr>'}
+  </tbody></table></div>
+  ${missing.length?`<details class="ss-missing" ${priced.length?'':'open'}><summary>⚠ ${missing.length} insumos consumidos sin precio (no suman al costo)</summary><p>Ponles precio en <button type="button" class="inv-btn secondary ss-mini" data-ss="prices">📦 Existencias → Precio por unidad</button> y el costo se actualiza solo.</p><ul>${missing.slice(0,60).map(i=>`<li>${esc(i.name)} <small>(${nf(i.qty)} ${esc(i.pres)})</small></li>`).join('')}</ul></details>`:''}`}`;
+  bind(body);
+}
+function bind(body){
+  body.querySelector('#ssMonth')?.addEventListener('change',e=>{selMonth=e.target.value;renderCosto()});
+  body.querySelectorAll('[data-ssunit]').forEach(b=>b.onclick=()=>{selUnit=selUnit===b.dataset.ssunit?'all':b.dataset.ssunit;renderCosto()});
+  bindStatus(body);
+}
+function bindStatus(root){root.addEventListener('click',e=>{const a=e.target.closest('[data-ss]')?.dataset.ss;if(!a)return;if(a==='now')sync(true);else if(a==='config')openConfig();else if(a==='prices'){const k=K();k.view='bodega';k.render()}})}
+
+/* ---------- configuración ---------- */
+function openConfig(){
+  let m=$('#ssModal');
+  if(!m){m=document.createElement('div');m.id='ssModal';m.className='modal-backdrop';m.hidden=true;m.innerHTML=`<div class="modal ss-modal" role="dialog" aria-labelledby="ssTitle"><button class="modal-close" type="button" data-ssc="close" aria-label="Cerrar">×</button>
+   <div class="eyebrow">GOOGLE SHEETS EN VIVO</div><h2 id="ssTitle">Conectar la hoja de inventario</h2>
+   <ol class="ss-steps"><li>En la hoja de Google: <b>Extensiones → Apps Script</b>. Pega el código del archivo <code>google-apps-script/Codigo.gs</code> y cambia <b>CLAVE</b>.</li>
+   <li><b>Implementar → Nueva implementación → Aplicación web</b>. Ejecutar como: <i>Yo</i>. Acceso: <i>Cualquier persona</i>.</li>
+   <li>Copia la URL que termina en <b>/exec</b> y pégala aquí con la misma clave.</li></ol>
+   <label>URL del puente (/exec)<input id="ssUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" /></label>
+   <label>Clave<input id="ssKey" type="password" autocomplete="off" /></label>
+   <div class="ss-row"><label class="inv-check"><input type="checkbox" id="ssAuto" />Actualizar sola cada</label><select id="ssMin"><option value="2">2 min</option><option value="5">5 min</option><option value="15">15 min</option><option value="60">1 hora</option></select></div>
+   <label class="inv-check"><input type="checkbox" id="ssCounts" />Usar también la última EXISTENCIA de la hoja INVENTARIO como saldo de la bodega central</label>
+   <p class="ss-note">La URL y la clave quedan guardadas solo en este navegador. La hoja PRESTAMOS no se lee (tiene nombres de personas).</p>
+   <div class="ss-actions"><button type="button" class="inv-btn secondary" data-ssc="off">Desconectar</button><span></span><button type="button" class="inv-btn secondary" data-ssc="test">Probar</button><button type="button" class="inv-btn" data-ssc="save">Guardar y actualizar</button></div>
+   <p id="ssMsg" class="ss-msg" role="status"></p></div>`;document.body.appendChild(m);
+    m.addEventListener('click',async e=>{if(e.target===m)return close();const a=e.target.closest('[data-ssc]')?.dataset.ssc;if(!a)return;
+      if(a==='close')return close();
+      if(a==='off'){if(!confirm('¿Desconectar Google Sheets en este equipo? Los consumos ya importados se conservan.'))return;cfg={...cfg,url:'',key:''};save(CFG_KEY,cfg);state={last:null,lastChange:null,hash:null,error:null};save(STATE_KEY,state);close();refresh();return}
+      const draft={...cfg,url:m.querySelector('#ssUrl').value.trim(),key:m.querySelector('#ssKey').value,auto:m.querySelector('#ssAuto').checked,minutes:Number(m.querySelector('#ssMin').value)||5,counts:m.querySelector('#ssCounts').checked};
+      const msg=m.querySelector('#ssMsg');
+      if(a==='test'){msg.textContent='Probando…';const old=cfg;cfg=draft;try{const d=await fetchSheets();msg.textContent=`✓ Conexión correcta: «${d.title}», ${d.sheets.length} hojas.`}catch(err){msg.textContent='✗ '+err.message}finally{cfg=old}return}
+      if(a==='save'){if(!validUrl(draft.url)){msg.textContent='✗ La URL debe empezar por https://script.google.com/ y terminar en /exec.';return}if(!draft.key){msg.textContent='✗ Escribe la clave.';return}
+        cfg=draft;save(CFG_KEY,cfg);state.hash=null;save(STATE_KEY,state);close();sync(true)}});
+  }
+  m.querySelector('#ssUrl').value=cfg.url||'';m.querySelector('#ssKey').value=cfg.key||'';m.querySelector('#ssAuto').checked=!!cfg.auto;m.querySelector('#ssMin').value=String(cfg.minutes||5);m.querySelector('#ssCounts').checked=!!cfg.counts;m.querySelector('#ssMsg').textContent='';
+  m.hidden=false;setTimeout(()=>m.querySelector('#ssUrl').focus(),50);
+  function close(){m.hidden=true}
+}
+function refresh(){const k=K();if(k?.view==='costomes')renderCosto();else paintStatus()}
+
+/* ---------- registro ---------- */
+function init(){
+  const sem=SEM();if(sem){sem.views=sem.views||{};sem.views.costomes=renderCosto}
+  window.addEventListener('uci:inventory:price',()=>{snapshotMonth();if(K()?.view==='costomes'&&document.querySelector('#inventoryView:not([hidden])'))renderCosto()});
+  setTimeout(()=>{monthlyReview().catch(e=>console.error(e));if(cfg.auto&&cfg.url&&cfg.key&&due())sync(false)},4000);
+  setInterval(()=>{if(document.visibilityState==='visible')monthlyReview().catch(()=>{})},10*60000);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.UciSheetSync={sync:()=>sync(true),openConfig,get config(){return {...cfg,key:cfg.key?'••••':''}},get state(){return {...state}},monthData,variability:ym=>variability(monthData(),ym),snapshotMonth,monthlyReview};
+})();
+
+</script>
+<script>
+/* UCI Occidente 3D · Ayudas al pasar el mouse
+ * - Explicación emergente al pasar el mouse (o enfocar con teclado) sobre cada pestaña y botón del inventario
+ *   y sobre las pestañas principales.
+ * - Franja «¿Qué hace esta pestaña?» bajo las pestañas del inventario (también sirve en celular, donde no hay mouse).
+ * Para cambiar un texto, edita el objeto AYUDAS.
+ */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+
+// Pestañas del inventario (data-invview) → [título corto, explicación]
+const AYUDAS={
+  bodega:['Existencias','Consulta cuánto hay de cada insumo en la bodega central o en la UCI que elijas arriba. Marca lo que falta contar y lo que está por debajo del objetivo. Solo muestra información: no cambia nada.'],
+  hojas:['Hojas del archivo','Las mismas hojas del Google Sheets de las auxiliares (PRESTAMOS, INVENTARIO, CONSUMO y una por UCI), con las pestañas abajo. En la hoja de cada UCI se escribe día por día lo que se gastó, como siempre; las demás hojas se llenan solas.'],
+  planilla:['Planilla semanal','Anota lo que gastó cada UCI, día por día (de jueves a miércoles), igual que en la hoja de Excel de siempre. Cada casilla se guarda sola al salir de ella.'],
+  cierre:['Cierre y pedido','Al terminar la semana: cuenta lo que quedó en la bodega central y el sistema calcula cuánto pedir al proveedor según lo que se gastó. Es la hoja INVENTARIO del archivo.'],
+  conteo:['Conteo rápido','Cuenta físicamente los insumos uno por uno, con botones grandes (cómodo desde el celular). Con ese conteo arranca el saldo real de la bodega o de la UCI.'],
+  pedidos:['Pedir insumos','La UCI arma su pedido a la bodega central. Sugiere cantidades según las camas ocupadas o lo que se ha gastado; puedes cambiarlas antes de enviar el pedido.'],
+  despachos:['Despachar pedidos','Para el personal de bodega: aquí llegan los pedidos de las UCI. Al despachar, se descuenta de la bodega central y se suma a la UCI que pidió.'],
+  cruce:['Consumo vs. bodega','Compara lo que gastan las UCI con lo que hay en bodega y te dice para cuántos días alcanza cada insumo. Sirve para ver a tiempo lo que se va a acabar.'],
+  prestamos:['Préstamos','Registra los insumos que se prestan o se reciben prestados de otras áreas o instituciones, y si ya fueron devueltos. Es la hoja PRESTAMOS del archivo.'],
+  paciente:['Consumo por cama','Elige una cama y su estado clínico (y su avatar): se carga la lista de insumos que usa ese tipo de paciente. Revisa las cantidades y confirma el consumo del turno; nada se descuenta hasta que confirmes.'],
+  registro:['Consumo del área','Anota lo que gastó la UCI en general y que no corresponde a una cama en particular, por ejemplo insumos de uso común del servicio.'],
+  costomes:['Costo mensual','Cuánto costó cada mes lo que gastó cada UCI: cruza el consumo (de la hoja de Google conectada o registrado en la app) con el precio por unidad de cada insumo. Se actualiza solo cuando llega consumo nuevo o cambias un precio.'],
+  informes:['Informes','Descarga en un solo archivo (Excel o PDF) los costos, existencias, pedidos y consumos, listo para entregar o presentar.'],
+  movimientos:['Entradas y traslados','Registra lo que llega a bodega (compras o entregas) y lo que pasa de un lugar a otro o se devuelve. Abajo ves el historial de movimientos.'],
+  prevision:['Proyección 7 días','Calcula cuánto se va a necesitar la próxima semana según las camas activas y el tipo de paciente de cada una.'],
+  plantillas:['Insumos por tipo de paciente','Define qué insumos y cuántos usa al día cada tipo de paciente (TOT, TQT, vasoactivo, estable, piso). Es la base de los cálculos de consumo y de costo.'],
+  unidades:['Unidades y metas','Ajusta cuántas unidades trae cada empaque y la meta de existencias (semanas de cobertura) de cada insumo.'],
+  archivo:['Importar / exportar Excel','Trae los datos del archivo de Excel que se usa hoy (hojas por UCI, préstamos, inventario) o descárgalos en ese mismo formato para quien siga trabajando en Excel.']
+};
+// Otros controles (selector CSS → explicación)
+const EXTRA=[
+  ['#invMoreToggle','Muestra más herramientas: entradas y traslados, proyección, insumos por tipo de paciente, unidades, Excel y copias de seguridad.'],
+  ['#invBackup','Descarga una copia de todos los datos guardados en este equipo (archivo .json). Hazlo con frecuencia: los datos viven solo en este navegador.'],
+  ['label[for="invImport"]','Recupera los datos desde una copia de seguridad (.json) descargada antes. Reemplaza lo que hay guardado en este equipo.'],
+  ['#invLocation','Elige el lugar que quieres ver o registrar: la bodega central o una de las UCI.'],
+  ['.tab[data-view="home"]','Pantalla principal con accesos directos a lo más usado.'],
+  ['.tab[data-view="tour"]','Recorre las camas de cada UCI en 3D y mira el costo diario de cada paciente.'],
+  ['.tab[data-view="inventory"]','Existencias, pedidos, despachos y consumo de insumos de la bodega y de cada UCI.'],
+  ['.tab[data-view="inputs"]','Lista de insumos con su precio por unidad. Si cambias un precio, el costo de los pacientes se recalcula solo.'],
+  ['.tab[data-view="method"]','Explica paso a paso cómo se calcula el costo y deja ajustar las variables (ocupación, tarifas…).']
+];
+
+function apply(){
+  document.querySelectorAll('#invNav [data-invview]').forEach(b=>{const a=AYUDAS[b.dataset.invview];if(a)setHelp(b,a[1])});
+  for(const [sel,txt] of EXTRA)document.querySelectorAll(sel).forEach(e=>setHelp(e,txt));
+}
+function setHelp(el,txt){el.dataset.help=txt;el.removeAttribute('title');el.setAttribute('aria-description',txt)}
+
+/* ---------- burbuja emergente ---------- */
+let pop=null,timer=null,current=null;
+function show(el){
+  if(!el?.dataset.help)return;
+  if(!pop){pop=document.createElement('div');pop.className='ui-help-pop';pop.id='uiHelpPop';pop.setAttribute('role','tooltip');document.body.appendChild(pop)}
+  current=el;const key=el.dataset.invview,a=key&&AYUDAS[key];
+  pop.innerHTML='';
+  if(a){const b=document.createElement('strong');b.textContent=a[0];pop.appendChild(b)}
+  const p=document.createElement('span');p.textContent=el.dataset.help;pop.appendChild(p);
+  pop.hidden=false;
+  const r=el.getBoundingClientRect(),w=Math.min(300,window.innerWidth-20);pop.style.width=w+'px';
+  const left=Math.max(10,Math.min(window.innerWidth-w-10,r.left+r.width/2-w/2));
+  const below=r.bottom+10+pop.offsetHeight<window.innerHeight;
+  pop.style.left=left+'px';pop.style.top=(below?r.bottom+10:Math.max(8,r.top-10-pop.offsetHeight))+'px';
+  pop.dataset.side=below?'below':'above';
+  const arrow=Math.max(14,Math.min(w-14,r.left+r.width/2-left));pop.style.setProperty('--arrow-x',arrow+'px');
+}
+function hide(){clearTimeout(timer);current=null;if(pop)pop.hidden=true}
+let lastTouch=0;document.addEventListener('touchstart',()=>{lastTouch=Date.now()},{passive:true,capture:true});
+const canHover=()=>Date.now()-lastTouch>900;
+document.addEventListener('mouseover',e=>{
+  if(!canHover())return;
+  const el=e.target.closest?.('[data-help]');
+  if(el===current)return;
+  clearTimeout(timer);
+  if(!el){hide();return}
+  timer=setTimeout(()=>show(el),current?0:280);
+});
+document.addEventListener('focusin',e=>{const el=e.target.closest?.('[data-help]');if(el&&el.matches(':focus-visible'))show(el);else hide()});
+document.addEventListener('focusout',e=>{if(e.target===current)hide()});
+document.addEventListener('click',hide,true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hide()});
+window.addEventListener('scroll',()=>{if(current&&pop&&!pop.hidden&&current.isConnected){const r=current.getBoundingClientRect();if(r.bottom<0||r.top>window.innerHeight)hide();else show(current)}},{passive:true,capture:true});
+window.addEventListener('resize',()=>{if(current&&pop&&!pop.hidden&&current.isConnected)show(current)});
+
+/* ---------- franja «¿Qué hace esta pestaña?» ---------- */
+function strip(){
+  const nav=$('#invNav');if(!nav)return;
+  let s=$('#invTabHelp');
+  if(!s){s=document.createElement('div');s.id='invTabHelp';s.className='inv-tab-help';s.setAttribute('aria-live','polite');nav.insertAdjacentElement('afterend',s)}
+  const key=nav.querySelector('[data-invview].chosen')?.dataset.invview,a=AYUDAS[key];
+  if(!a){s.hidden=true;return}
+  s.hidden=false;s.innerHTML='<span class="ith-ico" aria-hidden="true">ⓘ</span><p class="ith-txt"><b class="ith-tit"></b><span class="ith-desc"></span></p>';
+  s.querySelector('.ith-tit').textContent='¿Qué hace «'+a[0]+'»? ';s.querySelector('.ith-desc').textContent=a[1];
+}
+function init(){
+  apply();strip();
+  const nav=$('#invNav');
+  if(nav)new MutationObserver(()=>{apply();strip()}).observe(nav,{subtree:true,attributes:true,attributeFilter:['class'],childList:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+window.UciAyudas={AYUDAS,refresh:()=>{apply();strip()}};
 })();
 
 </script>

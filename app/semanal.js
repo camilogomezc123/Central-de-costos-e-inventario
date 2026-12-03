@@ -87,7 +87,7 @@ function renderPlanilla(){const k=K(),t=today(),units=UNITS();P.ws=P.ws||weekSta
   k.el('plExcel').onclick=()=>exportWorkbook(4);
   k.el('invBody').querySelectorAll('.pl-cell').forEach(inp=>{inp.addEventListener('change',()=>commitCell(inp));inp.addEventListener('keydown',e=>{if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const col=[...k.el('invBody').querySelectorAll(`.pl-cell[data-date="${inp.dataset.date}"]`)],i=col.indexOf(inp),nx=col[i+(e.key==='ArrowUp'?-1:1)];if(nx){nx.focus();nx.select()}else inp.blur()})});
 }
-function commitCell(inp){const k=K(),st=k.st,unit=P.unit,item=inp.dataset.item,d=inp.dataset.date,x=k.getSku(item);
+function commitCell(inp,unitArg){const k=K(),st=k.st,unit=unitArg||P.unit,item=inp.dataset.item,d=inp.dataset.date,x=k.getSku(item);
   const cell=st.moves.filter(m=>m.type==='consumo_sala'&&m.from===unit&&m.itemId===item&&k.recordDate(m)===d),cur=cell.reduce((a,m)=>a+(Number(m.qty)||0),0);
   const reset=()=>{inp.value=cur?+cur.toFixed(4):''};const raw=inp.value.trim(),v=raw===''?0:num(raw);
   if(v===null||v<0){reset();k.notice('Escribe un número igual o mayor que cero.');return}
@@ -98,7 +98,7 @@ function commitCell(inp){const k=K(),st=k.st,unit=P.unit,item=inp.dataset.item,d
   const removed=own.map(m=>({...m}));st.moves=st.moves.filter(m=>!own.includes(m));const added=[],q=+(v-other).toFixed(4);
   if(q>0){const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:item,qty:q};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);added.push(m.id)}
   k.pushUndo({label:`Planilla de ${unitName(unit)} ${dm(d)}: ${x?.name||item} ${nf(cur)} → ${nf(v)}`,moves:added,restore:removed});k.log('planilla',{unit,item,date:d,antes:cur,ahora:v});k.persist();k.head();
-  const tr=inp.closest('tr');tr.querySelector('[data-tot]').textContent=nf([...tr.querySelectorAll('.pl-cell')].reduce((a,i)=>a+(num(i.value)||0),0));inp.classList.add('sem-saved');setTimeout(()=>inp.classList.remove('sem-saved'),900);
+  const tr=inp.closest('tr');if(inp.classList.contains('pl-cell'))tr.querySelector('[data-tot]').textContent=nf([...tr.querySelectorAll('.pl-cell')].reduce((a,i)=>a+(num(i.value)||0),0));inp.classList.add('sem-saved');setTimeout(()=>inp.classList.remove('sem-saved'),900);
   if(settings().planillaFromBodega){const b=k.stock('central',item);if(b!==null&&b<0)k.notice(`Ojo: con este registro la bodega central queda en ${nf(b)} de «${x?.name}». Revisa el conteo en «Cierre y pedido».`)}}
 
 /* ================= 2 y 3. Cierre semanal, pedido a bodega principal y cuadre ================= */
@@ -412,5 +412,88 @@ function alertItems(){const k=K();if(!k)return [];const st=k.st,out=[],t=today()
   const av=avgWeekly(),rev=items().filter(x=>metaFlag(x.target??null,av.get(x.id)?.avg));if(rev.length)out.push(alertBtn('unidades','central','📏',`${rev.length} ${rev.length===1?'insumo':'insumos'} con la cantidad sugerida por revisar`,'La meta no alcanza para una semana o parece estar en otra unidad.'));
   return out}
 
-window.UciSemanal={views:{planilla:renderPlanilla,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
+/* ================= 6. Hojas del archivo: la misma forma de trabajar del Google Sheets de las auxiliares ================= */
+const H={sheet:'ucin',month:null,q:'',onlyUsed:false};
+const HOJA_TABS=()=>[['prestamos','PRESTAMOS'],['inventario','INVENTARIO'],['consumo','CONSUMO'],...UNITS().map(u=>[u.id,SHEET_NAME[u.id]||String(u.name).toUpperCase()])];
+const monthDays=ym=>{const [y,m]=ym.split('-').map(Number),n=new Date(Date.UTC(y,m,0)).getUTCDate();return Array.from({length:n},(_,i)=>`${ym}-${String(i+1).padStart(2,'0')}`)};
+const monthWeeks=ym=>{const d=monthDays(ym),out=[];for(let ws=weekStart(d[0]);ws<=d[d.length-1];ws=addDays(ws,7))out.push(ws);return out};
+const shiftMonth=(ym,n)=>{let [y,m]=ym.split('-').map(Number);m+=n;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+'-'+String(m).padStart(2,'0')};
+const priceOf=x=>{const p=x?.price;return p==null||p===''||!Number.isFinite(Number(p))?null:Number(p)};
+const costOf=(x,q)=>{const p=priceOf(x);return p==null?null:q*p/(Number(x?.clinicalToStock)>0?Number(x.clinicalToStock):1)};
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+const z=v=>v?nf(v):'';
+const HOJA_TIP={
+  uci:'Igual que la hoja de la UCI en el archivo: una fila por insumo y una casilla por día, de <b>jueves a miércoles</b>. Escribe lo que se gastó y sal de la casilla: se guarda sola y suma en TOTAL. Los días en gris son del mes anterior o siguiente (como en la hoja). <b>Enter</b> o <b>↑ ↓</b> pasan a la fila de abajo o de arriba.',
+  consumo:'Igual que la hoja CONSUMO: suma lo que gastaron todas las UCI en cada semana del mes. Se llena sola con lo que se escribe en la hoja de cada UCI. Con el precio por unidad calcula el costo del mes de cada insumo.',
+  inventario:'Igual que la hoja INVENTARIO: cantidad sugerida, lo que había en la bodega UCI al cerrar cada semana (EXISTENCIA), lo que se pidió (PEDIR) y lo que gastó cada UCI. Para contar y pedir usa «Cierre y pedido»; aquí se ve el resultado como en la hoja.',
+  prestamos:'Igual que la hoja PRESTAMOS: a la izquierda lo que la UCI pide prestado a otras áreas y a la derecha lo que la bodega UCI presta. Lo que no tiene FECHA DE PAGO sigue pendiente (en amarillo). Los nombres quedan solo en este equipo.'
+};
+function renderHojas(){const k=K(),t=today(),cur=t.slice(0,7);H.month=H.month||cur;
+  const tabs=HOJA_TABS();if(!tabs.some(([id])=>id===H.sheet))H.sheet='ucin';
+  const ym=H.month,mo=Number(ym.slice(5,7)),mesTxt=MES[mo-1]+' '+ym.slice(0,4),kind=['prestamos','inventario','consumo'].includes(H.sheet)?H.sheet:'uci';
+  const sheet=kind==='prestamos'?hojaPrestamos(ym,t):kind==='inventario'?hojaInventario(ym,t):kind==='consumo'?hojaConsumo(ym,t):hojaUci(H.sheet,ym,t);
+  k.el('invBody').innerHTML=`<div class="hj-book">
+  <div class="hj-bar"><span class="hj-file" aria-hidden="true">📗</span><b class="hj-name">LISTADO DE INVENTARIO</b>
+   <span class="sem-week"><button type="button" class="inv-btn secondary" id="hjPrev" aria-label="Mes anterior">◀</button><b>${mesTxt}</b><button type="button" class="inv-btn secondary" id="hjNext" aria-label="Mes siguiente" ${ym>=cur?'disabled':''}>▶</button>${ym!==cur?'<button type="button" class="inv-btn secondary" id="hjNow">Este mes</button>':''}</span>
+   <label class="hj-pick">Hoja <select id="hjSheet">${tabs.map(([id,n])=>`<option value="${esc(id)}" ${id===H.sheet?'selected':''}>${esc(n)}</option>`).join('')}</select></label>
+   ${kind==='prestamos'?'<button type="button" class="inv-btn" id="hjLoan">➕ Registrar préstamo</button>':`<input id="hjSearch" type="search" placeholder="Buscar insumo…" value="${esc(H.q)}" aria-label="Buscar insumo"/><label class="inv-check"><input type="checkbox" id="hjUsed" ${H.onlyUsed?'checked':''}/>Solo filas con datos</label>`}
+   ${kind==='inventario'?'<button type="button" class="inv-btn" id="hjCierre">✅ Ir a cierre y pedido</button>':''}
+  </div>
+  <p class="hj-tip">${HOJA_TIP[kind]}</p>
+  <div class="hj-sheet" data-nosearch>${sheet}</div>
+  <nav class="hj-tabs" aria-label="Hojas del archivo">${tabs.map(([id,n])=>`<button type="button" class="hj-tab ${id===H.sheet?'on':''}" data-hoja="${esc(id)}" ${id===H.sheet?'aria-current="page"':''}>${esc(n)}</button>`).join('')}</nav></div>`;
+  const body=k.el('invBody'),go=()=>{rerender();if(kind!=='prestamos'){const s=k.el('hjSearch');if(s&&document.activeElement!==s&&H._focus){s.focus();s.setSelectionRange(s.value.length,s.value.length)}}H._focus=false};
+  k.el('hjPrev').onclick=()=>{H.month=shiftMonth(ym,-1);go()};k.el('hjNext').onclick=()=>{H.month=shiftMonth(ym,1);go()};k.el('hjNow')&&(k.el('hjNow').onclick=()=>{H.month=cur;go()});
+  k.el('hjSheet').onchange=e=>{H.sheet=e.target.value;go()};
+  body.querySelectorAll('[data-hoja]').forEach(b=>b.onclick=()=>{H.sheet=b.dataset.hoja;go();k.el('invBody').querySelector('.hj-tab.on')?.scrollIntoView({block:'nearest',inline:'center'})});
+  k.el('hjSearch')&&(k.el('hjSearch').oninput=e=>{H.q=e.target.value;H._focus=true;go()});
+  k.el('hjUsed')&&(k.el('hjUsed').onchange=e=>{H.onlyUsed=e.target.checked;go()});
+  const nav=v=>document.querySelector(`#invNav [data-invview="${v}"]`)?.click();
+  k.el('hjLoan')&&(k.el('hjLoan').onclick=()=>nav('prestamos'));k.el('hjCierre')&&(k.el('hjCierre').onclick=()=>nav('cierre'));
+  if(kind==='uci')bindHojaUci(body,H.sheet);
+}
+function hojaRows(rows){const q=clean(H.q);return rows.filter(r=>(!q||clean(r.x.name).includes(q))&&(!H.onlyUsed||r.used))}
+function hojaUci(unit,ym,t){const weeks=monthWeeks(ym),from=weeks[0],to=addDays(weeks[weeks.length-1],6),idx=consIndex(from,to),inM=d=>d.slice(0,7)===ym;
+  const all=items().map(x=>{const wk=weeks.map(ws=>weekDays(ws).map(d=>cv(idx,unit,x.id,d)));const month=weeks.reduce((a,ws,w)=>a+weekDays(ws).reduce((b,d,i)=>b+(inM(d)?wk[w][i]:0),0),0);return {x,wk,month,used:wk.some(w=>w.some(v=>v>0))}});
+  const rows=hojaRows(all),cost=rows.reduce((a,r)=>a+(costOf(r.x,r.month)||0),0),name=SHEET_NAME[unit]||unitName(unit).toUpperCase(),mes=MES[Number(ym.slice(5,7))-1];
+  const title=unit==='administracion'?`COORDINACIÓN - ADMINISTRATIVO · MES ${mes}`:`UNIDAD DE CUIDADOS INTENSIVOS ${name} · MES ${mes}`;
+  return `<table class="hj-grid hj-uci"><thead><tr class="hj-title"><th colspan="${2+weeks.length*8+2}">${esc(title)}</th></tr>
+  <tr><th rowspan="2" class="hj-first">INSUMO</th>${weeks.map(ws=>`<th colspan="8" class="hj-wk">${dm(ws)} – ${dm(addDays(ws,6))}</th>`).join('')}<th rowspan="2" class="hj-tm">TOTAL MES</th><th rowspan="2" class="hj-tm">COSTO MES</th></tr>
+  <tr>${weeks.map(ws=>weekDays(ws).map((d,i)=>`<th class="hj-d${inM(d)?'':' hj-out'}${d===t?' hj-today':''}">${DL[i]}<small>${d.slice(8)}</small></th>`).join('')+'<th class="hj-wt">TOTAL</th>').join('')}</tr></thead>
+  <tbody>${rows.map(r=>{const c=costOf(r.x,r.month);return `<tr data-row="${esc(r.x.id)}"><th class="hj-first" scope="row">${esc(r.x.name)}<small>${esc(emp(r.x))}</small></th>${weeks.map((ws,w)=>weekDays(ws).map((d,i)=>`<td class="${inM(d)?'':'hj-out'}"><input class="hj-cell" type="number" inputmode="decimal" min="0" step="any" data-item="${esc(r.x.id)}" data-date="${d}" data-wk="${w}" value="${r.wk[w][i]?+r.wk[w][i].toFixed(4):''}" ${d>t?'disabled title="Día futuro"':''} aria-label="${esc(r.x.name)}, ${DNAME[i]} ${dm(d)}"/></td>`).join('')+`<td class="hj-wt" data-wt="${w}">${z(r.wk[w].reduce((a,b)=>a+b,0))}</td>`).join('')}<td class="hj-tm" data-mt>${z(r.month)}</td><td class="hj-tm" data-ct>${c==null?(r.month?'<span class="hj-np" title="Este insumo no tiene precio">sin precio</span>':''):(r.month?money(c):'')}</td></tr>`}).join('')||`<tr><td colspan="${2+weeks.length*8+2}" class="hj-empty">${H.onlyUsed?'Este mes no hay consumos. Desmarca «Solo filas con datos» para escribir.':'Ningún insumo coincide con la búsqueda.'}</td></tr>`}</tbody>
+  <tfoot><tr><th class="hj-first">COSTO DE LA HOJA</th><td colspan="${weeks.length*8}"></td><td class="hj-tm"></td><td class="hj-tm" data-ctot><b>${money(cost)}</b></td></tr></tfoot></table>`}
+function bindHojaUci(body,unit){const ym=H.month,inM=d=>d.slice(0,7)===ym;
+  const recalc=tr=>{const x=K().getSku(tr.dataset.row),cells=[...tr.querySelectorAll('.hj-cell')];
+    tr.querySelectorAll('[data-wt]').forEach(td=>{td.textContent=z(cells.filter(c=>c.dataset.wk===td.dataset.wt).reduce((a,c)=>a+(num(c.value)||0),0))});
+    const m=cells.filter(c=>inM(c.dataset.date)).reduce((a,c)=>a+(num(c.value)||0),0),c=costOf(x,m);tr.querySelector('[data-mt]').textContent=z(m);
+    tr.querySelector('[data-ct]').innerHTML=c==null?(m?'<span class="hj-np">sin precio</span>':''):(m?money(c):'');
+    const tot=[...body.querySelectorAll('tr[data-row]')].reduce((a,r)=>{const xx=K().getSku(r.dataset.row),mm=[...r.querySelectorAll('.hj-cell')].filter(i=>inM(i.dataset.date)).reduce((s,i)=>s+(num(i.value)||0),0);return a+(costOf(xx,mm)||0)},0);
+    const ct=body.querySelector('[data-ctot]');if(ct)ct.innerHTML=`<b>${money(tot)}</b>`};
+  body.querySelectorAll('.hj-cell').forEach(inp=>{inp.addEventListener('change',()=>{commitCell(inp,unit);recalc(inp.closest('tr'))});
+    inp.addEventListener('keydown',e=>{if(!['Enter','ArrowDown','ArrowUp'].includes(e.key))return;e.preventDefault();const col=[...body.querySelectorAll(`.hj-cell[data-date="${inp.dataset.date}"]`)],i=col.indexOf(inp),nx=col[i+(e.key==='ArrowUp'?-1:1)];if(nx){nx.focus();nx.select()}else inp.blur()})});
+}
+function monthConsByWeek(ym){const weeks=monthWeeks(ym),from=weeks[0],to=addDays(weeks[weeks.length-1],6),k=K(),r=new Map();
+  for(const m of k.st.moves){if(!isCons(m))continue;const d=k.recordDate(m);if(!d||d<from||d>to)continue;const w=Math.floor(daysBetween(from,d)/7);let e=r.get(m.itemId);if(!e){e={wk:weeks.map(()=>0),month:0,by:{}};r.set(m.itemId,e)}const q=Number(m.qty)||0;e.wk[w]+=q;if(d.slice(0,7)===ym){e.month+=q;e.by[m.from]=(e.by[m.from]||0)+q}}
+  return {weeks,r}}
+function hojaConsumo(ym){const {weeks,r}=monthConsByWeek(ym),mes=MES[Number(ym.slice(5,7))-1];
+  const rows=hojaRows(items().map(x=>{const e=r.get(x.id)||{wk:weeks.map(()=>0),month:0};return {x,...e,used:e.month>0||e.wk.some(v=>v>0),cost:costOf(x,e.month)}}));
+  const tot=rows.reduce((a,b)=>a+(b.cost||0),0);
+  return `<table class="hj-grid"><thead><tr class="hj-title"><th colspan="${weeks.length+5}">CONSUMO DE INSUMOS · TODAS LAS UCI · MES ${mes}</th></tr>
+  <tr><th class="hj-first">INSUMO</th><th>PRESENTACIÓN</th>${weeks.map(ws=>`<th class="hj-wk">SEMANA<small>${dm(ws)} – ${dm(addDays(ws,6))}</small></th>`).join('')}<th class="hj-tm">TOTAL MES</th><th class="hj-tm">PRECIO UNIDAD</th><th class="hj-tm">COSTO MES</th></tr></thead>
+  <tbody>${rows.map(r=>`<tr><th class="hj-first" scope="row">${esc(r.x.name)}</th><td>${esc(r.x.presentation||'')}</td>${r.wk.map(v=>`<td class="n">${z(v)}</td>`).join('')}<td class="hj-tm n">${z(r.month)}</td><td class="n">${priceOf(r.x)==null?'<span class="hj-np">sin precio</span>':money(priceOf(r.x))}</td><td class="hj-tm n">${r.cost?money(r.cost):''}</td></tr>`).join('')||`<tr><td colspan="${weeks.length+5}" class="hj-empty">Sin datos.</td></tr>`}</tbody>
+  <tfoot><tr><th class="hj-first">COSTO DEL MES</th><td colspan="${weeks.length+3}"></td><td class="hj-tm n"><b>${money(tot)}</b></td></tr></tfoot></table>`}
+function hojaInventario(ym){const weeks=monthWeeks(ym),units=UNITS(),mes=MES[Number(ym.slice(5,7))-1];
+  const W=weeks.map(ws=>({ws,cl:closingOf(ws,true),wc:weekCons(ws)}));
+  const rows=hojaRows(items().map(x=>{const per=W.map(w=>{const s=w.cl?.rows.find(r=>r.id===x.id),c=w.wc.get(x.id)||{by:{},total:0};return {ex:s?.counted??null,ped:s?.order||0,by:c.by,tot:c.total}});return {x,per,used:per.some(p=>p.ex!=null||p.ped||p.tot)}}));
+  const span=2+units.length;
+  return `<table class="hj-grid hj-inv"><thead><tr class="hj-title"><th colspan="${3+weeks.length*span}">INVENTARIO BODEGA UCI · MES ${mes}</th></tr>
+  <tr><th rowspan="2" class="hj-first">INSUMO</th><th rowspan="2">PRESENTACIÓN</th><th rowspan="2" class="hj-tm">CANTIDAD SUGERIDA</th>${W.map(w=>`<th colspan="${span}" class="hj-wk">CIERRE ${dm(addDays(w.ws,6))}${w.cl?'':' <small>(sin cierre)</small>'}</th>`).join('')}</tr>
+  <tr>${W.map(()=>`<th class="hj-ex">EXISTENCIA</th><th class="hj-ex">PEDIR</th>${units.map(u=>`<th>${esc(INV_COL[u.id]||u.name)}</th>`).join('')}`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><th class="hj-first" scope="row">${esc(r.x.name)}</th><td>${esc(r.x.presentation||'')}</td><td class="hj-tm n">${r.x.target??''}</td>${r.per.map(p=>`<td class="hj-ex n">${p.ex==null?'':nf(p.ex)}</td><td class="hj-ex n">${z(p.ped)}</td>${units.map(u=>`<td class="n">${z(p.by[u.id])}</td>`).join('')}`).join('')}</tr>`).join('')||`<tr><td colspan="${3+weeks.length*span}" class="hj-empty">Sin datos.</td></tr>`}</tbody></table>`}
+function hojaPrestamos(ym,t){const list=coll('loans').filter(l=>l.status==='pendiente'||String(l.date||'').slice(0,7)===ym||String(l.returnDate||'').slice(0,7)===ym).sort((a,b)=>String(a.date||'').localeCompare(String(b.date||'')));
+  const tbl=(dir,title,servicio)=>{const L2=list.filter(l=>l.dir===dir);return `<table class="hj-grid hj-loan"><thead><tr class="hj-title"><th colspan="8">${title}</th></tr><tr><th>FECHA</th><th>INSUMO</th><th>CANTIDAD</th><th>PRESENTACION</th><th>${servicio}</th><th>RESPONSABLE</th><th>FECHA DE PAGO</th><th>QUIEN RECIBE</th></tr></thead>
+   <tbody>${L2.map(l=>`<tr class="${l.status==='pendiente'?'hj-pend':''}"><td>${l.date?dmy(l.date):esc(l.dateText||'')}</td><td>${esc(l.itemName)}</td><td class="n">${nf(l.qty)}</td><td>${esc(l.pres||'')}</td><td>${esc(l.area||'')}</td><td>${esc(l.resp||'')}</td><td>${l.status==='pendiente'?`<span class="hj-np">pendiente${l.date?' · '+daysBetween(l.date,t)+' días':''}</span>`:(l.returnDate?dmy(l.returnDate):esc(l.returnText||'✓'))}</td><td>${esc(l.who||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="hj-empty">Sin préstamos este mes.</td></tr>'}</tbody></table>`};
+  return `<div class="hj-two">${tbl('recibe','SOLICITUD DE PRÉSTAMO DE UCI A OTRAS ÁREAS','SERVICIO QUE PRESTA')}${tbl('presta','PRÉSTAMO A OTRAS ÁREAS DE LA BODEGA UCI','SERVICIO QUE SOLICITA')}</div>`}
+
+window.UciSemanal={views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
 })();

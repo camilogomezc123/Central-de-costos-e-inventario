@@ -1,0 +1,61 @@
+/* «Hojas del archivo» (semanal.js → renderHojas): aspecto de la hoja de Google de las auxiliares */
+.hj-book{display:flex;flex-direction:column;border:1px solid #c7d3dd;border-radius:12px;overflow:hidden;background:#fff;color:#1f2a33}
+.hj-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;background:#f1f5f8;border-bottom:1px solid #d5dee6}
+.hj-file{font-size:20px}
+.hj-name{font-size:14px;letter-spacing:.02em;color:#1d6b3a;margin-right:auto}
+.hj-bar .sem-week b{color:#1f2a33}
+.hj-bar input[type=search],.hj-bar select{padding:6px 10px;border-radius:8px;border:1px solid #c7d3dd;background:#fff;color:#1f2a33;font:inherit;font-size:13px}
+.hj-bar .inv-check{color:#1f2a33;font-size:13px}
+.hj-pick{display:none;align-items:center;gap:6px;font-size:13px;font-weight:700}
+.hj-tip{margin:0;padding:8px 12px;font-size:12.5px;line-height:1.45;background:#fffbe6;border-bottom:1px solid #eadf9c;color:#4a4220}
+.hj-sheet{overflow:auto;max-height:calc(100vh - 300px);min-height:260px;background:#fff}
+/* rejilla tipo hoja de cálculo */
+.hj-grid{border-collapse:collapse;font-size:12.5px;min-width:max-content;color:#1f2a33}
+.hj-grid th,.hj-grid td{border:1px solid #cfd8e0;padding:3px 6px;white-space:nowrap;height:26px}
+.hj-grid thead th{background:#1f3864;color:#fff;font-weight:700;text-align:center;position:sticky;z-index:2}
+.hj-grid thead tr:nth-child(1) th{top:0}
+.hj-grid thead tr:nth-child(2) th{top:30px}
+.hj-grid thead tr:nth-child(3) th{top:58px}
+.hj-grid .hj-title th{background:#16294a;font-size:13.5px;letter-spacing:.03em;height:30px;text-align:left;padding-left:12px}
+.hj-grid thead th small{display:block;font-weight:500;font-size:10.5px;opacity:.85}
+.hj-grid tbody tr:nth-child(even) td,.hj-grid tbody tr:nth-child(even) th{background:#dde8f6}
+.hj-grid tbody tr:nth-child(odd) td,.hj-grid tbody tr:nth-child(odd) th{background:#fff}
+.hj-grid tbody tr:hover td,.hj-grid tbody tr:hover th{background:#fff3c4}
+.hj-grid .n{text-align:right;font-variant-numeric:tabular-nums}
+.hj-first{position:sticky;left:0;z-index:1;text-align:left!important;min-width:210px;max-width:300px;white-space:normal!important;font-weight:600;box-shadow:1px 0 0 #9fb0c0}
+.hj-grid thead .hj-first{z-index:3}
+.hj-first small{display:block;font-weight:400;font-size:10.5px;color:#5d6d7a}
+.hj-grid thead .hj-wk{background:#2f5597}
+.hj-grid thead .hj-d{min-width:38px;padding:2px}
+.hj-grid thead .hj-out{background:#7f8fa6}
+.hj-grid thead .hj-today{background:#0f9d58}
+.hj-grid thead .hj-wt,.hj-grid thead .hj-tm{background:#203864}
+.hj-grid thead .hj-ex{background:#385723}
+.hj-grid td.hj-out{background:#eceff2!important}
+.hj-grid td.hj-wt{background:#c9daf8!important;font-weight:700;text-align:right;min-width:44px}
+.hj-grid td.hj-tm{background:#b4c7e7!important;font-weight:700;text-align:right;min-width:70px}
+.hj-grid td.hj-ex{background:#e2efda!important}
+.hj-cell{width:44px;padding:2px 3px;border:0;background:transparent;color:inherit;font:inherit;text-align:right;-moz-appearance:textfield;appearance:textfield}
+.hj-cell::-webkit-outer-spin-button,.hj-cell::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.hj-cell:focus{outline:2px solid #1a73e8;outline-offset:-1px;background:#fff}
+.hj-cell:disabled{color:#9aa6b0}
+.hj-cell.sem-saved{background:#c6efce}
+.hj-grid tfoot th,.hj-grid tfoot td{background:#1f3864;color:#fff;position:sticky;bottom:0}
+.hj-grid tfoot td.hj-tm{background:#203864!important;color:#fff}
+.hj-np{color:#b26a00;font-size:11px;font-weight:600}
+.hj-pend td{background:#fff2cc!important}
+.hj-empty{padding:14px!important;text-align:center;color:#5d6d7a;white-space:normal!important}
+.hj-two{display:flex;gap:18px;align-items:flex-start;padding:10px;min-width:max-content}
+.hj-loan .hj-title th{text-align:center}
+/* pestañas de hoja abajo, como en Google Sheets */
+.hj-tabs{display:flex;gap:2px;overflow-x:auto;padding:0 8px;background:#f1f5f8;border-top:1px solid #d5dee6;scrollbar-width:thin}
+.hj-tab{flex:0 0 auto;padding:8px 14px;border:0;border-bottom:3px solid transparent;background:transparent;color:#3c4a55;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.hj-tab:hover{background:#e3ebf1}
+.hj-tab.on{background:#fff;color:#188038;border-bottom-color:#188038}
+@media(max-width:760px){
+  .hj-pick{display:flex}
+  .hj-name{display:none}
+  .hj-sheet{max-height:calc(100dvh - 330px)}
+  .hj-first{min-width:150px;max-width:170px}
+  .hj-two{flex-direction:column}
+}
