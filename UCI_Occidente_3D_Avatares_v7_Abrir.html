@@ -305,8 +305,240 @@ details.tech p{font-size:11px!important;opacity:.9}
 
 </style>
 
+<style>
+/* UCI Occidente 3D · v8.4 — panel, gráficas, conteo rápido, modo claro y accesibilidad */
+
+/* ---------- Colores de gráficas (oscuro por defecto) ---------- */
+:root{--viz-series:#338ced;--viz-good:#0aac23;--viz-warn:#fbb315;--viz-neutral:#4f6373;--viz-grid:#21384a;--viz-text:#e9f6ff;--viz-muted:#a9c2d1;--viz-surface:#0f2538}
+html[data-theme=light]{--viz-series:#257de0;--viz-neutral:#c3cfd7;--viz-grid:#e1e8ec;--viz-text:#10222d;--viz-muted:#4d6573;--viz-surface:#ffffff}
+
+/* ---------- Accesibilidad ---------- */
+.skip-link{position:absolute;left:12px;top:-60px;z-index:200;background:#ffd166;color:#111;padding:10px 16px;border-radius:10px;font-weight:800;text-decoration:none}
+.skip-link:focus{top:12px}
+:focus-visible{outline:3px solid #ffd166!important;outline-offset:2px}
+.main:focus{outline:none}
+/* más contraste en textos pequeños */
+.side-foot p,.bottom-left span{color:#a9bfcc}
+footer{color:#94afbf}
+.inv-help{color:#a9c4d2}
+.inv-table td small{color:#9fb7c6}
+.eyebrow,.side-head{color:#9cc2d2}
+.stat-label{color:#a9c4d2}
+.brand small{color:#a9cfd6}
+.reference-note{color:#c7dee6}
+/* tamaño de texto (no afecta la vista 3D) */
+html[data-text="1"] :is(.sidebar,.topbar,.nav-tabs,#homeView,.stats-grid,.bottom-bar,.patient-panel,.inner-page,#inventoryView,.modal,.m-sheet-card){zoom:1.12}
+html[data-text="2"] :is(.sidebar,.topbar,.nav-tabs,#homeView,.stats-grid,.bottom-bar,.patient-panel,.inner-page,#inventoryView,.modal,.m-sheet-card){zoom:1.25}
+.view-tools{display:flex;gap:4px;background:#0f2538;border:1px solid #2b4659;border-radius:12px;padding:3px}
+.view-tools button{min-width:38px;height:34px;border:0;border-radius:9px;background:transparent;color:#cfe4ee;font-weight:800;font-size:13px;cursor:pointer}
+.view-tools button:hover{background:#1a3a50}
+.view-tools button:disabled{opacity:.35;cursor:default}
+
+/* ---------- Inicio: precios ---------- */
+.home-prices{margin-top:16px;background:#0e2537;border:1px solid #2c5367;border-radius:14px;padding:14px 16px}
+.hp-row{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+.hp-row b{font-size:16px}.hp-row small{display:block;color:#a9c3d2;margin-top:3px;font-size:12.5px}
+.hp-actions{display:flex;gap:8px;flex-wrap:wrap}
+.hp-bar{height:10px;border-radius:6px;background:#1d3b4f;margin-top:12px;overflow:hidden}
+.hp-bar span{display:block;height:100%;background:var(--viz-series);border-radius:6px}
+
+/* ---------- Inicio: paneles ---------- */
+.home-panel{margin-top:16px;background:#0e2537;border:1px solid #23435a;border-radius:14px;padding:14px 16px}
+.home-panel-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.home-panel-head h3{margin:0;font-size:16px}.home-panel-head small{color:#a9c3d2}
+.home-alerts{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.alert-item{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:11px 12px;border-radius:12px;border:1px solid #2c5367;background:#123049;color:#e9f6ff;font:inherit;cursor:pointer}
+.alert-item.group,.alert-item.ok{cursor:default}
+button.alert-item:hover{border-color:#5bedd4}
+.alert-item.warn{border-color:#b68a3a;background:#3a301c}
+.ai-ico{font-size:22px;line-height:1.1}.ai-txt{flex:1;min-width:0}.ai-txt b{display:block;font-size:13.5px}.ai-txt small{display:block;color:#a9c3d2;font-size:12px;margin-top:2px}
+.ai-go{color:#5bedd4;font-weight:800;font-size:12.5px;white-space:nowrap;align-self:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip-btn{border:1px solid #3fa59b;background:#14404a;color:#d8fff6;border-radius:999px;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.chip-btn:hover{background:#1a5560}
+.home-compare{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.cmp{background:#123049;border:1px solid #2c5367;border-radius:12px;padding:11px 12px;display:flex;flex-direction:column;gap:3px}
+.cmp small{color:#a9c3d2;font-size:12px}.cmp b{font-size:20px;font-variant-numeric:tabular-nums}
+.cmp-chg{font-weight:800;font-size:13px;color:#e9f6ff}.cmp em{font-style:normal;color:#a9c3d2;font-size:11.5px}
+.cmp-note{grid-column:1/-1;margin:4px 0 0;color:#a9c3d2;font-size:12px}
+@media(max-width:1120px){.home-compare{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.home-compare{grid-template-columns:repeat(2,minmax(0,1fr))}.home-alerts{grid-template-columns:1fr}}
+
+/* ---------- Gráficas ---------- */
+.home-charts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1300px){.home-charts{grid-template-columns:1fr 1fr}}
+@media(max-width:860px){.home-charts{grid-template-columns:1fr}}
+.viz-card{background:var(--viz-surface);border:1px solid #23435a;border-radius:14px;padding:14px 14px 10px;min-width:0}
+.viz-card h4{margin:0;font-size:15px;color:var(--viz-text)}
+.viz-card>p{margin:3px 0 10px;color:var(--viz-muted);font-size:12px}
+.viz-svg{width:100%;height:auto;display:block;overflow:visible}
+.viz-svg text{font-family:inherit}
+.viz-lab{fill:var(--viz-text);font-size:12.5px}
+.viz-val{fill:var(--viz-text);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.viz-tick{fill:var(--viz-muted);font-size:11px}
+.viz-axis{stroke:var(--viz-grid);stroke-width:1}
+.viz-grid{stroke:var(--viz-grid);stroke-width:1}
+.viz-bar{fill:var(--viz-series)}
+.viz-line{fill:none;stroke:var(--viz-series);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.viz-dot{fill:var(--viz-series);stroke:var(--viz-surface);stroke-width:2}
+.viz-hit{fill:transparent}
+.viz-cross{stroke:var(--viz-muted);stroke-width:1;stroke-dasharray:3 3;opacity:0}
+.viz-mark:hover .viz-cross,.viz-mark:focus .viz-cross{opacity:.7}
+.viz-mark:hover .viz-bar,.viz-mark:focus .viz-bar{filter:brightness(1.15)}
+.viz-mark:focus,.viz-seg:focus{outline:none}
+.viz-mark:focus .viz-hit{stroke:#ffd166;stroke-width:2}
+.viz-seg:focus{stroke:#ffd166;stroke-width:2}
+.viz-ok{fill:var(--viz-good);background:var(--viz-good)}
+.viz-low{fill:var(--viz-warn);background:var(--viz-warn)}
+.viz-missing{fill:var(--viz-neutral);background:var(--viz-neutral)}
+.viz-legend{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 8px;color:var(--viz-text);font-size:12px}
+.viz-legend span{display:inline-flex;align-items:center;gap:6px}
+.viz-legend .sw{display:inline-block;width:11px;height:11px;border-radius:3px}
+.viz-empty{border:1px dashed #33586d;border-radius:10px;padding:22px 14px;color:var(--viz-muted);font-size:13px;text-align:center}
+.viz-table{margin-top:8px}
+.viz-table summary{cursor:pointer;color:var(--viz-muted);font-size:12px;font-weight:700}
+.viz-table table{width:100%;border-collapse:collapse;margin-top:6px;font-size:12px;color:var(--viz-text)}
+.viz-table th,.viz-table td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--viz-grid)}
+.viz-tip{position:fixed;z-index:140;background:#f4fbfd;color:#0b2433;border-radius:8px;padding:7px 10px;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px #0009;pointer-events:none;max-width:280px}
+.viz-tip[hidden]{display:none}
+
+/* ---------- Precios desde Excel ---------- */
+.price-io{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0f2a3e;border:1px solid #2c5367;border-radius:12px;padding:12px 14px;margin:0 0 14px}
+.price-io>div{flex:1;min-width:240px}.price-io strong{display:block;font-size:14px}.price-io span{color:#a9c3d2;font-size:12.5px}
+.price-modal{max-width:620px;max-height:88vh;overflow:auto}
+.price-sum{list-style:none;padding:0;margin:8px 0;display:grid;gap:4px;font-size:14px}
+.price-sum .ok{color:#8ff9cb}.price-sum .warn{color:#ffd58a}
+.price-table{max-height:280px;overflow:auto;border:1px solid #2e4a5f;border-radius:10px;margin:8px 0}
+.price-table table{width:100%;border-collapse:collapse;font-size:12.5px}
+.price-table th{position:sticky;top:0;background:#173d4f;text-align:left;padding:7px 8px}
+.price-table td{padding:6px 8px;border-top:1px solid #234052}
+.price-ign{font-size:12px;color:#c8d8e0;max-height:160px;overflow:auto}
+
+/* ---------- Tablas: buscador ---------- */
+.table-search{display:flex;align-items:center;gap:10px;margin:10px 0 8px}
+.table-search input{flex:1;max-width:420px;border:1px solid #3d6376;background:#091d2c;border-radius:8px;color:#e9f4fb;padding:9px 11px;font:inherit;font-size:13px}
+.table-search small{color:#a9c3d2}
+
+/* ---------- Inventario: pasos, deshacer, despachos ---------- */
+.inv-live-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.inv-undo{border-color:#b68a3a!important;color:#ffe2a2!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.inv-steps{list-style:none;display:flex;gap:8px;flex-wrap:wrap;padding:0;margin:12px 0}
+.inv-steps li{display:flex;align-items:center;gap:8px;background:#123247;border:1px solid #30556b;border-radius:999px;padding:7px 14px 7px 7px;font-size:13px;color:#d6e9f2}
+.inv-steps b{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#55e0cb;color:#06232d;font-size:13px}
+.disp-group{margin:14px 0;border:1px solid #2c5367;border-radius:12px;padding:10px;background:#0f2a3e}
+.disp-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.disp-head b{font-size:15px}.disp-head span{color:#a9c3d2;font-size:12.5px;flex:1}
+.inv-status{white-space:nowrap}
+
+/* ---------- Conteo rápido ---------- */
+.qc-top{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}
+.qc-top label{display:flex;flex-direction:column;gap:5px;color:#bcd6e4;font-size:12.5px;font-weight:700;flex:1;min-width:200px}
+.qc-top select,.qc-top input{border:1px solid #3d6376;background:#091d2c;border-radius:9px;color:#e9f4fb;padding:10px;font:inherit;font-size:14px}
+.qc-progress{margin:6px 0 12px;color:#cfe2ec;font-size:13.5px}
+.qc-bar{height:10px;background:#1d3b4f;border-radius:6px;margin-top:6px;overflow:hidden}.qc-bar span{display:block;height:100%;background:var(--viz-good)}
+.qc-card{max-width:560px;margin:0 auto;background:#123049;border:1px solid #3a6680;border-radius:18px;padding:18px;text-align:center}
+.qc-card small{color:#a9c3d2;font-weight:700;letter-spacing:.04em}
+.qc-card h3{font-size:22px!important;margin:8px 0 4px!important;line-height:1.25}
+.qc-card p{color:#b9d0dc;margin:0 0 10px;font-size:14px}
+.qc-facts{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:#cfe2ec;font-size:14px;margin-bottom:14px}
+.qc-input{display:grid;grid-template-columns:56px 56px 1fr 56px 56px;gap:8px;align-items:stretch;margin:6px 0 14px}
+.qc-input button{min-height:58px;border-radius:14px;border:1px solid #4a7d93;background:#1a4258;color:#fff;font-size:20px;font-weight:800;cursor:pointer}
+.qc-input button:active{transform:scale(.97)}
+.qc-input input{min-height:58px;text-align:center;font-size:28px!important;font-weight:800;border-radius:14px;border:2px solid #55e0cb;background:#071a28;color:#fff;width:100%;min-width:0}
+.qc-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+.qc-actions .inv-btn{min-height:50px;font-size:14px}
+.qc-save{font-size:15px!important}
+.qc-done h3{color:#8ff9cb}
+@media(max-width:480px){.qc-input{grid-template-columns:48px 48px 1fr 48px 48px;gap:6px}.qc-actions{grid-template-columns:1fr 1fr}.qc-actions .qc-save{grid-column:1/-1;order:-1}}
+
+/* ---------- Recordatorio de copia ---------- */
+.backup-banner{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:40;display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 24px);background:#3a301c;border:1px solid #d6a648;color:#ffeccb;padding:10px 12px 10px 16px;border-radius:14px;box-shadow:0 12px 34px #000a;font-size:13.5px}
+.backup-banner[hidden]{display:none}
+.backup-banner button{border:0;border-radius:9px;padding:8px 12px;font:inherit;font-weight:800;cursor:pointer;background:#fbb315;color:#2a1d00}
+.backup-banner .ghost{background:transparent;color:#ffe2a2;border:1px solid #b68a3a}
+@media(max-width:760px){.backup-banner{bottom:calc(78px + env(safe-area-inset-bottom))}}
+
+/* ---------- Impresión: gráficas en el PDF ---------- */
+@media print{
+  #printArea{--viz-series:#257de0;--viz-neutral:#c3cfd7;--viz-grid:#e1e8ec;--viz-text:#10222d;--viz-muted:#4d6573;--viz-surface:#ffffff}
+  #printArea .print-charts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  #printArea .viz-card{border:1px solid #cfdbe3;break-inside:avoid;padding:8px}
+  #printArea .viz-card h4{font-size:10.5pt}#printArea .viz-card>p{font-size:8.5pt}
+  #printArea .viz-table,#printArea .viz-cross{display:none}
+  #printArea .viz-ok,#printArea .viz-low,#printArea .viz-missing,#printArea .viz-bar,#printArea .sw{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .backup-banner,.viz-tip{display:none!important}
+}
+
+/* =================== MODO CLARO =================== */
+html[data-theme=light]{color-scheme:light}
+html[data-theme=light],html[data-theme=light] body{background:#eef3f6;color:#10222d}
+/* texto general en contenedores de la app */
+html[data-theme=light] :is(.app-shell,.modal,.m-sheet-card,.m-nav) :is(p,small,label,td,th,li,span,strong,b,h1,h2,h3,h4,div,em,summary,i){color:#10222d}
+html[data-theme=light] :is(.app-shell,.modal,.m-sheet-card) :is(small,p,.eyebrow,.side-head,.stat-label,.inv-help,.cost-subline,.reference-note,.reference-strip,.bottom-left span,.home-hero p,.home-card span,.ai-txt small,.cmp small,.cmp em,.cmp-note,.hp-row small,.qc-card p,.qc-card small,.disp-head span,.table-search small,.price-io span,.home-panel-head small,.inner-title p,.matrix-second p,.step p,.settings-card p,.formula-box p,.settings-footer,.panel-top p,.side-foot p,footer,.pulse){color:#4d6573}
+html[data-theme=light] .app-shell :is(.headline h1 span:first-child,.stat-value.emphasis,.cost-value,.ai-go,.home-card .go,.side-head span){color:#0f766e}
+/* superficies */
+html[data-theme=light] .sidebar{background:#ffffff;border-color:#d5e0e7}
+html[data-theme=light] :is(.stat,.bottom-bar,.patient-panel,.inner-page,#inventoryView,.home-card,.home-tips div,.home-prices,.home-panel,.viz-card,.cmp,.alert-item,.inv-statrow>div,.inv-panel,.step,.settings-card,.disp-group,.qc-card,.price-io,.inv-reportgrid,.inv-adv,.avatar-picker,.cons-periods label,.matrix-table-wrap,.inv-table,.price-table,.modal,.m-sheet-card,.m-nav){background:#ffffff!important;border-color:#d5e0e7!important}
+html[data-theme=light] .home-card.primary,html[data-theme=light] .cons-cta{background:#e3f5f1!important;border-color:#8fd3c6!important}
+html[data-theme=light] .alert-item.warn{background:#fff6e0!important;border-color:#e3b55a!important}
+html[data-theme=light] .formula-box{background:#e8f4f6;border-color:#a9d3d9}
+html[data-theme=light] .cost-card{background:#e3f5f1;border-color:#8fd3c6}
+html[data-theme=light] .pending-alert{background:#fff6e0;border-color:#e3b55a}
+html[data-theme=light] .pending-alert strong,html[data-theme=light] details.tech summary{color:#8a5a00}
+html[data-theme=light] .inv-note{background:#eaf5f8;border-left-color:#1f8a7a}
+html[data-theme=light] .inv-amount{background:#e3f5f1;border-color:#8fd3c6}
+html[data-theme=light] #invNotice{background:#fff3d6;border-color:#e3b55a}
+html[data-theme=light] #invNotice{color:#5a3b00}
+html[data-theme=light] .inv-steps li{background:#eef5f8;border-color:#cfdde5}
+html[data-theme=light] :is(.matrix-table th,.inv-table th,.price-table th){background:#dcebf0!important;color:#10222d!important}
+html[data-theme=light] :is(.matrix-table td,.inv-table td,.price-table td){border-color:#e3eaee}
+html[data-theme=light] :is(.matrix-table tr:hover td,.inv-table tr:hover){background:#f3f8fa}
+html[data-theme=light] .hp-bar,html[data-theme=light] .qc-bar,html[data-theme=light] .break-bar{background:#dfe8ed}
+html[data-theme=light] .break-symbol{background:#e3f0f4}
+/* controles */
+html[data-theme=light] :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){background:#ffffff!important;color:#10222d!important;border-color:#a9bcc8!important}
+html[data-theme=light] .search-field{background:#fff;border-color:#a9bcc8}
+html[data-theme=light] .qc-input input{border-color:#0f766e!important}
+html[data-theme=light] :is(.secondary-button,.inv-btn.secondary,.inv-tabs button,.icon-button,.view-tools,.profile-chip,.subtitle-pill,.m-sheet-card button,.m-back,.chip-btn,.home-guide,.qc-input button,.unit-button:hover,.tab:hover){background:#f2f6f8!important;color:#10222d!important;border-color:#b8c8d2!important}
+html[data-theme=light] .view-tools button{color:#10222d}
+html[data-theme=light] :is(.inv-tabs button.chosen,.tab.active,.unit-button.active,.m-nav button.on){background:#d8f1ec!important;color:#0b5a53!important;border-color:#55b8a8!important}
+html[data-theme=light] :is(.tab.active,.unit-button.active,.inv-tabs button.chosen) *{color:#0b5a53!important}
+html[data-theme=light] .unit-button,html[data-theme=light] .tab{color:#2d4553}
+html[data-theme=light] :is(.inv-btn:not(.secondary),.open-matrix,.modal-cta button:not(.ghost),.cons-formats button,.ui-guide-actions button:not(.ghost)){background:#0f766e!important;border-color:#0f766e!important;color:#ffffff!important}
+html[data-theme=light] :is(.inv-btn:not(.secondary),.open-matrix,.cons-formats button) *{color:#ffffff!important}
+html[data-theme=light] .cons-top{background:#0f766e;color:#fff;box-shadow:none}
+html[data-theme=light] .cons-top *{color:#fff!important}
+html[data-theme=light] .cost-section-heading button{color:#0f766e}
+html[data-theme=light] .modal-cta .ghost{color:#0f766e!important;border-color:#0f766e!important}
+html[data-theme=light] .info-i{background:#e3f0f4;color:#0f766e;border-color:#8fb8c4}
+html[data-theme=light] .m-nav button{color:#4d6573}
+html[data-theme=light] .m-nav button *{color:inherit}
+/* estados con texto legible sobre blanco */
+html[data-theme=light] .inv-good{color:#0b7a3b!important}
+html[data-theme=light] :is(.inv-alert,.inv-danger){color:#b42318!important}
+html[data-theme=light] .inv-pending{color:#9a5b00!important}
+html[data-theme=light] .status-tag{background:#fff1d6;color:#7a4b00;border-color:#e3b55a}
+html[data-theme=light] .status-tag.priced{background:#dcf5e8;color:#0b5a33;border-color:#7cc9a0}
+html[data-theme=light] .inv-status{background:#e3edf3;color:#10222d}
+html[data-theme=light] .inv-status.pendiente{background:#fff1d6;color:#7a4b00}
+html[data-theme=light] .inv-status.despachada{background:#dcf5e8;color:#0b5a33}
+html[data-theme=light] .price-sum .ok{color:#0b7a3b}html[data-theme=light] .price-sum .warn{color:#9a5b00}
+/* la vista 3D sigue oscura: su texto queda claro */
+html[data-theme=light] .app-shell .viewport-wrap :is(p,small,label,span,strong,b,h2,div){color:#e9f6ff}
+html[data-theme=light] .app-shell .viewport-wrap .world-label{color:#88ddd1}
+html[data-theme=light] .patient-voxel-frame :is(span,b,div){color:inherit}
+html[data-theme=light] .frame-status{color:#a3f5dd!important}
+/* barra superior en celular */
+@media(max-width:760px){html[data-theme=light] .sidebar{background:rgba(255,255,255,.95)!important}html[data-theme=light] .inv-tabs{background:#eef3f6!important}}
+html[data-theme=light] .backup-banner{background:#fff6e0;color:#4a3300;border-color:#e3b55a}
+html[data-theme=light] .backup-banner .ghost{color:#7a4b00}
+
+</style>
+
+  <script>try{var t=localStorage.getItem("uci_tema"),z=localStorage.getItem("uci_texto");if(t)document.documentElement.dataset.theme=t;if(z)document.documentElement.dataset.text=z}catch(e){}</script>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Saltar al contenido</a>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Elegir UCI">
     <div class="brand">
@@ -322,10 +554,10 @@ details.tech p{font-size:11px!important;opacity:.9}
     </div>
   </aside>
 
-  <main class="main">
+  <main class="main" id="mainContent" tabindex="-1">
     <header class="topbar">
       <div class="headline"><div class="eyebrow">UCI OCCIDENTE · COSTOS E INVENTARIO</div><h1>UCI en <span>3D</span> <span class="headline-dot">·</span> Costos por paciente</h1><p>Recorre las camas, toca un paciente y mira cuánto cuesta su día.</p></div>
-      <div class="top-actions"><button id="consTop" type="button" class="cons-top" data-cons>📥 Descargar consolidado</button><button id="helpBtn" type="button" class="icon-button" title="Ayuda" aria-label="Ayuda">?</button></div>
+      <div class="top-actions"><div class="view-tools" role="group" aria-label="Opciones de lectura"><button type="button" id="textSmaller" aria-label="Texto más pequeño" title="Texto más pequeño">A−</button><button type="button" id="textBigger" aria-label="Texto más grande" title="Texto más grande">A+</button><button type="button" id="themeToggle" aria-label="Cambiar a modo claro" title="Modo claro / oscuro">☀️</button></div><button id="consTop" type="button" class="cons-top" data-cons>📥 Descargar consolidado</button><button id="helpBtn" type="button" class="icon-button" title="Ayuda" aria-label="Ayuda">?</button></div>
     </header>
 
     <div class="nav-tabs" role="tablist" aria-label="Secciones">
@@ -345,6 +577,10 @@ details.tech p{font-size:11px!important;opacity:.9}
         <button type="button" class="home-card" data-home="inventory"><span class="ico">📦</span><b>Inventario</b><span>Existencias de bodega, pedidos a bodega y consumo de cada cama.</span><span class="go">Abrir →</span></button>
         <button type="button" class="home-card primary" data-home="download"><span class="ico">📥</span><b>Descargar informes</b><span>Un consolidado con costos, existencias, pedidos y consumos en Excel o PDF.</span><span class="go">Descargar →</span></button>
       </div>
+      <div class="home-prices" id="homePrices"></div>
+      <section class="home-panel" aria-labelledby="alertsTitle"><div class="home-panel-head"><h3 id="alertsTitle">🔔 Pendientes</h3><small>Toca uno para resolverlo</small></div><div id="homeAlerts" class="home-alerts" aria-live="polite"></div></section>
+      <section class="home-panel" aria-labelledby="compareTitle"><div class="home-panel-head"><h3 id="compareTitle">📈 Esta semana contra la anterior</h3><small>Semana de jueves a miércoles</small></div><div id="homeCompare" class="home-compare"></div></section>
+      <section class="home-charts" id="homeCharts" aria-label="Gráficas"></section>
       <div class="home-tips">
         <div><b>💾 Se guarda solo.</b> Lo que registras queda en este equipo y navegador. Para pasarlo a otro equipo usa «Guardar copia de seguridad» en Inventario.</div>
         <div><b>ⓘ ¿Qué significa?</b> Toca la <i>i</i> junto a cualquier cifra para ver una explicación corta.</div>
@@ -388,15 +624,16 @@ details.tech p{font-size:11px!important;opacity:.9}
 
     <section id="inputsView" class="view-section inner-page" hidden>
       <div class="inner-title"><div><div class="eyebrow">PRECIOS DE INSUMOS</div><h2>Precios de los insumos</h2><p>Escribe el precio por unidad de cada insumo. El costo de los pacientes se actualiza al instante y queda guardado en este equipo. Las columnas muestran cuántas unidades usa al día cada tipo de paciente.</p></div><div class="completion" id="completionStatus">6 / 53 CON PRECIO</div></div>
-      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="all">Todos los insumos</option><option value="pending">Solo los que faltan por precio</option><option value="priced">Solo los que tienen precio</option></select><button id="restorePrices" type="button" class="secondary-button">Volver a los precios originales</button></div>
+      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="pending" selected>Solo lo que me falta (sin precio)</option><option value="all">Todos los insumos</option><option value="priced">Solo los que tienen precio</option></select><button id="restorePrices" type="button" class="secondary-button">Volver a los precios originales</button></div>
+      <div class="price-io"><div><strong>📥 Cargar precios desde Excel</strong><span>1) Descarga la plantilla · 2) Escribe los precios en la columna amarilla · 3) Súbela aquí.</span></div><button type="button" class="secondary-button" data-price-template>⬇ Descargar plantilla</button><button type="button" class="cons-top" data-price-upload>⬆ Subir plantilla con precios</button></div>
       <div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo</th><th>Ventilado TOT</th><th>Ventilado TQT</th><th>Con vasopresor</th><th>Estable</th><th>Para piso</th><th>Precio por unidad ($)</th><th>Estado</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
       <div class="matrix-second"><div><div class="eyebrow">INSUMOS DEL RESPIRADOR</div><h3>Insumos extra de pacientes con respirador</h3><p>Se suman solo a pacientes ventilados (TOT o TQT) y solo cuando tienen precio. Los que reemplazan un insumo de la lista de arriba no se cuentan dos veces.</p></div><div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo del respirador</th><th>Cantidad por día</th><th>Cómo se cuenta</th><th>Precio ($)</th></tr></thead><tbody id="vmBody"></tbody></table></div></div>
     </section>
 
     <section id="inventoryView" class="view-section" hidden>
       <div class="inv-title"><div><div class="eyebrow">BODEGA Y UCI</div><h2>Inventario</h2><p>Consulta existencias, pide insumos a bodega y registra lo que se gasta en cada cama. Datos base: inventario de noviembre de 2026.</p></div><div class="inv-head-actions"><label class="inv-loc-label" for="invLocation">Ver:</label><select id="invLocation" aria-label="Bodega o UCI"></select><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ ¿De dónde salen los datos?</button></div></div>
-      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
-      <div id="invLive" class="eyebrow">Guardado en este equipo</div><div id="invNotice" hidden></div><div id="invBody"></div>
+      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="conteo">🔢 Conteo rápido</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="despachos">🚚 Despachar pedidos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
+      <div class="inv-live-row"><div id="invLive" class="eyebrow">Guardado en este equipo</div><button id="invUndo" type="button" class="inv-btn secondary inv-undo" hidden>↶ Deshacer</button></div><div id="invNotice" role="status" aria-live="polite" hidden></div><div id="invBody"></div>
     </section>
 
     <section id="methodView" class="view-section inner-page" hidden>
@@ -406,7 +643,7 @@ details.tech p{font-size:11px!important;opacity:.9}
       <div class="settings-card" id="settings"><div><div class="eyebrow">VALORES QUE PUEDES CAMBIAR</div><h3>Ajusta los supuestos</h3><p>Al cambiar un valor se actualizan la vista 3D y los costos. No se modifica ningún archivo original.</p></div><div class="settings-grid"><label>Ocupación de esta UCI <div class="slider-row"><input id="occupancySlider" type="range" min="40" max="100" step="1" value="95" /><strong id="occupancyLabel">95%</strong></div></label><label>Tarifa del intensivista ($ por hora) <input id="doctorRate" type="number" min="0" step="100" value="105800" /></label><label>Guantes del paciente ventilado: ¿qué cantidad usar? <select id="gloveSource" aria-label="Fuente para guantes del paciente ventilado"><option value="pdf">Lista PDF: 2 cajas/día (por validar)</option><option value="excel">Excel del respirador: 12 pares/día (supuesto)</option></select></label><label>Pares por caja de guantes (por verificar) <input id="glovePairs" type="number" min="1" step="1" value="50" /></label><label>Lo que se factura por día ($, referencia) <input id="billedInput" type="number" min="0" step="10000" value="2488500" /></label><label>Medicamentos adicionales por paciente al día ($) <input id="medInput" type="number" min="0" step="1000" value="0" /></label><label>Laboratorio adicional por paciente al día ($) <input id="labInput" type="number" min="0" step="1000" value="0" /></label><label>Oxígeno, hotelería y otros por paciente al día ($) <input id="otherInput" type="number" min="0" step="1000" value="0" /></label></div><div class="settings-footer"><div>Estos valores son <strong>supuestos</strong>; si quedan en cero no significa que el paciente no los consuma.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportBtn" class="secondary-button" type="button">💾 Guardar copia de estos supuestos</button><button id="resetScenario" type="button" class="secondary-button">Volver a los valores originales</button></div></div></div>
     </section>
 
-    <footer>UCI Occidente 3D · Versión 8.3 · Cifras de referencia para análisis gerencial, no datos clínicos individuales. Los personajes de juegos y cuentos son homenajes no oficiales hechos con bloques de color.</footer>
+    <footer>UCI Occidente 3D · Versión 8.4 · Cifras de referencia para análisis gerencial, no datos clínicos individuales. Los personajes de juegos y cuentos son homenajes no oficiales hechos con bloques de color.</footer>
   </main>
 </div>
 
@@ -816,7 +1053,7 @@ class Uci3D{
   u(1.54,.42,.15,.64,.76,.64,'#8eafb9');u(1.55,.81,.13,.60,.12,.7,'#c0d0d5');u(1.54,1.0,.13,.34,.08,.36,'#6debc6');
  }
  }
- refreshLabels(){this.overlay.innerHTML='';this.labels=[];this.beds.forEach((b,i)=>{const label=document.createElement('button');label.type='button';label.className='bed-label';label.setAttribute('aria-label',`Abrir cubículo ${i+1}`);label.innerHTML=`<span class="bed-num">${String(i+1).padStart(2,'0')}</span>${({tot:'TOT',tqt:'TQT',vaso:'VASO',estable:'EST',piso:'PISO'})[this.profiles[i]]||'TOT'}`;label.style.borderColor=H[this.profiles[i]]||H.tot;label.classList.toggle('active',i===this.selected);label.addEventListener('click',()=>this.focus(i));this.overlay.appendChild(label);this.labels.push(label)})}
+ refreshLabels(){this.overlay.innerHTML='';this.labels=[];this.beds.forEach((b,i)=>{const label=document.createElement('button');label.type='button';label.className='bed-label';label.setAttribute('aria-label',`Abrir cama ${i+1}`);label.innerHTML=`<span class="bed-num">${String(i+1).padStart(2,'0')}</span>${({tot:'TOT',tqt:'TQT',vaso:'VASO',estable:'EST',piso:'PISO'})[this.profiles[i]]||'TOT'}`;label.style.borderColor=H[this.profiles[i]]||H.tot;label.classList.toggle('active',i===this.selected);label.addEventListener('click',()=>this.focus(i));this.overlay.appendChild(label);this.labels.push(label)})}
  resize(){const r=this.canvas.getBoundingClientRect(),pixel=Math.min(window.devicePixelRatio||1,1.8),w=Math.max(2,Math.round(r.width*pixel)),h=Math.max(2,Math.round(r.height*pixel));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl?.viewport(0,0,w,h)}this.cssWidth=r.width;this.cssHeight=r.height;}
  drawSoftware(eye){const ctx=this.ctx,device=this.canvas.width/this.cssWidth;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#092031';ctx.fillRect(0,0,this.canvas.width,this.canvas.height);ctx.setTransform(device,0,0,device,0,0);const vis=[];for(const face of this.faces){const dir=eye.map((v,i)=>v-face.center[i]);if(dot(face.normal,dir)<=.004)continue;const pts=face.corners.map(c=>project(c,this.vp,this.cssWidth,this.cssHeight));if(pts.some(x=>x===null))continue;const dist=dot(dir,dir);vis.push({pts,dist,color:face.color})}vis.sort((a,b)=>b.dist-a.dist);for(const f of vis){ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);for(let i=1;i<4;i++)ctx.lineTo(f.pts[i][0],f.pts[i][1]);ctx.closePath();ctx.fillStyle=f.color;ctx.fill()}ctx.setTransform(1,0,0,1,0,0)}
  loop(){const render=()=>{this.resize();this.dist+=(this.wantedDist-this.dist)*.12;for(let i=0;i<3;i++)this.target[i]+=(this.wantedTarget[i]-this.target[i])*.11;const ce=Math.cos(this.elev),se=Math.sin(this.elev);let eye=[this.target[0]+Math.sin(this.yaw)*ce*this.dist,this.target[1]+se*this.dist,this.target[2]+Math.cos(this.yaw)*ce*this.dist];this.vp=multiply(perspective(.71,this.cssWidth/this.cssHeight,.1,150),lookAt(eye,this.target));const gl=this.gl;if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniformMatrix4fv(this.uVP,false,this.vp);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);const stride=9*4;gl.enableVertexAttribArray(this.aPos);gl.enableVertexAttribArray(this.aNorm);gl.enableVertexAttribArray(this.aColor);gl.vertexAttribPointer(this.aPos,3,gl.FLOAT,false,stride,0);gl.vertexAttribPointer(this.aNorm,3,gl.FLOAT,false,stride,3*4);gl.vertexAttribPointer(this.aColor,3,gl.FLOAT,false,stride,6*4);if(this.vertexCount)gl.drawArrays(gl.TRIANGLES,0,this.vertexCount)}else if(!this.lastDraw||performance.now()-this.lastDraw>35){this.drawSoftware(eye);this.lastDraw=performance.now()}for(let i=0;i<this.labels.length;i++){let b=this.beds[i],p=project([b.x,1.9,b.z],this.vp,this.cssWidth,this.cssHeight),el=this.labels[i];if(!p||p[0]<-30||p[0]>this.cssWidth+30||p[1]<100||p[1]>this.cssHeight-60){el.style.display='none'}else{el.style.display='';el.style.left=p[0]+'px';el.style.top=p[1]+'px'}}requestAnimationFrame(render)};requestAnimationFrame(render)}
@@ -849,7 +1086,7 @@ const locate=id=>LOC.find(x=>x.id===id)?.name??id;
 const TYPE_LABEL={recepcion:'Entrada a bodega',despacho:'Despacho de pedido',traslado:'Traslado',consumo_paciente:'Consumo de cama',consumo_sala:'Consumo del área',ajuste:'Ajuste'};
 const typeLabel=t=>TYPE_LABEL[t]||String(t||'').replace(/_/g,' ');
 let focused={unit:'neuro',bed:0,profile:'tot'};
-let view='bodega', location='central', search='', showOnly='all', orderInputs={}, dailyInputs={};
+let view='bodega', location='central', search='', showOnly='need', orderBasis='proj', orderOnlyNeed=true, forecastNeed=true, qcIdx=0, qcMode='missing', qcSearch='', orderInputs={}, dailyInputs={};
 let reportForm={period:'week',anchor:date(),from:'',to:'',unit:'all'};
 let base=SEED.catalog.map(x=>{const pres=(x.presentation||'').toUpperCase();let unit=pres.startsWith('CAJA')?'caja':pres.startsWith('PAQUETE')?'paquete':pres.startsWith('FRASCO')?'frasco':pres.startsWith('BOLSA')?'bolsa':pres.startsWith('ROLLO')?'rollo':pres.startsWith('TALONARIO')?'talonario':'unidad';const w=clean(x.name);let clinicalToStock=1,conversionNote='Coincidencia provisional: validar unidad registrada';if(w.includes('PANOS DE BANO AZUL')||w.includes('PANOS DE CLORHEXIDINA')){clinicalToStock=0.2;conversionNote='4 paños clínicos = 0,8 paquete x5; conversión provisional'}if(w.includes('GUANTES TALLA S'))conversionNote='PDF en CAJAS, kardex en CAJAS: validar equivalencia';if(w.includes('ISOPANIN'))conversionNote='Pedido expresado aparentemente en UNIDADES pese a CAJA: confirmar en bodega';return {...x,unitRecorded:unit,factor:null,clinicalToStock,conversionNote,price:null,kind:'almacen',archived:false}});
 // Correspondencias explícitas: PDF o VM y catálogo de bodega. La coincidencia NO fija unidad de empaque.
@@ -865,12 +1102,21 @@ SRC.vm.forEach((v,i)=>{const equivalents={1:45,2:48,3:47,8:30,9:26,10:27};let x=
 const makeDefault=()=>({catalog:base.map(x=>({...x})),counts:{},moves:[],requests:[],supports:{},occupancy:{},templateOverrides:{},bedPlans:{},avatars:{},operator:'',audit:[],savedAt:null});
 let st=makeDefault();try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&Array.isArray(j.catalog)&&Array.isArray(j.moves)){st={...makeDefault(),...j};const oldIds=new Set(st.catalog.map(x=>x.id));base.forEach(x=>{if(!oldIds.has(x.id))st.catalog.push({...x})})}}catch(e){console.warn('No se pudo leer el inventario guardado',e)}
 let cat=()=>st.catalog.filter(x=>!x.archived);
+function pushUndo(u){st.undo=(st.undo||[]).slice(-19);st.undo.push({...u,time:new Date().toISOString()})}
+function lastUndo(){return (st.undo||[]).slice(-1)[0]||null}
+function undoLast(){const u=lastUndo();if(!u)return null;
+ if(u.moves?.length){const ids=new Set(u.moves);st.moves=st.moves.filter(m=>!ids.has(m.id))}
+ if(u.requests?.length){const ids=new Set(u.requests);st.requests=st.requests.filter(r=>!ids.has(r.id))}
+ if(u.dispatched?.length)for(const id of u.dispatched){const r=st.requests.find(x=>x.id===id);if(r){r.status='pendiente';delete r.dispatchedAt}}
+ if(u.prices?.length)for(const {id,price} of u.prices){const x=getSku(id);if(x){x.price=price;window.dispatchEvent(new CustomEvent('uci:inventory:price',{detail:{catalogId:id,price,pdfMap,vmMap}}))}}
+ if(u.count){if(u.count.prev===undefined||u.count.prev===null)delete st.counts[u.count.key];else st.counts[u.count.key]=u.count.prev}
+ st.undo.pop();log('deshacer',{accion:u.label});persist();render();window.dispatchEvent(new CustomEvent('uci:inventory:consumed',{detail:{}}));return u}
 function persist(){st.savedAt=new Date().toISOString();try{localStorage.setItem(KEY,JSON.stringify(st));window.dispatchEvent(new Event('uci:saved'))}catch(e){alert('El navegador no pudo guardar los datos. Usa «Guardar copia de seguridad» en Inventario → Más opciones.')}}
 function log(action,info){st.audit.push({time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',action,info});}
 function stock(loc,item){const k=loc+'|'+item;const b=st.counts[k];if(b===undefined||b===null)return null;let v=Number(b);for(const m of st.moves){if(m.itemId!==item)continue;if(m.from===loc)v-=m.qty;if(m.to===loc)v+=m.qty;if(m.type==='ajuste'&&m.to===loc)v+=m.qty; if(m.type==='ajuste'&&m.from===loc)v-=m.qty}return +v.toFixed(4)}
 function netMoves(loc,item){let n=0;for(const m of st.moves)if(m.itemId===item){if(m.from===loc)n-=m.qty;if(m.to===loc)n+=m.qty}return n}
-function setCount(loc,item,n){if(!Number.isFinite(n)||n<0)return alert('Ingresa un conteo no negativo');const before=stock(loc,item);st.counts[loc+'|'+item]=n-netMoves(loc,item);log('conteo_fisico',{loc,item,anterior:before,nuevo:n});persist();render()}
-function move(type,from,to,item,qty,extra={}){qty=Number(qty);if(!Number.isFinite(qty)||qty<=0)throw Error('La cantidad debe ser mayor que cero');if(from===to)throw Error('Origen y destino no pueden ser iguales');if(from){const bal=stock(from,item);if(bal===null)throw Error('Falta conteo inicial en '+locate(from));if(bal<qty)throw Error('Saldo insuficiente en '+locate(from)+': '+fmt(bal)+' disponibles')}if(to&&stock(to,item)===null)throw Error('Falta conteo inicial en '+locate(to));const sku=getSku(item);const m={id:'mov-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:sku?.price??null,conversionAtMovement:sku?.clinicalToStock??1,type,from,to,itemId:item,qty,...extra};st.moves.push(m);log(type,m);persist();render();return m}
+function setCount(loc,item,n){if(!Number.isFinite(n)||n<0)return alert('Ingresa un conteo no negativo');const before=stock(loc,item),key=loc+'|'+item;pushUndo({label:`Conteo de ${getSku(item)?.name||item} en ${locate(loc)}`,count:{key,prev:st.counts[key]??null}});st.counts[key]=n-netMoves(loc,item);log('conteo_fisico',{loc,item,anterior:before,nuevo:n});persist();render()}
+function move(type,from,to,item,qty,extra={}){qty=Number(qty);if(!Number.isFinite(qty)||qty<=0)throw Error('La cantidad debe ser mayor que cero');if(from===to)throw Error('Origen y destino no pueden ser iguales');if(from){const bal=stock(from,item);if(bal===null)throw Error('Falta conteo inicial en '+locate(from));if(bal<qty)throw Error('Saldo insuficiente en '+locate(from)+': '+fmt(bal)+' disponibles')}if(to&&stock(to,item)===null)throw Error('Falta conteo inicial en '+locate(to));const sku=getSku(item);const m={id:'mov-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:sku?.price??null,conversionAtMovement:sku?.clinicalToStock??1,type,from,to,itemId:item,qty,...extra};st.moves.push(m);pushUndo({label:`${typeLabel(type)}: ${fmt(qty)} ${sku?.name||item}`,moves:[m.id]});log(type,m);persist();render();return m}
 function supportKey(loc,bed){return loc+':'+bed}
 function fromProfile(p){return p==='tqt'?{vm:true,tqt:true,vaso:false,active:false}:p==='tot'?{vm:true,tqt:false,vaso:false,active:false}:p==='vaso'?{vm:false,tqt:false,vaso:true,active:false}:{vm:false,tqt:false,vaso:false,active:false,piso:p==='piso'}}
 function supports(loc=focused.unit,bed=focused.bed,profile=focused.profile){return st.supports[supportKey(loc,bed)]??fromProfile(profile)}
@@ -898,37 +1144,83 @@ function n(v){return Number(v).toLocaleString('es-CO',{maximumFractionDigits:2})
 function el(id){return document.getElementById(id)}
 function notice(s){el('invNotice').textContent=s;el('invNotice').hidden=!s}
 function getSku(id){return st.catalog.find(x=>x.id===id)}
-function head(){el('invNav').querySelectorAll('button[data-invview]').forEach(b=>b.classList.toggle('chosen',b.dataset.invview===view));el('invLocation').innerHTML=LOC.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');el('invLocation').value=location;el('invLive').textContent=`${cat().length} insumos · ${allOccupied()} camas en uso · guardado en este equipo`;const more=el('invMore');if(more&&['movimientos','prevision','plantillas'].includes(view)){more.hidden=false;el('invMoreToggle')?.setAttribute('aria-expanded','true')}}
-function filtered(){return cat().filter(x=>(!search||clean(x.name+' '+x.presentation).includes(clean(search)))&&(showOnly==='all'||(showOnly==='missing'&&stock(location,x.id)===null)||(showOnly==='low'&&stock(location,x.id)!==null&&stock(location,x.id)<=Math.max(0,location==='central'?(x.target??0):(x.lastFullWeek?.[location]??0))))) }
+function head(){el('invNav').querySelectorAll('button[data-invview]').forEach(b=>b.classList.toggle('chosen',b.dataset.invview===view));el('invLocation').innerHTML=LOC.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');el('invLocation').value=location;el('invLive').textContent=`${cat().length} insumos · ${allOccupied()} camas en uso · guardado en este equipo`;const ub=el('invUndo');if(ub){const u=lastUndo();ub.hidden=!u;if(u)ub.textContent='↶ Deshacer: '+u.label}const more=el('invMore');if(more&&['movimientos','prevision','plantillas'].includes(view)){more.hidden=false;el('invMoreToggle')?.setAttribute('aria-expanded','true')}}
+function metaOf(loc,x){return loc==='central'?x.target:x.lastFullWeek?.[loc]}
+function needs(loc,x){const b=stock(loc,x.id),m=metaOf(loc,x);return b===null||(m!=null&&b<m)}
+function filtered(){return cat().filter(x=>(!search||clean(x.name+' '+x.presentation).includes(clean(search)))&&(showOnly==='all'||(showOnly==='need'&&needs(location,x))||(showOnly==='missing'&&stock(location,x.id)===null)||(showOnly==='low'&&stock(location,x.id)!==null&&stock(location,x.id)<=Math.max(0,location==='central'?(x.target??0):(x.lastFullWeek?.[location]??0))))) }
 function renderBodega(){const rows=filtered();const uncounted=cat().filter(x=>stock(location,x.id)===null).length;const low=cat().filter(x=>{const b=stock(location,x.id);return b!==null&&b<(location==='central'?x.target||0:x.lastFullWeek?.[location]||0)}).length;
  el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UBICACIÓN</small><strong>${esc(locate(location))}</strong></div><div><small>INSUMOS SIN CONTAR</small><strong>${uncounted}</strong></div><div><small>POR DEBAJO DE LA META</small><strong>${low}</strong></div><div><small>DATOS BASE</small><strong>29 NOV 2026</strong></div></div>
  <div class="inv-note"><strong>¿Cómo empiezo?</strong> Cuenta lo que hay en el estante, escribe la cantidad en «Conteo real» y toca <b>Guardar</b>. Desde ahí el sistema suma lo que entra y resta lo que sale. Los saldos del 29/11 son solo una referencia.</div>
- <div class="inv-toolbar"><input id="invSearch" placeholder="Buscar insumo..." value="${esc(search)}" /><select id="invFilter"><option value="all" ${showOnly==='all'?'selected':''}>Todos</option><option value="missing" ${showOnly==='missing'?'selected':''}>Sin contar</option><option value="low" ${showOnly==='low'?'selected':''}>Por debajo del objetivo</option></select><button id="newSkuBtn" class="inv-btn">+ Nuevo insumo</button><button id="exportInvCsv" class="inv-btn secondary">📥 Descargar lista (Excel)</button></div>
- <div class="inv-table"><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Meta</th><th>Saldo del 29/11 (referencia)</th><th>Cantidad actual</th><th>Conteo real</th><th>Precio por unidad</th><th title="Cuántas unidades de inventario equivalen a una unidad de uso">Conversión uso→inventario</th><th></th></tr></thead><tbody>${rows.map(x=>{const b=stock(location,x.id),ref=location==='central'?x.target:x.lastFullWeek?.[location];return `<tr><td><b>${esc(x.name)}</b><small>${x.kind==='almacen'?'Inventario de bodega':x.kind==='clinico'?'Lista clínica':x.kind==='ventilacion'?'Respirador':'Creado por usuario'}</small></td><td>${esc(x.presentation)}<small>${esc(x.unitRecorded)}</small></td><td>${ref==null?'—':n(ref)}</td><td>${location==='central'?(x.referenceBalanceNov29==null?'—':n(x.referenceBalanceNov29)):'—'}</td><td class="${b===null?'inv-pending':b<0?'inv-danger':b<(ref||0)?'inv-alert':'inv-good'}">${b===null?'Sin contar':n(b)}</td><td><input class="inv-small" type="number" step="any" min="0" data-count="${esc(x.id)}" placeholder="${b===null?'Escribir':n(b)}"></td><td><input class="inv-price" type="number" step="0.01" min="0" data-price="${esc(x.id)}" value="${x.price==null?'':x.price.toFixed(2)}" placeholder="Falta precio"></td><td><input class="inv-small" type="number" step="0.0001" min="0" data-conversion="${esc(x.id)}" title="${esc(x.conversionNote||'Validar unidad')}" value="${x.clinicalToStock??1}" /></td><td><button class="inv-btn secondary" data-savecount="${esc(x.id)}">Guardar</button></td></tr>`}).join('')}</tbody></table></div>
+ <div class="inv-toolbar"><input id="invSearch" placeholder="Buscar insumo..." value="${esc(search)}" /><select id="invFilter"><option value="need" ${showOnly==='need'?'selected':''}>Solo lo que me falta (sin contar o bajo la meta)</option><option value="all" ${showOnly==='all'?'selected':''}>Todos</option><option value="missing" ${showOnly==='missing'?'selected':''}>Sin contar</option><option value="low" ${showOnly==='low'?'selected':''}>Por debajo del objetivo</option></select><button id="newSkuBtn" class="inv-btn">+ Nuevo insumo</button><button id="exportInvCsv" class="inv-btn secondary">📥 Descargar lista (Excel)</button></div>
+ <div class="inv-table" data-nosearch><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Meta</th><th>Saldo del 29/11 (referencia)</th><th>Cantidad actual</th><th>Conteo real</th><th>Precio por unidad</th><th title="Cuántas unidades de inventario equivalen a una unidad de uso">Conversión uso→inventario</th><th></th></tr></thead><tbody>${rows.map(x=>{const b=stock(location,x.id),ref=location==='central'?x.target:x.lastFullWeek?.[location];return `<tr><td><b>${esc(x.name)}</b><small>${x.kind==='almacen'?'Inventario de bodega':x.kind==='clinico'?'Lista clínica':x.kind==='ventilacion'?'Respirador':'Creado por usuario'}</small></td><td>${esc(x.presentation)}<small>${esc(x.unitRecorded)}</small></td><td>${ref==null?'—':n(ref)}</td><td>${location==='central'?(x.referenceBalanceNov29==null?'—':n(x.referenceBalanceNov29)):'—'}</td><td class="${b===null?'inv-pending':b<0?'inv-danger':b<(ref||0)?'inv-alert':'inv-good'}">${b===null?'Sin contar':n(b)}</td><td><input class="inv-small" type="number" step="any" min="0" data-count="${esc(x.id)}" placeholder="${b===null?'Escribir':n(b)}"></td><td><input class="inv-price" type="number" step="0.01" min="0" data-price="${esc(x.id)}" value="${x.price==null?'':x.price.toFixed(2)}" placeholder="Falta precio"></td><td><input class="inv-small" type="number" step="0.0001" min="0" data-conversion="${esc(x.id)}" title="${esc(x.conversionNote||'Validar unidad')}" value="${x.clinicalToStock??1}" /></td><td><button class="inv-btn secondary" data-savecount="${esc(x.id)}">Guardar</button></td></tr>`}).join('')}</tbody></table></div>
  <div class="inv-help">Cantidad actual = último conteo real + lo que entra − lo que sale. Un pedido no cambia las existencias hasta que bodega lo despacha.</div>`;
  el('invSearch').oninput=e=>{search=e.target.value;renderBodega();const input=el('invSearch');input.focus();input.setSelectionRange(input.value.length,input.value.length)};el('invFilter').onchange=e=>{showOnly=e.target.value;renderBodega()};el('newSkuBtn').onclick=showNewSku;el('exportInvCsv').onclick=()=>download('existencias_'+location+'_'+date()+'.csv',csvExport([['Insumo','Presentación','Unidad','Precio por unidad','Meta','Cantidad actual'],...rows.map(x=>[x.name,x.presentation,x.unitRecorded,x.price??'',x.target??'',stock(location,x.id)??'Sin contar'])]),'text/csv');
  el('invBody').querySelectorAll('[data-savecount]').forEach(b=>b.onclick=()=>{const id=b.dataset.savecount,inp=el('invBody').querySelector(`[data-count="${CSS.escape(id)}"]`);if(inp.value.trim()==='')return notice('Escribe primero la cantidad contada y luego toca Guardar');setCount(location,id,Number(inp.value))});
  el('invBody').querySelectorAll('[data-conversion]').forEach(i=>i.onchange=e=>{const x=getSku(e.target.dataset.conversion),v=Number(e.target.value);if(!Number.isFinite(v)||v<=0)return notice('La conversión debe ser positiva');x.clinicalToStock=v;log('conversion_unidad',{sku:x.id,value:v});persist();renderBodega()});
  el('invBody').querySelectorAll('[data-price]').forEach(i=>i.onchange=e=>{let x=getSku(e.target.dataset.price);x.price=e.target.value.trim()===''?null:number(e.target.value);log('precio_actualizado',{item:x.id,price:x.price});persist();window.dispatchEvent(new CustomEvent('uci:inventory:price',{detail:{catalogId:x.id,price:x.price,pdfMap,vmMap}}));renderBodega()});
 }
-function renderPedidos(){const u=SRC.units.find(x=>x.id===location);const unit=u?.id??'torre-b';const subset=cat().filter(x=>x.kind==='almacen');const mine=st.requests.filter(x=>x.from===unit).slice().reverse().slice(0,90);const backlog=st.requests.filter(x=>x.status==='pendiente').length;
- el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UCIS HABILITADAS</small><strong>8</strong></div><div><small>SOLICITUDES PENDIENTES</small><strong>${backlog}</strong></div><div><small>UNIDAD</small><strong>${esc(locate(unit))}</strong></div><div><small>BASE SUGERIDA</small><strong>19–25 NOV</strong></div></div><div class="inv-note"><strong>¿Cómo pido?</strong> Elige tu UCI arriba en «Ver», revisa las cantidades sugeridas (salen de lo que se usó la última semana), cámbialas o pon 0, y toca <b>Enviar pedido a bodega</b>. Para despachar, bodega y la UCI deben tener su conteo hecho.</div>
- <div class="inv-toolbar"><input id="invOrderSearch" placeholder="Buscar insumo para pedir..." value="${esc(search)}"/><button class="inv-btn" id="invSubmitOrder">Enviar pedido a bodega</button><button class="inv-btn secondary" id="invResetOrder">Volver a las cantidades sugeridas</button></div>
- <div class="inv-table"><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Usado la última semana</th><th>Hay en la UCI</th><th>Hay en bodega</th><th>Cantidad a pedir</th></tr></thead><tbody>${subset.filter(x=>!search||clean(x.name).includes(clean(search))).map(x=>{const suggested=x.lastFullWeek?.[unit]??0;const key=unit+'|'+x.id;const q=orderInputs[key]??suggested;return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.presentation)}</td><td>${n(suggested)}</td><td>${stock(unit,x.id)===null?'Sin contar':n(stock(unit,x.id))}</td><td>${stock('central',x.id)===null?'Sin contar':n(stock('central',x.id))}</td><td><input data-order="${esc(x.id)}" class="inv-small" type="number" min="0" step="any" value="${q}" /></td></tr>`}).join('')}</tbody></table></div>
- <h3>Pedidos enviados · ${esc(locate(unit))}</h3><div class="inv-table"><table><thead><tr><th>Fecha</th><th>Insumo</th><th>Cantidad</th><th>Estado</th><th>Acción</th></tr></thead><tbody>${mine.map(x=>`<tr><td>${esc(x.time.slice(0,16).replace('T',' '))}</td><td>${esc(getSku(x.item)?.name||x.item)}</td><td>${n(x.qty)}</td><td><span class="inv-status ${x.status}">${esc(x.status)}</span></td><td>${x.status==='pendiente'?`<button data-dispatch="${esc(x.id)}" class="inv-btn secondary">Despachar</button>`:'—'}</td></tr>`).join('')||'<tr><td colspan="5">Todavía no hay pedidos</td></tr>'}</tbody></table></div>`;
- el('invOrderSearch').oninput=e=>{search=e.target.value;renderPedidos();const input=el('invOrderSearch');input.focus();input.setSelectionRange(input.value.length,input.value.length)};el('invBody').querySelectorAll('[data-order]').forEach(e=>e.oninput=()=>{orderInputs[unit+'|'+e.dataset.order]=Math.max(0,number(e.value))});
- el('invSubmitOrder').onclick=()=>{const lines=subset.map(x=>({x,qty:orderInputs[unit+'|'+x.id]??x.lastFullWeek?.[unit]??0})).filter(x=>x.qty>0);if(!lines.length)return notice('Escribe al menos una cantidad mayor que cero');if(!confirm(`¿Enviar a bodega un pedido de ${lines.length} insumos para ${locate(unit)}?`))return;lines.forEach(({x,qty})=>{st.requests.push({id:'ped-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),from:unit,to:'central',item:x.id,qty,time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',status:'pendiente'})});log('solicitud_bodega',{unit,lines:lines.length});persist();orderInputs={};renderPedidos();notice('✓ Pedido enviado. Aparece abajo como «pendiente» hasta que bodega lo despache.')};
+function projectedMap(loc){const m=new Map(),u=SRC.units.find(x=>x.id===loc);if(!u)return m;for(let i=0;i<u.beds;i++){const s=supports(loc,i,(['tot','estable','vaso','tqt'])[i%4]);if(!s.active)continue;for(const r of bedRequired(loc,i,s))if(!r.event)m.set(r.id,(m.get(r.id)||0)+r.stockQty)}return m}
+function activeBeds(loc){const u=SRC.units.find(x=>x.id===loc);let k=0;if(u)for(let i=0;i<u.beds;i++)if(supports(loc,i,(['tot','estable','vaso','tqt'])[i%4]).active)k++;return k}
+function renderPedidos(){const unit=SRC.units.find(x=>x.id===location)?.id??focused.unit,uu=SRC.units.find(x=>x.id===unit);const pm=projectedMap(unit),act=activeBeds(unit),basis=orderBasis==='proj'&&act>0?'proj':'hist';
+ const subset=cat().filter(x=>x.kind==='almacen'||pm.has(x.id));
+ const sug=x=>basis==='proj'?Math.max(0,Math.ceil((pm.get(x.id)||0)*7-(stock(unit,x.id)??0))):(x.lastFullWeek?.[unit]??0);
+ const qty=x=>orderInputs[unit+'|'+x.id]??sug(x);
+ const visible=subset.filter(x=>(!search||clean(x.name).includes(clean(search)))&&(!orderOnlyNeed||qty(x)>0));
+ const toOrder=subset.filter(x=>qty(x)>0).length;const mine=st.requests.filter(x=>x.from===unit).slice().reverse().slice(0,90);const backlog=st.requests.filter(x=>x.status==='pendiente'&&x.from===unit).length;
+ const basisNote=basis==='proj'?`Cantidades sugeridas con la <b>proyección de 7 días</b> de las ${act} camas en uso, menos lo que ya hay en la UCI.`:(orderBasis==='proj'?`No hay camas marcadas «en uso» en ${esc(uu?.name||'')}, así que se sugiere lo usado la última semana (19–25 nov). Marca las camas en uso en «Consumo por cama» para usar la proyección.`:'Cantidades sugeridas según lo usado la última semana (19–25 nov).');
+ el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UNIDAD</small><strong>${esc(locate(unit))}</strong></div><div><small>CAMAS EN USO</small><strong>${act} de ${uu?.beds??0}</strong></div><div><small>INSUMOS PARA PEDIR</small><strong>${toOrder}</strong></div><div><small>PEDIDOS PENDIENTES</small><strong>${backlog}</strong></div></div>
+ <ol class="inv-steps"><li><b>1</b>Elige tu UCI en «Ver» (arriba)</li><li><b>2</b>Revisa o cambia las cantidades</li><li><b>3</b>Toca «Enviar pedido a bodega»</li></ol>
+ <div class="inv-note">${basisNote}</div>
+ <div class="inv-toolbar"><input id="invOrderSearch" placeholder="Buscar insumo para pedir..." value="${esc(search)}"/><label>Sugerir según<select id="orderBasis"><option value="proj" ${orderBasis==='proj'?'selected':''}>Proyección de 7 días</option><option value="hist" ${orderBasis==='hist'?'selected':''}>Lo usado la última semana</option></select></label><label class="inv-check"><input type="checkbox" id="orderNeed" ${orderOnlyNeed?'checked':''}/>Solo lo que me falta</label></div>
+ <div class="inv-toolbar"><button class="inv-btn" id="invSubmitOrder" ${toOrder?'':'disabled'}>📤 Enviar pedido a bodega (${toOrder} insumos)</button><button class="inv-btn secondary" id="invResetOrder">Volver a las cantidades sugeridas</button></div>
+ <div class="inv-table" data-nosearch><table><thead><tr><th>Insumo</th><th>Presentación</th><th>${basis==='proj'?'Se necesita en 7 días':'Usado la última semana'}</th><th>Hay en la UCI</th><th>Hay en bodega</th><th>Cantidad a pedir</th></tr></thead><tbody>${visible.map(x=>{const ref=basis==='proj'?(pm.get(x.id)||0)*7:(x.lastFullWeek?.[unit]??0),bu=stock(unit,x.id),bc=stock('central',x.id);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.presentation)}</td><td>${n(ref)}</td><td>${bu===null?'Sin contar':n(bu)}</td><td class="${bc!==null&&bc<qty(x)?'inv-alert':''}">${bc===null?'Sin contar':n(bc)}</td><td><input data-order="${esc(x.id)}" class="inv-small" type="number" min="0" step="any" value="${qty(x)}" aria-label="Cantidad a pedir de ${esc(x.name)}"/></td></tr>`}).join('')||`<tr><td colspan="6">${orderOnlyNeed?'✓ No falta nada según esta sugerencia. Desmarca «Solo lo que me falta» para ver todo.':'Sin insumos'}</td></tr>`}</tbody></table></div>
+ <h3>Pedidos enviados · ${esc(locate(unit))}</h3><div class="inv-table"><table><thead><tr><th>Fecha</th><th>Insumo</th><th>Cantidad</th><th>Estado</th></tr></thead><tbody>${mine.map(x=>`<tr><td>${esc(x.time.slice(0,16).replace('T',' '))}</td><td>${esc(getSku(x.item)?.name||x.item)}</td><td>${n(x.qty)}</td><td><span class="inv-status ${x.status}">${x.status==='pendiente'?'⏳ Pendiente':'✓ Despachado'}</span></td></tr>`).join('')||'<tr><td colspan="4">Todavía no hay pedidos</td></tr>'}</tbody></table></div>`;
+ el('invOrderSearch').oninput=e=>{search=e.target.value;renderPedidos();const input=el('invOrderSearch');input.focus();input.setSelectionRange(input.value.length,input.value.length)};
+ el('orderBasis').onchange=e=>{orderBasis=e.target.value;for(const x of subset)delete orderInputs[unit+'|'+x.id];renderPedidos()};
+ el('orderNeed').onchange=e=>{orderOnlyNeed=e.target.checked;renderPedidos()};
+ el('invBody').querySelectorAll('[data-order]').forEach(e=>e.oninput=()=>{orderInputs[unit+'|'+e.dataset.order]=Math.max(0,number(e.value))});
+ el('invSubmitOrder').onclick=()=>{const lines=subset.map(x=>({x,qty:qty(x)})).filter(x=>x.qty>0);if(!lines.length)return notice('Escribe al menos una cantidad mayor que cero');if(!confirm(`¿Enviar a bodega un pedido de ${lines.length} insumos para ${locate(unit)}?`))return;const r0=st.requests.length;lines.forEach(({x,qty})=>{st.requests.push({id:'ped-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),from:unit,to:'central',item:x.id,qty,time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',status:'pendiente'})});pushUndo({label:`Pedido de ${lines.length} insumos para ${locate(unit)}`,requests:st.requests.slice(r0).map(r=>r.id)});log('solicitud_bodega',{unit,lines:lines.length});persist();orderInputs={};render();notice('✓ Pedido enviado. Bodega lo verá en «Despachar pedidos».')};
  el('invResetOrder').onclick=()=>{for(const x of subset)delete orderInputs[unit+'|'+x.id];renderPedidos()};
- el('invBody').querySelectorAll('[data-dispatch]').forEach(e=>e.onclick=()=>{const req=st.requests.find(x=>x.id===e.dataset.dispatch);try{move('despacho','central',req.from,req.item,req.qty,{requestId:req.id});req.status='despachada';req.dispatchedAt=new Date().toISOString();log('despacho_pedido',{unit:req.from,requestId:req.id,item:req.item,qty:req.qty});persist();renderPedidos()}catch(err){notice(err.message)}});
+}
+function dispatchRequests(reqs){const u0=(st.undo||[]).length,done=[],fail=[];for(const req of reqs){if(req.status!=='pendiente')continue;try{move('despacho','central',req.from,req.item,req.qty,{requestId:req.id});req.status='despachada';req.dispatchedAt=new Date().toISOString();log('despacho_pedido',{unit:req.from,requestId:req.id,item:req.item,qty:req.qty});done.push(req.id)}catch(err){fail.push({req,msg:err.message})}}
+ const added=(st.undo||[]).splice(u0);if(done.length)pushUndo({label:done.length===1?'Despacho de 1 línea de pedido':`Despacho de ${done.length} líneas de pedido`,moves:added.flatMap(a=>a.moves||[]),dispatched:done});persist();render();
+ notice(((done.length?`✓ Se despacharon ${done.length} líneas.`:'')+(fail.length?` ${fail.length} quedaron pendientes porque a la bodega central le falta conteo o existencias (${fail.slice(0,3).map(f=>getSku(f.req.item)?.name||f.req.item).join(', ')}${fail.length>3?'…':''}).`:'')).trim());return {done,fail}}
+function renderDespachos(){const pend=st.requests.filter(r=>r.status==='pendiente');const groups={};for(const r of pend)(groups[r.from]=groups[r.from]||[]).push(r);const today=date();const doneToday=st.requests.filter(r=>r.status==='despachada'&&r.dispatchedAt&&bogotaDay(r.dispatchedAt)===today).length;const last=st.requests.filter(r=>r.status==='despachada').sort((a,b)=>String(b.dispatchedAt).localeCompare(String(a.dispatchedAt))).slice(0,20);
+ el('invBody').innerHTML=`<div class="inv-statrow"><div><small>LÍNEAS POR DESPACHAR</small><strong>${pend.length}</strong></div><div><small>UCI ESPERANDO</small><strong>${Object.keys(groups).length}</strong></div><div><small>DESPACHADAS HOY</small><strong>${doneToday}</strong></div><div><small>SALE DE</small><strong>Bodega central</strong></div></div>
+ <div class="inv-note"><strong>Para bodega.</strong> Aquí está todo lo que las UCI han pedido. Despacha por línea, por UCI o todo junto: se descuenta de la bodega central y se suma a la UCI. Si a bodega le falta conteo o existencias, esa línea queda pendiente.</div>
+ <div class="inv-toolbar"><button class="inv-btn" id="dispatchAll" ${pend.length?'':'disabled'}>🚚 Despachar todo (${pend.length} líneas)</button></div>
+ ${Object.entries(groups).map(([u,list])=>`<div class="disp-group"><div class="disp-head"><b>${esc(locate(u))}</b><span>${list.length} líneas</span><button class="inv-btn secondary" data-dispatch-unit="${esc(u)}">Despachar todo de ${esc(locate(u))}</button></div><div class="inv-table"><table><thead><tr><th>Pedido el</th><th>Insumo</th><th>Cantidad</th><th>Hay en bodega</th><th>Pedido por</th><th></th></tr></thead><tbody>${list.map(r=>{const b=stock('central',r.item);return `<tr><td>${esc(bogotaDay(r.time))}</td><td><b>${esc(getSku(r.item)?.name||r.item)}</b><small>${esc(getSku(r.item)?.presentation||'')}</small></td><td>${n(r.qty)}</td><td class="${b===null?'inv-pending':b<r.qty?'inv-alert':'inv-good'}">${b===null?'Sin contar':n(b)}</td><td>${esc(r.actor||'—')}</td><td><button class="inv-btn secondary" data-dispatch="${esc(r.id)}">Despachar</button></td></tr>`}).join('')}</tbody></table></div></div>`).join('')||'<div class="inv-note"><strong>✓ No hay pedidos pendientes.</strong> Cuando una UCI envíe un pedido aparecerá aquí.</div>'}
+ <h3>Últimos despachos</h3><div class="inv-table"><table><thead><tr><th>Despachado</th><th>UCI</th><th>Insumo</th><th>Cantidad</th></tr></thead><tbody>${last.map(r=>`<tr><td>${esc(String(r.dispatchedAt||'').slice(0,16).replace('T',' '))}</td><td>${esc(locate(r.from))}</td><td>${esc(getSku(r.item)?.name||r.item)}</td><td>${n(r.qty)}</td></tr>`).join('')||'<tr><td colspan="4">Todavía no hay despachos</td></tr>'}</tbody></table></div>`;
+ el('dispatchAll').onclick=()=>{if(!pend.length)return;if(!confirm(`¿Despachar las ${pend.length} líneas pendientes de todas las UCI?`))return;dispatchRequests(pend)};
+ el('invBody').querySelectorAll('[data-dispatch-unit]').forEach(b=>b.onclick=()=>{const list=groups[b.dataset.dispatchUnit]||[];if(confirm(`¿Despachar las ${list.length} líneas de ${locate(b.dataset.dispatchUnit)}?`))dispatchRequests(list)});
+ el('invBody').querySelectorAll('[data-dispatch]').forEach(b=>b.onclick=()=>{const r=st.requests.find(x=>x.id===b.dataset.dispatch);if(r)dispatchRequests([r])});
+}
+function qcList(){return cat().filter(x=>{if(qcSearch&&!clean(x.name+' '+x.presentation).includes(clean(qcSearch)))return false;const b=stock(location,x.id);if(qcMode==='missing')return b===null;if(qcMode==='low')return needs(location,x);return true})}
+function renderConteo(){const list=qcList();if(qcIdx>=list.length)qcIdx=Math.max(0,list.length-1);const x=list[qcIdx];const all=cat(),counted=all.filter(y=>stock(location,y.id)!==null).length,pc=Math.round(100*counted/Math.max(1,all.length));
+ const card=x?(()=>{const b=stock(location,x.id),m=metaOf(location,x);return `<div class="qc-card"><small>Insumo ${qcIdx+1} de ${list.length}</small><h3>${esc(x.name)}</h3><p>${esc(x.presentation)} · se cuenta en <b>${esc(x.unitRecorded)}</b></p><div class="qc-facts"><span>Registrado: <b>${b===null?'Sin contar':n(b)}</b></span><span>Meta: <b>${m==null?'—':n(m)}</b></span></div>
+ <div class="qc-input"><button type="button" data-qc="-10" aria-label="Restar 10">−10</button><button type="button" data-qc="-1" aria-label="Restar 1">−</button><input id="qcValue" type="number" inputmode="decimal" min="0" step="any" value="${b===null?'':b}" placeholder="0" aria-label="Cantidad contada de ${esc(x.name)}"/><button type="button" data-qc="1" aria-label="Sumar 1">+</button><button type="button" data-qc="10" aria-label="Sumar 10">+10</button></div>
+ <div class="qc-actions"><button type="button" id="qcPrev" class="inv-btn secondary" ${qcIdx===0?'disabled':''}>← Anterior</button><button type="button" id="qcSkip" class="inv-btn secondary">Saltar →</button><button type="button" id="qcSave" class="inv-btn qc-save">✓ Guardar y seguir</button></div></div>`})():`<div class="qc-card qc-done"><h3>✓ ¡Listo!</h3><p>No quedan insumos en esta lista para ${esc(locate(location))}.</p><button type="button" id="qcShowAll" class="inv-btn secondary">Ver todos los insumos</button></div>`;
+ el('invBody').innerHTML=`<div class="qc-top"><label>¿Qué contar?<select id="qcMode"><option value="missing" ${qcMode==='missing'?'selected':''}>Solo lo que falta contar</option><option value="low" ${qcMode==='low'?'selected':''}>Lo que falta o está bajo la meta</option><option value="all" ${qcMode==='all'?'selected':''}>Todos los insumos</option></select></label><label>Buscar<input id="qcSearch" placeholder="Ej.: guantes" value="${esc(qcSearch)}"/></label></div>
+ <div class="qc-progress"><div><b>${counted}</b> de ${all.length} insumos contados en <b>${esc(locate(location))}</b></div><div class="qc-bar" role="progressbar" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pc}%"></span></div></div>
+ ${card}<div class="inv-help">Cuenta frente al estante. Cambia de bodega o UCI con «Ver» (arriba). Con teclado: Enter guarda y pasa al siguiente.</div>`;
+ el('qcMode').onchange=e=>{qcMode=e.target.value;qcIdx=0;renderConteo()};
+ el('qcSearch').oninput=e=>{qcSearch=e.target.value;qcIdx=0;renderConteo();const i=el('qcSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+ if(!x){el('qcShowAll').onclick=()=>{qcMode='all';qcIdx=0;renderConteo()};return}
+ const inp=el('qcValue');
+ el('invBody').querySelectorAll('[data-qc]').forEach(b=>b.onclick=()=>{const v=Math.max(0,number(inp.value||0)+Number(b.dataset.qc));inp.value=+v.toFixed(4)});
+ const save=()=>{if(inp.value.trim()==='')return notice('Escribe la cantidad contada (puede ser 0).');const val=Number(inp.value);if(!Number.isFinite(val)||val<0)return notice('La cantidad no puede ser negativa.');const m=metaOf(location,x);if(qcMode==='all'||(qcMode==='low'&&m!=null&&val<m))qcIdx++;const name=x.name;setCount(location,x.id,val);notice(`✓ Guardado: ${name} = ${n(val)}`);setTimeout(()=>el('qcValue')?.focus(),30)};
+ el('qcSave').onclick=save;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save()}};
+ el('qcSkip').onclick=()=>{qcIdx=list.length?(qcIdx+1)%list.length:0;renderConteo();setTimeout(()=>el('qcValue')?.focus(),30)};
+ el('qcPrev').onclick=()=>{qcIdx=Math.max(0,qcIdx-1);renderConteo();setTimeout(()=>el('qcValue')?.focus(),30)};
 }
 function renderRegistro(){const unit=SRC.units.find(x=>x.id===location)?.id??focused.unit;const last=st.moves.filter(m=>m.type==='consumo_sala'&&m.from===unit).slice().reverse().slice(0,25);const items=cat().filter(x=>x.kind==='almacen');
  el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UNIDAD</small><strong>${esc(locate(unit))}</strong></div><div><small>CATÁLOGO PREDETERMINADO</small><strong>${items.length}</strong></div><div><small>PERIODO</small><strong>DIARIO</strong></div><div><small>REGISTROS RECIENTES</small><strong>${last.length}</strong></div></div>
  <div class="inv-note"><strong>¿Para qué sirve?</strong> Para anotar lo que la UCI gastó en el día y que <b>no</b> se registró ya en una cama (por ejemplo, tapabocas del personal). Escribe las cantidades y toca <b>Registrar consumo del área</b>. Si algo ya se descontó en una cama, no lo repitas aquí.</div>
  <div class="inv-toolbar"><label>Fecha del registro <input type="date" id="invDay" value="${date()}"/></label><input id="invDailySearch" placeholder="Buscar referencia..." value="${esc(search)}"/><button class="inv-btn secondary" id="fillLastWeek">Llenar con el promedio diario (luego revisar)</button><button class="inv-btn" id="recordDaily">Registrar consumo del área</button></div>
- <div class="inv-table"><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Usado la última semana</th><th>Hay en la UCI</th><th>Gastado hoy</th></tr></thead><tbody>${items.filter(x=>!search||clean(x.name).includes(clean(search))).map(x=>{const ref=x.lastFullWeek?.[unit]??0,b=stock(unit,x.id);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.presentation)}</td><td>${n(ref)}</td><td>${b===null?'Sin contar':n(b)}</td><td><input class="inv-small" type="number" min="0" step="any" data-daily="${esc(x.id)}" value="${dailyInputs[unit+'|'+x.id]??0}" /></td></tr>`}).join('')}</tbody></table></div><h3>Últimos consumos del área</h3><div class="inv-table"><table><thead><tr><th>Fecha de registro</th><th>Fecha de consumo</th><th>Insumo</th><th>Cantidad</th></tr></thead><tbody>${last.map(m=>`<tr><td>${esc(m.time.slice(0,16).replace('T',' '))}</td><td>${esc(m.serviceDate||'—')}</td><td>${esc(getSku(m.itemId)?.name)}</td><td>${n(m.qty)}</td></tr>`).join('')||'<tr><td colspan="4">Todavía no hay consumos del área</td></tr>'}</tbody></table></div>`;
+ <div class="inv-table" data-nosearch><table><thead><tr><th>Insumo</th><th>Presentación</th><th>Usado la última semana</th><th>Hay en la UCI</th><th>Gastado hoy</th></tr></thead><tbody>${items.filter(x=>!search||clean(x.name).includes(clean(search))).map(x=>{const ref=x.lastFullWeek?.[unit]??0,b=stock(unit,x.id);return `<tr><td><b>${esc(x.name)}</b></td><td>${esc(x.presentation)}</td><td>${n(ref)}</td><td>${b===null?'Sin contar':n(b)}</td><td><input class="inv-small" type="number" min="0" step="any" data-daily="${esc(x.id)}" value="${dailyInputs[unit+'|'+x.id]??0}" /></td></tr>`}).join('')}</tbody></table></div><h3>Últimos consumos del área</h3><div class="inv-table"><table><thead><tr><th>Fecha de registro</th><th>Fecha de consumo</th><th>Insumo</th><th>Cantidad</th></tr></thead><tbody>${last.map(m=>`<tr><td>${esc(m.time.slice(0,16).replace('T',' '))}</td><td>${esc(m.serviceDate||'—')}</td><td>${esc(getSku(m.itemId)?.name)}</td><td>${n(m.qty)}</td></tr>`).join('')||'<tr><td colspan="4">Todavía no hay consumos del área</td></tr>'}</tbody></table></div>`;
  el('invDailySearch').oninput=e=>{search=e.target.value;renderRegistro();const input=el('invDailySearch');input.focus();input.setSelectionRange(input.value.length,input.value.length)};el('invBody').querySelectorAll('[data-daily]').forEach(e=>e.oninput=()=>{dailyInputs[unit+'|'+e.dataset.daily]=number(e.value)});
  el('fillLastWeek').onclick=()=>{if(!confirm('¿Copiar el promedio diario histórico para facilitar el registro? Debes verificar el consumo real, no registrar cifras proyectadas como observadas.'))return;items.forEach(x=>{dailyInputs[unit+'|'+x.id]=+((x.lastFullWeek?.[unit]??0)/7).toFixed(2)});renderRegistro()};
- el('recordDaily').onclick=()=>{const lines=items.map(x=>({id:x.id,qty:number(dailyInputs[unit+'|'+x.id]??0)})).filter(x=>x.qty>0);if(!lines.length)return notice('Todas las cantidades están en cero. Escribe lo que se gastó para registrarlo.');const serviceDate=el('invDay').value||date();const dup=st.moves.filter(m=>m.type==='consumo_paciente'&&m.from===unit&&m.time.slice(0,10)===serviceDate&&lines.some(x=>x.id===m.itemId));let msg=`¿Confirmar ${lines.length} consumos de área para ${locate(unit)} el ${serviceDate}?`+(dup.length?`\nATENCIÓN: ${dup.length} movimientos previos de pacientes con insumos coincidentes. Confirma que NO se está duplicando el consumo.`:'');if(!confirm(msg))return;const issues=lines.filter(x=>stock(unit,x.id)===null||stock(unit,x.id)<x.qty);if(issues.length){notice('No se registró: en '+issues.length+' insumos la UCI no tiene conteo hecho o no alcanza la cantidad. Haz primero el conteo en «Existencias» o pide a bodega.');return}lines.forEach(x=>{st.moves.push({id:'area-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:getSku(x.id)?.price??null,conversionAtMovement:getSku(x.id)?.clinicalToStock??1,serviceDate,type:'consumo_sala',from:unit,to:null,itemId:x.id,qty:x.qty})});log('consumo_sala',{unit,serviceDate,lines:lines.length});persist();dailyInputs={};renderRegistro();notice('✓ Consumo del área registrado.')}
+ el('recordDaily').onclick=()=>{const lines=items.map(x=>({id:x.id,qty:number(dailyInputs[unit+'|'+x.id]??0)})).filter(x=>x.qty>0);if(!lines.length)return notice('Todas las cantidades están en cero. Escribe lo que se gastó para registrarlo.');const serviceDate=el('invDay').value||date();const dup=st.moves.filter(m=>m.type==='consumo_paciente'&&m.from===unit&&m.time.slice(0,10)===serviceDate&&lines.some(x=>x.id===m.itemId));let msg=`¿Confirmar ${lines.length} consumos de área para ${locate(unit)} el ${serviceDate}?`+(dup.length?`\nATENCIÓN: ${dup.length} movimientos previos de pacientes con insumos coincidentes. Confirma que NO se está duplicando el consumo.`:'');if(!confirm(msg))return;const issues=lines.filter(x=>stock(unit,x.id)===null||stock(unit,x.id)<x.qty);if(issues.length){notice('No se registró: en '+issues.length+' insumos la UCI no tiene conteo hecho o no alcanza la cantidad. Haz primero el conteo en «Existencias» o pide a bodega.');return}const n0=st.moves.length;lines.forEach(x=>{st.moves.push({id:'area-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:getSku(x.id)?.price??null,conversionAtMovement:getSku(x.id)?.clinicalToStock??1,serviceDate,type:'consumo_sala',from:unit,to:null,itemId:x.id,qty:x.qty})});pushUndo({label:`Consumo del área en ${locate(unit)} (${lines.length} insumos)`,moves:st.moves.slice(n0).map(m=>m.id)});log('consumo_sala',{unit,serviceDate,lines:lines.length});persist();dailyInputs={};renderRegistro();notice('✓ Consumo del área registrado.')}
 }
 function renderMovimientos(){const selectSku=cat().map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');const last=st.moves.slice().reverse().slice(0,100);
  el('invBody').innerHTML=`<div class="inv-layoutcols"><div class="inv-panel"><h3>Entrada a bodega</h3><p>Anota lo que llega a bodega (compras o entregas). Bodega debe tener su conteo hecho.</p><label>Insumo<select id="inSku">${selectSku}</select></label><label>Cantidad recibida<input id="inQty" type="number" min="0" step="any" value="1"/></label><button id="inReceive" class="inv-btn">Registrar entrada</button></div><div class="inv-panel"><h3>Traslado o devolución</h3><p>Pasa insumos de un lugar a otro: resta en el origen y suma en el destino.</p><label>Origen<select id="fromLoc">${LOC.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label>Destino<select id="toLoc">${LOC.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label><label>Insumo<select id="trSku">${selectSku}</select></label><label>Cantidad<input id="trQty" type="number" min="0" step="any" value="1"/></label><button class="inv-btn" id="inTransfer">Registrar traslado</button></div></div>
@@ -939,7 +1231,7 @@ function renderMovimientos(){const selectSku=cat().map(x=>`<option value="${esc(
 }
 function renderPlantillas(){const clinicalIds=new Set([...Object.values(pdfMap),...Object.values(vmMap)]);const clinical=cat().filter(x=>clinicalIds.has(x.id)||x.id.startsWith('custom-'));const defaultQty=(id)=>{let q=[0,0,0,0,0],event=false;for(const p of SRC.items)if(pdfMap[p.id]===id){q=q.map((v,i)=>Math.max(v,number(p.qty[i])));if(/duraci[oó]n variable|cat[eé]ter|PICC|sonda foley|ap[oó]sito/i.test(p.name+' '+(p.note||'')))event=true}for(let i=0;i<SRC.vm.length;i++)if(vmMap[i]===id&&SRC.vm[i].treatment.startsWith('SÍ')){const v=number(SRC.vm[i].daily);q[0]=Math.max(q[0],v);if(i!==5)q[1]=Math.max(q[1],v)}return {qty:q,event}};
  el('invBody').innerHTML=`<div class="inv-statrow"><div><small>PLANTILLAS PDF/VM</small><strong>${clinical.length}</strong></div><div><small>PERFILES</small><strong>5</strong></div><div><small>REGLA</small><strong>24 HORAS</strong></div><div><small>EVENTOS</small><strong>No automáticos</strong></div></div><div class="inv-note">Personaliza las cantidades que se proponen al abrir cada cama. Incluimos el PDF y el Excel VM como valores originales; los cambios se guardan como <b>plantillas de esta simulación</b>, nunca modifican el PDF ni el Google Sheets. Para dispositivos por procedimiento, marca «Por evento» para que comiencen en cero y requieran confirmación manual.</div>
- <div class="inv-toolbar"><input id="tplSearch" placeholder="Buscar insumo..." value="${esc(search)}"/><button id="tplCreate" class="inv-btn">+ Crear insumo nuevo</button></div><div class="inv-table"><table><thead><tr><th>Insumo</th><th>Ventilado TOT</th><th>Ventilado TQT</th><th>Con vasopresor</th><th>Estable</th><th>Para piso</th><th title="Marcar si solo se usa cuando ocurre un procedimiento">Solo por procedimiento</th></tr></thead><tbody>${clinical.filter(x=>!search||clean(x.name).includes(clean(search))).map(x=>{const t=st.templateOverrides?.[x.id]||defaultQty(x.id);return `<tr><td><b>${esc(x.name)}</b><small>${esc(x.presentation)}</small></td>${t.qty.map((v,i)=>`<td><input type="number" min="0" step="any" class="inv-small" data-template="${esc(x.id)}" data-profi="${i}" value="${v}"/></td>`).join('')}<td><input type="checkbox" data-tplevent="${esc(x.id)}" ${t.event?'checked':''}/></td></tr>`}).join('')}</tbody></table></div>`;
+ <div class="inv-toolbar"><input id="tplSearch" placeholder="Buscar insumo..." value="${esc(search)}"/><button id="tplCreate" class="inv-btn">+ Crear insumo nuevo</button></div><div class="inv-table" data-nosearch><table><thead><tr><th>Insumo</th><th>Ventilado TOT</th><th>Ventilado TQT</th><th>Con vasopresor</th><th>Estable</th><th>Para piso</th><th title="Marcar si solo se usa cuando ocurre un procedimiento">Solo por procedimiento</th></tr></thead><tbody>${clinical.filter(x=>!search||clean(x.name).includes(clean(search))).map(x=>{const t=st.templateOverrides?.[x.id]||defaultQty(x.id);return `<tr><td><b>${esc(x.name)}</b><small>${esc(x.presentation)}</small></td>${t.qty.map((v,i)=>`<td><input type="number" min="0" step="any" class="inv-small" data-template="${esc(x.id)}" data-profi="${i}" value="${v}"/></td>`).join('')}<td><input type="checkbox" data-tplevent="${esc(x.id)}" ${t.event?'checked':''}/></td></tr>`}).join('')}</tbody></table></div>`;
  el('tplSearch').oninput=e=>{search=e.target.value;renderPlantillas();const input=el('tplSearch');input.focus();input.setSelectionRange(input.value.length,input.value.length)};el('tplCreate').onclick=()=>{showNewSku();view='plantillas';renderPlantillas()};
  el('invBody').querySelectorAll('[data-template]').forEach(i=>i.onchange=()=>{const id=i.dataset.template,t=st.templateOverrides[id]||defaultQty(id);t.qty=Array.from(t.qty);t.qty[Number(i.dataset.profi)]=number(i.value);st.templateOverrides[id]=t;log('plantilla_actualizada',{item:id,profile:i.dataset.profi,qty:t.qty[Number(i.dataset.profi)]});persist()});
  el('invBody').querySelectorAll('[data-tplevent]').forEach(i=>i.onchange=()=>{const id=i.dataset.tplevent,t=st.templateOverrides[id]||defaultQty(id);t.event=i.checked;st.templateOverrides[id]=t;persist()});
@@ -964,11 +1256,16 @@ function renderPaciente(){const u=SRC.units.find(x=>x.id===focused.unit)||SRC.un
  el('withoutSupport').onclick=()=>{s={...s,vm:false,tqt:false,vaso:false,piso:false};setSupport(s)};
  el('invBody').querySelectorAll('[data-usage]').forEach(i=>i.onchange=()=>{saveBedEdit(i.dataset.usage,Number(i.value)); /* evitar redibujar durante la edición */});
  el('confirmPatientUsage').onclick=()=>{const sNow=supports();if(!sNow.active)return notice('Marca primero la cama como en uso');const lines=[...el('invBody').querySelectorAll('[data-usage]')].map(x=>({id:x.dataset.usage,qty:Number(x.value)})).filter(x=>x.qty>0);const prior=st.moves.some(m=>m.type==='consumo_paciente'&&m.from===focused.unit&&m.bed===`${focused.unit}-${focused.bed+1}`&&(m.localDate||bogotaDay(m.time))===date());if(prior&&!confirm('Ya se registró un consumo para esta cama hoy. ¿Registrar un consumo ADICIONAL?'))return;if(!lines.length)return notice('No hay cantidades confirmadas');if(!confirm(`Registrar consumo real de ${lines.length} referencias en ${locate(focused.unit)} cama ${focused.bed+1}?\nNo se usarán nombres de pacientes.`))return;let shortages=[];for(const x of lines){const b=stock(focused.unit,x.id);if(b===null||b<x.qty)shortages.push({name:getSku(x.id)?.name||x.id,b,required:x.qty})}if(shortages.length){notice(`No se descontó nada: en ${shortages.length} insumos la UCI no tiene conteo hecho o no alcanza la cantidad. Haz el conteo en «Existencias» o pide a bodega.`);return}
- lines.forEach(x=>{st.moves.push({id:'uso-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:getSku(x.id)?.price??null,conversionAtMovement:getSku(x.id)?.clinicalToStock??1,patientState:clinicalLabel(sNow),type:'consumo_paciente',from:focused.unit,to:null,itemId:x.id,qty:x.qty,bed:`${focused.unit}-${focused.bed+1}`})});log('consumo_turno',{unit:focused.unit,bed:focused.bed+1,lines:lines.length});persist();window.dispatchEvent(new CustomEvent('uci:inventory:consumed',{detail:{unit:focused.unit,bed:focused.bed}}));notice('✓ Consumo registrado. Las existencias de la UCI se actualizaron.');renderPaciente()};
+ const n0=st.moves.length;lines.forEach(x=>{st.moves.push({id:'uso-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),time:new Date().toISOString(),localDate:date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:getSku(x.id)?.price??null,conversionAtMovement:getSku(x.id)?.clinicalToStock??1,patientState:clinicalLabel(sNow),type:'consumo_paciente',from:focused.unit,to:null,itemId:x.id,qty:x.qty,bed:`${focused.unit}-${focused.bed+1}`})});pushUndo({label:`Consumo de ${locate(focused.unit)} cama ${focused.bed+1} (${lines.length} insumos)`,moves:st.moves.slice(n0).map(m=>m.id)});log('consumo_turno',{unit:focused.unit,bed:focused.bed+1,lines:lines.length});persist();window.dispatchEvent(new CustomEvent('uci:inventory:consumed',{detail:{unit:focused.unit,bed:focused.bed}}));notice('✓ Consumo registrado. Las existencias de la UCI se actualizaron.');renderPaciente()};
  el('exportPatientPlan').onclick=()=>download('insumos_'+focused.unit+'_cama'+(focused.bed+1)+'_'+date()+'.csv',csvExport([['Insumo','Presentación','Cantidad sugerida 24 h','Precio por unidad','Cuándo','Hay en la UCI'],...req.map(x=>[getSku(x.id)?.name??x.id,getSku(x.id)?.presentation,x.qty,getSku(x.id)?.price??'',x.event?'Solo si ocurre el procedimiento':'Cada día',stock(focused.unit,x.id)??'Sin contar'])]),'text/csv')
 }
-function renderForecast(){const rows=cat().filter(x=>SRC.units.some(u=>projected(u.id,x.id)>0));const chosen=SRC.units.find(x=>x.id===location)?.id??'torre-b';const u=SRC.units.find(x=>x.id===chosen);let nActive=0;for(let i=0;i<u.beds;i++)if(supports(u.id,i,['tot','estable','vaso','tqt'][i%4]).active)nActive++;
- el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UCIs</small><strong>8</strong></div><div><small>CAMAS ACTIVAS EN ${esc(u.name)}</small><strong>${nActive}/${u.beds}</strong></div><div><small>INSUMOS PROYECTADOS</small><strong>${rows.length}</strong></div><div><small>PREVISIÓN</small><strong>1 Y 7 DÍAS</strong></div></div><div class="inv-note">Cuánto se necesitará en 1 y 7 días según las camas <b>marcadas «en uso»</b> en «Consumo por cama». La columna «Falta para 7 días» indica cuánto pedir.</div><div class="inv-table"><table><thead><tr><th>Insumo</th><th>Se necesita por día</th><th>Se necesita en 7 días</th><th>Hay en la UCI</th><th>Falta para 7 días</th></tr></thead><tbody>${rows.map(x=>{const d=projected(chosen,x.id),b=stock(chosen,x.id);return `<tr><td>${esc(x.name)}</td><td>${n(d)}</td><td>${n(d*7)}</td><td>${b===null?'Sin contar':n(b)}</td><td class="${b===null?'inv-pending':b<d*7?'inv-alert':'inv-good'}">${b===null?'Sin contar':n(Math.max(0,d*7-b))}</td></tr>`}).join('')}</tbody></table></div>`;
+function renderForecast(){const chosen=SRC.units.find(x=>x.id===location)?.id??focused.unit;const u=SRC.units.find(x=>x.id===chosen);const pm=projectedMap(chosen),nActive=activeBeds(chosen);
+ const rows=cat().filter(x=>pm.has(x.id)).map(x=>{const d=pm.get(x.id),b=stock(chosen,x.id);return {x,d,b,gap:b===null?d*7:Math.max(0,d*7-b)}});const shown=forecastNeed?rows.filter(r=>r.b===null||r.gap>0):rows;
+ el('invBody').innerHTML=`<div class="inv-statrow"><div><small>UNIDAD</small><strong>${esc(u.name)}</strong></div><div><small>CAMAS EN USO</small><strong>${nActive}/${u.beds}</strong></div><div><small>INSUMOS PROYECTADOS</small><strong>${rows.length}</strong></div><div><small>CON FALTANTE</small><strong>${rows.filter(r=>r.gap>0).length}</strong></div></div><div class="inv-note">Cuánto se necesitará en 1 y 7 días según las camas <b>marcadas «en uso»</b> en «Consumo por cama». ${nActive?'':`<b>No hay camas en uso en ${esc(u.name)}:</b> márcalas en «Consumo por cama» para ver la proyección.`}</div>
+ <div class="inv-toolbar"><label class="inv-check"><input type="checkbox" id="fcNeed" ${forecastNeed?'checked':''}/>Solo lo que me falta</label><button class="inv-btn" id="fcOrder" ${rows.some(r=>r.gap>0)?'':'disabled'}>📋 Pedir lo que falta</button></div>
+ <div class="inv-table"><table><thead><tr><th>Insumo</th><th>Se necesita por día</th><th>Se necesita en 7 días</th><th>Hay en la UCI</th><th>Falta para 7 días</th></tr></thead><tbody>${shown.map(({x,d,b,gap})=>`<tr><td>${esc(x.name)}</td><td>${n(d)}</td><td>${n(d*7)}</td><td>${b===null?'Sin contar':n(b)}</td><td class="${b===null?'inv-pending':gap>0?'inv-alert':'inv-good'}">${b===null?'Sin contar':n(gap)}</td></tr>`).join('')||`<tr><td colspan="5">${forecastNeed&&rows.length?'✓ No falta nada para los próximos 7 días.':'Sin camas en uso para proyectar.'}</td></tr>`}</tbody></table></div>`;
+ el('fcNeed').onchange=e=>{forecastNeed=e.target.checked;renderForecast()};
+ el('fcOrder').onclick=()=>{view='pedidos';orderBasis='proj';orderOnlyNeed=true;search='';render()};
 }
 /* Informes y trazabilidad — exportación autónoma. Semana operativa: jueves a miércoles. */
 function dateUTC(v){return new Date(v+'T12:00:00Z')}
@@ -1058,17 +1355,26 @@ function renderInformes(){let r;try{r=deriveReport()}catch(e){el('invBody').inne
  el('reportZip').onclick=()=>{const z=get();if(z)saveReportZIP(z)};
  const fileNumber={'reportKardex':'01_MOVIMIENTOS_KARDEX.csv','reportOrders':'02_PEDIDOS.csv','reportConsumption':'03_CONSUMOS_POR_INSUMO_Y_UCI.csv','reportAudit':'05_AUDITORIA_CAMBIOS.csv'};
  for(const [btn,name] of Object.entries(fileNumber))el(btn).onclick=()=>{const z=get();if(z)download(name,reportFiles(z)[name],'text/csv')};
- el('reportBackup').onclick=()=>download('respaldo_completo_UCI_'+date()+'.json',JSON.stringify({schema:'uci-inventory-v5',versionApp:'6.0',savedAt:st.savedAt,exportedAt:new Date().toISOString(),...st},null,2));
+ el('reportBackup').onclick=backupNow;
 }
 
 function showNewSku(){let name=prompt('Nombre completo del nuevo insumo');if(!name||!name.trim())return;name=name.trim();if(cat().some(x=>clean(x.name)===clean(name)))return notice('Este insumo ya existe en el catálogo. Usa el existente.');let presentation=prompt('Presentación (p. ej. CAJA x 100, UNIDAD, BOLSA x 30 ML):','UNIDAD');if(presentation===null)return;let unit=prompt('Unidad de movimiento (p. ej. caja, unidad, paquete, par):','unidad');if(unit===null)return;const id='custom-'+Date.now();st.catalog.push({id,name,presentation:presentation.trim()||'UNIDAD',unitRecorded:unit.trim()||'unidad',target:0,lastFullWeek:{},referenceBalanceNov29:null,price:null,kind:'nuevo',archived:false});log('nuevo_insumo',{id,name});persist();notice('Nuevo insumo creado: '+name+'. Completa su costo y conteo para usarlo.');render()}
 function csvExport(rows){return '\ufeff'+rows.map(row=>row.map(v=>{let q=String(v??'');if(/^\s*[=+@]/.test(q)||/^\s*-(?!\d)/.test(q))q="'"+q;return '"'+q.replace(/"/g,'""')+'"'}).join(';')).join('\r\n')}
 function download(name,str,type='application/json'){const blob=new Blob([str],{type:type+';charset=utf-8'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),800)}
-function render(){head();notice('');if(view==='bodega')renderBodega();else if(view==='pedidos')renderPedidos();else if(view==='paciente')renderPaciente();else if(view==='registro')renderRegistro();else if(view==='plantillas')renderPlantillas();else if(view==='movimientos')renderMovimientos();else if(view==='prevision')renderForecast();else if(view==='informes')renderInformes();}
-function mount(){el('invNav').querySelectorAll('[data-invview]').forEach(x=>x.onclick=()=>{view=x.dataset.invview;search='';if(view==='paciente')location=focused.unit;render()});el('invLocation').onchange=e=>{location=e.target.value;search='';render()};el('invBackup').onclick=()=>download('copia_seguridad_inventario_UCI_'+date()+'.json',JSON.stringify({schema:'uci-inventory-v5',...st},null,2));el('invImport').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.schema!=='uci-inventory-v5'||!Array.isArray(data.catalog)||!Array.isArray(data.moves))throw Error('Respaldo incompatible');if(confirm('¿Reemplazar el inventario de este equipo con la copia elegida? Lo que hay ahora se perderá.')){st={...makeDefault(),...data};persist();render();notice('✓ Copia recuperada.')}}catch(err){notice('No se pudo recuperar la copia: '+(err.message==='Respaldo incompatible'?'el archivo no es una copia de seguridad de esta aplicación.':err.message))}e.target.value=''};el('invSnapshotInfo').onclick=()=>alert('Los datos base salen del inventario de noviembre de 2026:\n\n• Saldos de bodega del 29/11/2026 (solo como referencia; no se cargaron como existencias actuales).\n• Cantidades sugeridas para pedir: lo usado del 19 al 25 de noviembre de 2026.\n\nPara empezar, haz un conteo real en cada ubicación desde «Existencias».');const mt=el('invMoreToggle');if(mt)mt.onclick=()=>{const m=el('invMore');m.hidden=!m.hidden;mt.setAttribute('aria-expanded',String(!m.hidden))};render()}
+const APP_KEY='uci_occidente_3d_v1_state',BACKUP_KEY='uci_ultima_copia';
+function backupNow(){let appState=null;try{appState=JSON.parse(localStorage.getItem(APP_KEY)||'null')}catch{}download('copia_seguridad_UCI_'+date()+'.json',JSON.stringify({schema:'uci-inventory-v5',versionApp:'8.4',exportedAt:new Date().toISOString(),...st,appState},null,2));try{localStorage.setItem(BACKUP_KEY,date())}catch{}window.dispatchEvent(new Event('uci:backup'))}
+function setPrices(list){let k=0;const prev=[];for(const {id,price} of list){const x=getSku(id);if(!x)continue;prev.push({id,price:x.price??null});x.price=price;k++;log('precio_importado',{item:id,price});window.dispatchEvent(new CustomEvent('uci:inventory:price',{detail:{catalogId:id,price,pdfMap,vmMap}}))}if(k){pushUndo({label:`Carga de ${k} precios`,prices:prev});persist();render()}return k}
+function alerts(){const today=date(),items=cat(),out={low:[],uncounted:[],pending:[],noConsumption:[],prices:{total:items.length,priced:items.filter(x=>x.price!=null).length}};
+ for(const loc of LOC){if(loc.id==='administracion')continue;let low=0,counted=0;for(const x of items){const b=stock(loc.id,x.id);if(b===null)continue;counted++;const m=metaOf(loc.id,x);if(m!=null&&b<m)low++}if(low)out.low.push({loc:loc.id,name:loc.name,count:low});if(!counted)out.uncounted.push({loc:loc.id,name:loc.name})}
+ const g={};for(const r of st.requests)if(r.status==='pendiente')g[r.from]=(g[r.from]||0)+1;out.pending=Object.entries(g).map(([loc,count])=>({loc,name:locate(loc),count}));
+ for(const u of SRC.units){const has=st.moves.some(m=>(m.type==='consumo_paciente'||m.type==='consumo_sala')&&m.from===u.id&&recordDate(m)===today);if(!has)out.noConsumption.push({loc:u.id,name:u.name})}
+ out.hasData=st.moves.length>0||st.requests.length>0||Object.keys(st.counts).length>0;return out}
+function stockSummary(){return LOC.filter(l=>l.id!=='administracion').map(l=>{let ok=0,low=0,missing=0;for(const x of cat()){const b=stock(l.id,x.id);if(b===null){missing++;continue}const m=metaOf(l.id,x);if(m!=null&&b<m)low++;else ok++}return {loc:l.id,name:l.name,ok,low,missing}})}
+function render(){head();notice('');if(view==='bodega')renderBodega();else if(view==='pedidos')renderPedidos();else if(view==='paciente')renderPaciente();else if(view==='registro')renderRegistro();else if(view==='plantillas')renderPlantillas();else if(view==='movimientos')renderMovimientos();else if(view==='prevision')renderForecast();else if(view==='informes')renderInformes();else if(view==='despachos')renderDespachos();else if(view==='conteo')renderConteo();window.dispatchEvent(new CustomEvent('uci:inventory:render',{detail:{view}}))}
+function mount(){el('invNav').querySelectorAll('[data-invview]').forEach(x=>x.onclick=()=>{view=x.dataset.invview;search='';if(view==='paciente')location=focused.unit;render()});el('invLocation').onchange=e=>{location=e.target.value;search='';render()};el('invBackup').onclick=backupNow;el('invUndo')&&(el('invUndo').onclick=()=>{const u=lastUndo();if(!u)return;if(!confirm('¿Deshacer el último registro?\n\n'+u.label+'\n\nQuedará como si no se hubiera hecho.'))return;undoLast();notice('↶ Se deshizo: '+u.label)});el('invImport').onchange=async e=>{let f=e.target.files?.[0];if(!f)return;try{const data=JSON.parse(await f.text());if(data.schema!=='uci-inventory-v5'||!Array.isArray(data.catalog)||!Array.isArray(data.moves))throw Error('Respaldo incompatible');if(confirm('¿Reemplazar los datos de este equipo con la copia elegida? Lo que hay ahora se perderá.')){const appState=data.appState;delete data.appState;st={...makeDefault(),...data};persist();if(appState){try{localStorage.setItem(APP_KEY,JSON.stringify(appState))}catch{}window.location.reload();return}render();notice('✓ Copia recuperada.')}}catch(err){notice('No se pudo recuperar la copia: '+(err.message==='Respaldo incompatible'?'el archivo no es una copia de seguridad de esta aplicación.':err.message))}e.target.value=''};el('invSnapshotInfo').onclick=()=>alert('Los datos base salen del inventario de noviembre de 2026:\n\n• Saldos de bodega del 29/11/2026 (solo como referencia; no se cargaron como existencias actuales).\n• Cantidades sugeridas para pedir: lo usado del 19 al 25 de noviembre de 2026.\n\nPara empezar, haz un conteo real en cada ubicación desde «Existencias».');const mt=el('invMoreToggle');if(mt)mt.onclick=()=>{const m=el('invMore');m.hidden=!m.hidden;mt.setAttribute('aria-expanded',String(!m.hidden))};render()}
 window.addEventListener('uci:cost:price',e=>{const d=e.detail;if(!d)return;const id=d.vm?vmMap[d.id]:pdfMap[d.id];const x=st.catalog.find(y=>y.id===id);if(x){x.price=d.price;log('precio_actualizado_desde_matriz',{item:x.id,price:d.price});persist();}});
 function recordedCostForBed(unit,bed){const id=unit+'-'+(bed+1),rows=st.moves.filter(m=>m.type==='consumo_paciente'&&m.bed===id&&m.time.slice(0,10)===date());let value=0,missing=0;for(const row of rows){const x=getSku(row.itemId);if(x?.price==null||!x.clinicalToStock){missing++;continue}value+=(row.qty/x.clinicalToStock)*x.price}return {recorded:rows.length>0,value,missing,lines:rows.length}};
-window.UciInventory={mount,render,getCostForBed:recordedCostForBed,getAvatar:(unit,bed)=>st.avatars[supportKey(unit,bed)]||'clinico',getAvatarsForUnit:(unit,n)=>Array.from({length:n},(_,i)=>st.avatars[supportKey(unit,i)]||'clinico'),syncProfile:(unit,bed,profile)=>{const key=supportKey(unit,bed),old=st.supports[key],next={...fromProfile(profile),active:old?.active??false};if(stateSignature(old||{})!==stateSignature(next))delete st.bedPlans[key];st.supports[key]=next;log('perfil_desde_3d',{unit,bed:bed+1,anterior:old||null,nuevo:next});persist()},focus:(unit,bed,profile)=>{focused={unit,bed,profile};if(view==='paciente')location=unit;if(el('invBody'))render()},showPatient:()=>{view='paciente';location=focused.unit;render()},getCurrentBedSupport:()=>supports(),getStatus:()=>({items:cat().length,moves:st.moves.length,requests:st.requests.length}),getReport:(form)=>deriveReport(form),today:date,getItem:id=>getSku(id),getCatalog:()=>cat(),locName:locate,typeLabel,recordDate,getReportFiles:(form)=>reportFiles(deriveReport(form)),zipBlob};
+window.UciInventory={mount,render,getCostForBed:recordedCostForBed,getAvatar:(unit,bed)=>st.avatars[supportKey(unit,bed)]||'clinico',getAvatarsForUnit:(unit,n)=>Array.from({length:n},(_,i)=>st.avatars[supportKey(unit,i)]||'clinico'),syncProfile:(unit,bed,profile)=>{const key=supportKey(unit,bed),old=st.supports[key],next={...fromProfile(profile),active:old?.active??false};if(stateSignature(old||{})!==stateSignature(next))delete st.bedPlans[key];st.supports[key]=next;log('perfil_desde_3d',{unit,bed:bed+1,anterior:old||null,nuevo:next});persist()},focus:(unit,bed,profile)=>{focused={unit,bed,profile};if(view==='paciente')location=unit;if(el('invBody'))render()},showPatient:()=>{view='paciente';location=focused.unit;render()},getCurrentBedSupport:()=>supports(),getStatus:()=>({items:cat().length,moves:st.moves.length,requests:st.requests.length}),getReport:(form)=>deriveReport(form),alerts,stockSummary,setPrices,backupNow,lastBackup:()=>{try{return localStorage.getItem(BACKUP_KEY)}catch{return null}},lastUndo,undoLast,openView:(v,loc,o={})=>{view=v;if(loc)location=loc;search='';if(o.filter)showOnly=o.filter;if(o.qcMode){qcMode=o.qcMode;qcIdx=0}render()},today:date,getItem:id=>getSku(id),getCatalog:()=>cat(),locName:locate,typeLabel,recordDate,getReportFiles:(form)=>reportFiles(deriveReport(form)),zipBlob};
 })();
 
 </script>
@@ -1145,7 +1451,7 @@ window.addEventListener('uci:inventory:support',e=>{const d=e.detail;if(!d||d.un
 window.addEventListener('uci:inventory:avatar',e=>{const d=e.detail;if(d?.unit===selectedUnit?.id)engine?.setAvatar(d.bed,d.avatar)});
 window.addEventListener('uci:inventory:consumed',()=>renderCosts());
 window.addEventListener('uci:inventory:price',e=>{const d=e.detail;if(!d)return;const {catalogId,price,pdfMap,vmMap}=d;for(const [id,sku] of Object.entries(pdfMap||{}))if(sku===catalogId)state.prices[id]=price;for(const [id,sku] of Object.entries(vmMap||{}))if(sku===catalogId)state.vmPrices[id]=price;save();renderCosts();renderTableStatus();});
-window.UciApp={switchView,getView:()=>currentView,units:DATA.units,profiles:PH,calculate,getSettings,getBedProfiles:u=>getProfiles(u).slice(),fmt};
+window.UciApp={switchView,getView:()=>currentView,units:DATA.units,profiles:PH,calculate,getSettings,getBedProfiles:u=>getProfiles(u).slice(),fmt,refresh:()=>{renderCosts();renderTableStatus();if(currentView==='inputs')renderMatrices()}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();
 
@@ -1203,6 +1509,8 @@ function build(){
     <button type="button" data-act="method">📘 <span>Cómo se calcula (cambiar valores)</span></button>
     <button type="button" data-act="guide">▶ <span>Recorrido guiado</span></button>
     <button type="button" data-act="help">? <span>Ayuda</span></button>
+    <button type="button" data-act="theme">☀️ <span>Modo claro (mucha luz o reuniones)</span></button>
+    <button type="button" data-act="textup">🔠 <span>Cambiar tamaño del texto</span></button>
     <button type="button" data-act="install" hidden>📲 <span>Instalar como aplicación</span></button>
     <p class="m-sheet-note" id="mInstallHint"></p>
     <button type="button" data-act="close" class="m-close">Cerrar</button></div>`;
@@ -1356,7 +1664,8 @@ function gather(o){
   const noPrice=I.getCatalog().filter(x=>x.price==null).map(x=>({name:x.name,pres:x.presentation,kind:x.kind==='almacen'?'Inventario de bodega':x.kind==='clinico'?'Lista clínica (PDF)':x.kind==='ventilacion'?'Respirador':'Creado por usuario'}));
   const p=r.period,unitName=o.unit==='all'?'Todas las UCI y la bodega':I.locName(o.unit);
   const periodText=p.mode==='all'?'Todo el historial':`${fmtDate(p.from)} al ${fmtDate(p.to)}`;
-  return {today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
+  const compare=window.UciCharts?.compare?.(o.unit)||null;
+  return {compare,unitId:o.unit,today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
 }
 function fmtDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
 function nowText(d){return d.toLocaleString('es-CO',{timeZone:'America/Bogota',dateStyle:'long',timeStyle:'short'})}
@@ -1374,7 +1683,7 @@ function zip(files){const parts=[],dir=[];let off=0;const d=new Date(),time=(d.g
 const xesc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
 // Estilos: 0 normal · 1 encabezado · 2 dinero · 3 número · 4 título · 5 porcentaje · 6 nota · 7 negrita
-const ST={h:1,money:2,num:3,title:4,pct:5,note:6,bold:7};
+const ST={h:1,money:2,num:3,title:4,pct:5,note:6,bold:7,input:8};
 function cell(v,ref){
   let s=0;if(v&&typeof v==='object'&&!Array.isArray(v)){s=ST[v.s]??0;v=v.v}
   if(v===null||v===undefined||v==='')return s?`<c r="${ref}" s="${s}"/>`:'';
@@ -1397,7 +1706,7 @@ function xlsx(sheets){
     ['docProps/app.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>UCI Occidente 3D</Application></Properties>`],
     ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${defs?`<definedNames>${defs}</definedNames>`:''}</workbook>`],
     ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0B4F5C"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5F6B73"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F78"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0B4F5C"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5F6B73"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F78"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
     ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXML(s)])
   ];
   return zip(files);
@@ -1408,7 +1717,7 @@ const N=v=>v==null?'':{v:+Number(v).toFixed(4),s:'num'};
 const empty=(cols,msg='Sin registros en este período')=>[[{v:msg,s:'note'}]];
 function buildSheets(D){
   const P=D.P,s=[];
-  s.push({name:'Resumen',widths:[46,28],rows:[
+  s.push({name:'Resumen',widths:[46,28,18,14],rows:[
     [{v:'Informe consolidado · UCI Occidente',s:'title'}],
     ['Generado',nowText(D.generated)],['Período',D.periodText],['Unidades',D.unitName],[],
     H(['Indicador','Valor']),
@@ -1421,6 +1730,7 @@ function buildSheets(D){
     ['Pedidos pendientes',D.reqs.filter(x=>x.status==='Pendiente').length],
     ['Pedidos despachados',D.reqs.filter(x=>x.status==='Despachado').length],
     ['Insumos sin precio en el catálogo',D.noPrice.length],[],
+    ...(D.compare?[[{v:'Esta semana contra la anterior',s:'bold'}],H(['Indicador','Esta semana','Semana anterior','Cambio']),...D.compare.map(c=>[c.label,c.money?M(c.cur):c.cur,c.money?M(c.prev):c.prev,c.change]),[]]:[]),
     [{v:'Cómo leer este informe',s:'bold'}],
     [{v:'• Los costos son ESTIMADOS con los precios y supuestos actuales; solo suman lo que tiene precio (no incluyen medicamentos ni laboratorio salvo que se hayan agregado).',s:'note'}],
     [{v:'• Las existencias son las de HOY, no las del cierre del período.',s:'note'}],
@@ -1453,6 +1763,8 @@ function printPDF(o){
   const kpi=(l,v)=>`<div class="k"><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
   area.innerHTML=`<header><div><h1>Informe consolidado · UCI Occidente</h1><p>${esc(D.unitName)} · Período: ${esc(D.periodText)}</p></div><p class="gen">Generado: ${esc(nowText(D.generated))}</p></header>
   <section class="kpis">${kpi('Camas incluidas',beds)}${kpi('Costo estimado por día',money(totalDaily))}${kpi('Consumos registrados',D.consLines+' líneas')}${kpi('Valor de consumos con precio',money(D.costKnown))}${kpi('Pedidos pendientes',D.reqs.filter(x=>x.status==='Pendiente').length)}${kpi('Insumos sin precio',D.noPrice.length)}</section>
+  ${D.compare?`<h2>Esta semana contra la anterior</h2>${table(['Indicador','Esta semana','Semana anterior','Cambio'],D.compare.map(c=>[c.label,c.money?money(c.cur):c.cur,c.money?money(c.prev):c.prev,c.change]))}`:''}
+  ${window.UciCharts?.printBlock?.(D)||''}
   <h2>1. Costo estimado por UCI</h2>${table(['UCI','Camas','Ocupación','Personal por paciente/día','Promedio por paciente/día','Costo por día de la UCI','Facturado ref./día'],D.unitRows.map(x=>[x.u.name,x.u.beds,pct(x.occ),money(x.staff),money(x.avg),money(x.daily),money(x.billed)]))}
   <h2>2. Costo por día según el tipo de paciente</h2>${table(['UCI',...P.map(p=>p.name)],D.unitRows.map(x=>[x.u.name,...x.per.map(z=>money(z.c.total))]),'small')}
   <h2>3. Inventario hoy por ubicación</h2>${table(['Ubicación','Insumos','Contados','Sin contar','Por debajo de la meta'],D.byLoc.map(x=>[x.loc,x.total,x.counted,x.missing,x.low]))}
@@ -1493,7 +1805,227 @@ function setup(){
   const m=$('#consModal');m?.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&m&&!m.hidden)m.hidden=true});
 }
-window.UciUI={toast,startGuide,openConsolidado,goCost,_gather:gather,_xlsx:o=>xlsx(buildSheets(gather(o)))};
+window.UciUI={toast,startGuide,openConsolidado,goCost,buildXlsx:xlsx,saveBlob,_gather:gather,_xlsx:o=>xlsx(buildSheets(gather(o)))};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
+})();
+
+</script>
+<script>
+/* UCI Occidente 3D · v8.4 — día a día, informes y confianza
+ * Panel de Inicio (precios, pendientes, comparación semanal y gráficas), carga de precios
+ * desde Excel/CSV, buscador en todas las tablas, recordatorio de copia los viernes,
+ * modo claro, tamaño de texto y navegación con teclado. Todo local; nada sale del equipo.
+ */
+(function(){
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+const num=n=>Number(n||0).toLocaleString('es-CO',{maximumFractionDigits:1});
+const short=n=>{n=Number(n)||0;const a=Math.abs(n);return a>=1e6?'$'+(n/1e6).toLocaleString('es-CO',{maximumFractionDigits:1})+' M':a>=1e3?'$'+Math.round(n/1e3).toLocaleString('es-CO')+' mil':money(n)};
+const clean=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+const isMobile=()=>window.matchMedia('(max-width:760px)').matches;
+const I=()=>window.UciInventory,A=()=>window.UciApp,UI=()=>window.UciUI;
+const shift=(iso,days)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)};
+const ddmm=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';
+const store={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+
+/* ================= Preferencias: modo claro y tamaño de texto ================= */
+const TEXT=['0','1','2'];
+const Prefs={
+  theme:()=>document.documentElement.dataset.theme==='light'?'light':'dark',
+  setTheme(t){document.documentElement.dataset.theme=t;store.set('uci_tema',t);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t==='light'?'#eef3f6':'#071727');syncPrefButtons();UI()?.toast?.(t==='light'?'☀️ Modo claro activado':'🌙 Modo oscuro activado')},
+  toggleTheme(){Prefs.setTheme(Prefs.theme()==='light'?'dark':'light')},
+  text:()=>document.documentElement.dataset.text||'0',
+  setText(z){document.documentElement.dataset.text=z;store.set('uci_texto',z);syncPrefButtons();window.dispatchEvent(new Event('resize'));UI()?.toast?.('Tamaño de texto: '+(['normal','grande','muy grande'][+z]))},
+  bigger(){const i=TEXT.indexOf(Prefs.text());if(i<TEXT.length-1)Prefs.setText(TEXT[i+1])},
+  smaller(){const i=TEXT.indexOf(Prefs.text());if(i>0)Prefs.setText(TEXT[i-1])}
+};
+function syncPrefButtons(){const b=$('#themeToggle');if(b){const light=Prefs.theme()==='light';b.textContent=light?'🌙':'☀️';b.setAttribute('aria-label',light?'Cambiar a modo oscuro':'Cambiar a modo claro')}
+  const z=+Prefs.text();$('#textSmaller')&&($('#textSmaller').disabled=z===0);$('#textBigger')&&($('#textBigger').disabled=z===TEXT.length-1);
+  $$('[data-act=theme] span').forEach(s=>s.textContent=Prefs.theme()==='light'?'Modo oscuro':'Modo claro (mucha luz o reuniones)')}
+window.UciPrefs=Prefs;
+
+/* ================= Navegación ================= */
+function goView(v){if(isMobile()&&window.UciMobile)window.UciMobile.go(v);else A()?.switchView(v)}
+function goInventory(view,loc,opts){goView('inventory');I()?.openView(view,loc,opts);window.scrollTo({top:0})}
+
+/* ================= Inicio: indicador de precios ================= */
+function renderPrices(a){const el=$('#homePrices');if(!el)return;const {priced,total}=a.prices,pc=Math.round(100*priced/Math.max(1,total));
+  el.innerHTML=`<div class="hp-row"><div><b>💲 Precios completos: ${priced} de ${total}</b><small>${pc}% · Mientras falten precios, los costos salen más bajos de lo real.</small></div><div class="hp-actions"><button type="button" class="secondary-button" data-price-template>⬇ Plantilla de precios</button><button type="button" class="cons-top" data-price-upload>⬆ Subir precios desde Excel</button></div></div><div class="hp-bar" role="progressbar" aria-label="Avance de precios" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pc}%"></span></div>`}
+
+/* ================= Inicio: pendientes ================= */
+function backupDue(a){const t=I().today(),dow=new Date(t+'T12:00:00Z').getUTCDay(),friday=shift(t,-((dow-5+7)%7)),last=I().lastBackup();return a.hasData&&(!last||last<friday)}
+function renderAlerts(a){const el=$('#homeAlerts');if(!el)return;const items=[];
+  const btn=(act,loc,label)=>`<button type="button" class="chip-btn" data-act="${act}" data-loc="${esc(loc||'')}">${esc(label)}</button>`;
+  if(backupDue(a))items.push(`<button type="button" class="alert-item warn" data-act="backup"><span class="ai-ico" aria-hidden="true">💾</span><span class="ai-txt"><b>Descarga tu copia de seguridad semanal</b><small>Tus datos solo están en este equipo. Toca para descargarla ahora.</small></span><span class="ai-go">Resolver →</span></button>`);
+  for(const p of a.pending)items.push(`<button type="button" class="alert-item" data-act="despachos" data-loc="central"><span class="ai-ico" aria-hidden="true">🚚</span><span class="ai-txt"><b>${p.count} ${p.count===1?'línea de pedido':'líneas de pedido'} de ${esc(p.name)} por despachar</b><small>Bodega: despáchalas en «Despachar pedidos».</small></span><span class="ai-go">Resolver →</span></button>`);
+  for(const l of a.low)items.push(`<button type="button" class="alert-item" data-act="low" data-loc="${esc(l.loc)}"><span class="ai-ico" aria-hidden="true">📉</span><span class="ai-txt"><b>${l.count} insumos por debajo de la meta en ${esc(l.name)}</b><small>Revisa y pide a bodega.</small></span><span class="ai-go">Resolver →</span></button>`);
+  if(a.uncounted.length){const all=a.uncounted.length>=10;items.push(`<div class="alert-item group"><span class="ai-ico" aria-hidden="true">🔢</span><span class="ai-txt"><b>${all?'Aún no hay conteos: empieza contando la bodega central':'Ubicaciones sin ningún conteo'}</b><small>El conteo rápido muestra un insumo a la vez, ideal para el celular.</small><span class="chips">${a.uncounted.slice(0,10).map(u=>btn('conteo',u.loc,u.name)).join('')}</span></span></div>`)}
+  if(a.hasData&&a.noConsumption.length)items.push(`<div class="alert-item group"><span class="ai-ico" aria-hidden="true">✎</span><span class="ai-txt"><b>${a.noConsumption.length===8?'Ninguna UCI ha registrado consumo hoy':`${a.noConsumption.length} UCI no han registrado consumo hoy`}</b><small>Toca una UCI para registrar su consumo del área.</small><span class="chips">${a.noConsumption.map(u=>btn('registro',u.loc,u.name)).join('')}</span></span></div>`);
+  if(a.prices.priced<a.prices.total)items.push(`<button type="button" class="alert-item" data-act="prices"><span class="ai-ico" aria-hidden="true">💲</span><span class="ai-txt"><b>${a.prices.total-a.prices.priced} insumos sin precio</b><small>Cárgalos con la plantilla de Excel o escríbelos en «Precios de insumos».</small></span><span class="ai-go">Resolver →</span></button>`);
+  el.innerHTML=items.join('')||'<div class="alert-item ok"><span class="ai-ico" aria-hidden="true">✓</span><span class="ai-txt"><b>Todo al día</b><small>No hay pendientes por ahora.</small></span></div>';
+}
+function onAlert(e){const b=e.target.closest('[data-act]');if(!b||!b.closest('#homeAlerts'))return;const act=b.dataset.act,loc=b.dataset.loc||undefined;
+  if(act==='backup')I().backupNow();else if(act==='prices')goView('inputs');else if(act==='despachos')goInventory('despachos','central');
+  else if(act==='low')goInventory('bodega',loc,{filter:'need'});else if(act==='conteo')goInventory('conteo',loc,{qcMode:'missing'});else if(act==='registro')goInventory('registro',loc)}
+
+/* ================= Comparar semanas ================= */
+function metrics(r){const cons=r.moves.filter(m=>m.type==='consumo_paciente'||m.type==='consumo_sala');return {cons:cons.length,value:r.costKnown,req:r.requests.length,disp:r.moves.filter(m=>m.type==='despacho').length,rec:r.moves.filter(m=>m.type==='recepcion').length}}
+function change(cur,prev){if(cur===prev)return '= igual';if(!prev)return '↑ nuevo';const p=Math.round((cur-prev)/prev*100);return (cur>prev?'↑ ':'↓ ')+Math.abs(p)+'%'}
+function compare(unit='all'){const t=I().today(),c=I().getReport({period:'week',anchor:t,unit}),p=I().getReport({period:'week',anchor:shift(t,-7),unit}),a=metrics(c),b=metrics(p);
+  const rows=[['Consumos registrados (líneas)','cons'],['Valor consumido (con precio)','value',true],['Líneas de pedido enviadas','req'],['Líneas despachadas por bodega','disp'],['Entradas a bodega','rec']];
+  const out=rows.map(([label,k,m])=>({label,cur:a[k],prev:b[k],money:!!m,change:change(a[k],b[k])}));out.range={cur:c.period,prev:p.period};return out}
+function renderCompare(){const el=$('#homeCompare');if(!el)return;const c=compare();
+  el.innerHTML=c.map(x=>`<div class="cmp" aria-label="${esc(x.label)}: ${x.money?money(x.cur):x.cur} esta semana, ${x.money?money(x.prev):x.prev} la anterior, ${esc(x.change)}"><small>${esc(x.label)}</small><b>${x.money?short(x.cur):num(x.cur)}</b><span class="cmp-chg">${esc(x.change)}</span><em>Semana anterior: ${x.money?short(x.prev):num(x.prev)}</em></div>`).join('')+`<p class="cmp-note">Esta semana: ${ddmm(c.range.cur.from)}–${ddmm(c.range.cur.to)} · anterior: ${ddmm(c.range.prev.from)}–${ddmm(c.range.prev.to)}. Las flechas solo indican si subió o bajó.</p>`}
+
+/* ================= Datos para gráficas ================= */
+function costByUnit(rows){if(rows)return rows.map(x=>({label:x.u.name,value:x.daily}));const P=A().profiles;
+  return A().units.map(u=>{const set=A().getSettings(u),per=P.map(p=>A().calculate(u,p,{estimate:true}).total),bp=A().getBedProfiles(u);const avg=bp.reduce((s,id)=>s+(per[P.findIndex(p=>p.id===id)]??per[0]),0)/Math.max(1,bp.length);return {label:u.name,value:avg*Math.max(.1,u.beds*set.occ)}})}
+function weekly(unit='all'){const t=I().today(),pts=[];for(let k=7;k>=0;k--){const r=I().getReport({period:'week',anchor:shift(t,-7*k),unit}),cons=r.moves.filter(m=>m.type==='consumo_paciente'||m.type==='consumo_sala');pts.push({label:ddmm(r.period.from),from:r.period.from,to:r.period.to,value:r.costKnown,lines:cons.length})}
+  const useValue=pts.some(p=>p.value>0);return {pts:pts.map(p=>({...p,y:useValue?p.value:p.lines})),useValue,any:pts.some(p=>p.lines>0)}}
+
+/* ================= Gráficas SVG (sin librerías) ================= */
+const W=340;
+function tableView(head,rows){return `<details class="viz-table"><summary>Ver datos en tabla</summary><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`}
+function barChart(rows){const rowH=28,labW=100,valW=56,plotW=W-labW-valW,H=rows.length*rowH+8,max=Math.max(1,...rows.map(r=>r.value));
+  const bars=rows.map((r,i)=>{const w=Math.max(2,plotW*r.value/max),y=4+i*rowH,h=rowH-10,tip=`${r.label}: ${money(r.value)} por día`;
+    return `<g class="viz-mark" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><rect class="viz-hit" x="0" y="${y-3}" width="${W}" height="${rowH}"/><text class="viz-lab" x="${labW-10}" y="${y+h/2+4}" text-anchor="end">${esc(r.label)}</text><path class="viz-bar" d="M${labW},${y}h${w-4}a4,4 0 0 1 4,4v${h-8}a4,4 0 0 1 -4,4h${-(w-4)}z"/><text class="viz-val" x="${labW+w+8}" y="${y+h/2+4}">${esc(short(r.value))}</text></g>`}).join('');
+  return `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Costo estimado por día de cada UCI"><line class="viz-axis" x1="${labW}" y1="0" x2="${labW}" y2="${H}"/>${bars}</svg>`}
+function lineChart(w){const pts=w.pts,H=190,l=48,r=12,t=16,b=28,pw=W-l-r,ph=H-t-b,max=Math.max(1,...pts.map(p=>p.y)),fmt=w.useValue?short:num;
+  const x=i=>l+pw*i/(pts.length-1),y=v=>t+ph-ph*v/max;
+  const ticks=[0,.5,1].map(f=>max*f);
+  const grid=ticks.map(v=>`<line class="viz-grid" x1="${l}" x2="${W-r}" y1="${y(v)}" y2="${y(v)}"/><text class="viz-tick" x="${l-8}" y="${y(v)+4}" text-anchor="end">${esc(fmt(v))}</text>`).join('');
+  const path=pts.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p.y).toFixed(1)}`).join('');
+  const marks=pts.map((p,i)=>{const tip=`Semana del ${ddmm(p.from)} al ${ddmm(p.to)}: ${w.useValue?money(p.value)+' consumidos con precio':p.lines+' consumos registrados'}`;return `<g class="viz-mark" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><rect class="viz-hit" x="${x(i)-pw/(pts.length-1)/2}" y="${t}" width="${pw/(pts.length-1)}" height="${ph}"/><line class="viz-cross" x1="${x(i)}" x2="${x(i)}" y1="${t}" y2="${t+ph}"/><circle class="viz-dot" cx="${x(i)}" cy="${y(p.y)}" r="4.5"/><text class="viz-tick" x="${x(i)}" y="${H-10}" text-anchor="middle">${esc(p.label)}</text></g>`}).join('');
+  const last=pts[pts.length-1],prev=pts[pts.length-2],ly=y(last.y)+(prev&&y(prev.y)<y(last.y)?20:-10);
+  return `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Consumo por semana, últimas 8 semanas">${grid}<path class="viz-line" d="${path}"/>${marks}<text class="viz-val" x="${x(pts.length-1)-6}" y="${ly}" text-anchor="end">${esc(fmt(last.y))}</text></svg>`}
+function stackChart(rows){const rowH=26,labW=104,plotW=W-labW-6,H=rows.length*rowH+4;const segs=[['ok','Bien','✓'],['low','Por debajo de la meta','▼'],['missing','Sin contar','?']];
+  const body=rows.map((r,i)=>{const tot=Math.max(1,r.ok+r.low+r.missing),y=2+i*rowH,h=rowH-10;let x0=labW;
+    const parts=segs.map(([k,lab])=>{const v=r[k];if(!v)return '';const w=Math.max(0,plotW*v/tot-2),tip=`${r.name}: ${v} ${lab.toLowerCase()} (${Math.round(100*v/tot)}%)`;const s=`<rect class="viz-seg viz-${k}" x="${x0}" y="${y}" width="${Math.max(1,w)}" height="${h}" rx="3" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"/>`;x0+=w+2;return s}).join('');
+    return `<text class="viz-lab" x="${labW-10}" y="${y+h/2+4}" text-anchor="end">${esc(r.name)}</text>${parts}`}).join('');
+  const legend=`<div class="viz-legend">${segs.map(([k,lab,ic])=>`<span><i class="sw viz-${k}"></i>${ic} ${lab}</span>`).join('')}</div>`;
+  return legend+`<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Existencias contra la meta por ubicación">${body}</svg>`}
+function chartsHTML(opt={}){const cost=costByUnit(opt.unitRows),w=weekly(opt.unit||'all'),st=I().stockSummary().filter(r=>!opt.unit||opt.unit==='all'||r.loc===opt.unit||r.loc==='central');
+  const c1=`<div class="viz-card"><h4>Costo estimado por día de cada UCI</h4><p>Personal + insumos con precio, según la ocupación supuesta.</p>${barChart(cost)}${tableView(['UCI','Costo por día'],cost.map(r=>[r.label,money(r.value)]))}</div>`;
+  const c2=`<div class="viz-card"><h4>Consumo por semana</h4><p>${w.useValue?'Valor de lo consumido (solo insumos con precio)':'Número de consumos registrados'} · últimas 8 semanas.</p>${w.any?lineChart(w):'<div class="viz-empty">Todavía no hay consumos registrados. Aparecerán aquí cuando se registren en «Consumo por cama» o «Consumo del área».</div>'}${tableView(['Semana','Consumos','Valor con precio'],w.pts.map(p=>[`${ddmm(p.from)}–${ddmm(p.to)}`,p.lines,money(p.value)]))}</div>`;
+  const c3=`<div class="viz-card"><h4>Existencias contra la meta</h4><p>Cuántos insumos están bien, por debajo de la meta o sin contar.</p>${stackChart(st)}${tableView(['Ubicación','Bien','Por debajo','Sin contar'],st.map(r=>[r.name,r.ok,r.low,r.missing]))}</div>`;
+  return c1+c2+c3}
+function renderCharts(){const el=$('#homeCharts');if(el)el.innerHTML=chartsHTML()}
+function printBlock(D){try{return `<h2>Gráficas</h2><div class="print-charts">${chartsHTML({unitRows:D.unitRows,unit:D.unitId})}</div>`}catch(e){console.error(e);return ''}}
+window.UciCharts={compare,printBlock,chartsHTML};
+
+/* Tooltip de las gráficas (ratón y teclado) */
+let tip=null;
+function showTip(target,ev){if(!tip){tip=document.createElement('div');tip.className='viz-tip';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}tip.textContent=target.dataset.tip;tip.hidden=false;
+  const r=target.getBoundingClientRect(),x=ev&&ev.clientX?ev.clientX:r.left+r.width/2,y=ev&&ev.clientY?ev.clientY:r.top;const w=tip.offsetWidth,h=tip.offsetHeight;
+  tip.style.left=Math.max(8,Math.min(window.innerWidth-w-8,x-w/2))+'px';tip.style.top=Math.max(8,y-h-12)+'px'}
+function hideTip(){if(tip)tip.hidden=true}
+document.addEventListener('mousemove',e=>{const t=e.target.closest?.('[data-tip]');if(t&&t.closest('.viz-svg'))showTip(t,e);else hideTip()});
+document.addEventListener('focusin',e=>{const t=e.target.closest?.('[data-tip]');if(t&&t.closest('.viz-svg'))showTip(t);else hideTip()});
+window.addEventListener('scroll',hideTip,{passive:true});
+
+/* ================= Inicio: dibujar todo ================= */
+let homeTimer=null;
+function renderHome(){if(!I()||!A())return;try{const a=I().alerts();renderPrices(a);renderAlerts(a);renderCompare();renderCharts()}catch(e){console.error('Inicio',e)}}
+function renderHomeSoon(){clearTimeout(homeTimer);homeTimer=setTimeout(()=>{if(!$('#homeView')?.hidden)renderHome();checkBanner()},350)}
+
+/* ================= Precios: plantilla y carga ================= */
+const kindLabel=k=>k==='almacen'?'Inventario de bodega':k==='clinico'?'Lista clínica':k==='ventilacion'?'Respirador':'Creado por usuario';
+function downloadTemplate(){const items=I().getCatalog().slice().sort((a,b)=>(a.price==null?0:1)-(b.price==null?0:1)||a.name.localeCompare(b.name,'es'));
+  const H=a=>a.map(v=>({v,s:'h'}));
+  const sheets=[{name:'Precios',header:1,widths:[13,54,24,12,20,16,24],rows:[H(['Código (no cambiar)','Insumo','Presentación','Unidad','Tipo','Precio actual','Precio nuevo (escribir aquí)']),...items.map(x=>[x.id,x.name,x.presentation,x.unitRecorded,kindLabel(x.kind),x.price==null?'':{v:Math.round(x.price*100)/100,s:'money'},{v:'',s:'input'}])]},
+    {name:'Instrucciones',widths:[110],rows:[[{v:'Cómo cargar precios',s:'title'}],['1. En la hoja «Precios», escribe el precio por unidad en la columna amarilla «Precio nuevo».'],['2. Escribe solo el número (por ejemplo 12500). Si lo escribes con $ o puntos de miles también se reconoce.'],['3. Deja vacío lo que no quieras cambiar. No cambies la columna «Código».'],['4. Guarda el archivo y en la app toca «Subir precios desde Excel». Antes de aplicar verás un resumen para confirmar.'],[],[{v:'El precio es por la unidad indicada en la columna «Unidad». Los insumos sin precio aparecen primero.',s:'note'}]]}];
+  UI().saveBlob(`Plantilla_precios_UCI_${I().today()}.xlsx`,UI().buildXlsx(sheets));UI().toast('✓ Plantilla descargada')}
+async function unzip(buf){const dv=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let i=dv.byteLength-22;i>=Math.max(0,dv.byteLength-65557);i--)if(dv.getUint32(i,true)===0x06054b50){e=i;break}
+  if(e<0)throw new Error('El archivo no parece un Excel (.xlsx).');const count=dv.getUint16(e+10,true);let off=dv.getUint32(e+16,true);const files={},dec=new TextDecoder();
+  for(let i=0;i<count;i++){if(dv.getUint32(off,true)!==0x02014b50)throw new Error('Excel dañado o con un formato no reconocido.');const method=dv.getUint16(off+10,true),csize=dv.getUint32(off+20,true),nlen=dv.getUint16(off+28,true),xlen=dv.getUint16(off+30,true),clen=dv.getUint16(off+32,true),lho=dv.getUint32(off+42,true);
+    const name=dec.decode(u8.subarray(off+46,off+46+nlen)),start=lho+30+dv.getUint16(lho+26,true)+dv.getUint16(lho+28,true);files[name]={method,data:u8.subarray(start,start+csize)};off+=46+nlen+xlen+clen}
+  return files}
+async function entryText(f){if(!f)return null;if(f.method===0)return new TextDecoder().decode(f.data);if(f.method!==8)throw new Error('Compresión no soportada.');
+  if(typeof DecompressionStream==='undefined')throw new Error('NODEFLATE');return await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}
+const xml=t=>new DOMParser().parseFromString(t,'application/xml');
+const tags=(n,t)=>[...n.getElementsByTagNameNS('*',t)];
+async function readXlsx(buf){const files=await unzip(buf);const wb=xml(await entryText(files['xl/workbook.xml']));const rels=xml(await entryText(files['xl/_rels/workbook.xml.rels']));
+  const sheets=tags(wb,'sheet');if(!sheets.length)throw new Error('El Excel no tiene hojas.');const pick=sheets.find(s=>clean(s.getAttribute('name'))==='precios')||sheets[0];
+  const rid=pick.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')||pick.getAttribute('r:id');let target=tags(rels,'Relationship').find(r=>r.getAttribute('Id')===rid)?.getAttribute('Target')||'worksheets/sheet1.xml';
+  target=target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'');
+  const shared=files['xl/sharedStrings.xml']?tags(xml(await entryText(files['xl/sharedStrings.xml'])),'si').map(si=>tags(si,'t').map(t=>t.textContent).join('')):[];
+  const sh=xml(await entryText(files[target]));const rows=[];
+  for(const row of tags(sh,'row')){const out=[];for(const c of tags(row,'c')){const ref=c.getAttribute('r')||'';const col=ref.replace(/\d+/g,'').split('').reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1;const t=c.getAttribute('t');const v=tags(c,'v')[0]?.textContent;
+    let val;if(t==='s')val=shared[+v]??'';else if(t==='inlineStr')val=tags(c,'t').map(x=>x.textContent).join('');else if(t==='str'||t==='e')val=v??'';else if(t==='b')val=v==='1';else val=v===undefined||v===''?'':Number(v);
+    out[col>=0?col:out.length]=val}rows.push(out)}
+  return rows}
+function readCSV(text){text=text.replace(/^﻿/,'');const first=text.split(/\r?\n/)[0]||'';const d=[';','\t',','].sort((a,b)=>first.split(b).length-first.split(a).length)[0];
+  const rows=[];let row=[],cur='',q=false;for(let i=0;i<text.length;i++){const ch=text[i];if(q){if(ch==='"'){if(text[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}else if(ch==='"')q=true;else if(ch===d){row.push(cur);cur=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cur);rows.push(row);row=[];cur=''}else cur+=ch}
+  if(cur!==''||row.length){row.push(cur);rows.push(row)}return rows}
+function parsePrice(v){if(typeof v==='number')return Number.isFinite(v)&&v>=0?v:NaN;let s=String(v??'').replace(/cop|\$|\s/gi,'').replace(/^'/,'');if(!s)return null;
+  if(/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s))s=s.replace(/,/g,'');else if(s.includes(',')&&!s.includes('.'))s=s.replace(',','.');
+  const n=Number(s);return Number.isFinite(n)&&n>=0?n:NaN}
+function matchPrices(rows){let hr=-1,ci={};for(let r=0;r<Math.min(rows.length,15);r++){const cells=(rows[r]||[]).map(c=>clean(c));const p=cells.findIndex(c=>c.includes('precio nuevo'));const p2=p>=0?p:cells.findIndex(c=>c.startsWith('precio')&&!c.includes('actual'));if(p2>=0){hr=r;ci={price:p2,code:cells.findIndex(c=>c.startsWith('codigo')||c==='id'||c==='sku'),name:cells.findIndex(c=>c.startsWith('insumo')||c.startsWith('nombre'))};break}}
+  if(hr<0)throw new Error('No encontré la columna «Precio nuevo». Usa la plantilla descargada desde la app.');
+  const cat=I().getCatalog(),byName=new Map(cat.map(x=>[clean(x.name),x]));const res={changes:[],unchanged:0,notFound:[],invalid:[]};const seen=new Set();
+  for(const row of rows.slice(hr+1)){if(!row)continue;const raw=row[ci.price];const price=parsePrice(raw);const name=ci.name>=0?String(row[ci.name]??'').trim():'';const code=ci.code>=0?String(row[ci.code]??'').trim():'';if(price===null)continue;
+    const label=name||code||'(fila sin nombre)';if(Number.isNaN(price)){res.invalid.push({name:label,raw:String(raw)});continue}
+    const x=(code&&I().getItem(code))||byName.get(clean(name));if(!x){res.notFound.push(label);continue}if(seen.has(x.id))continue;seen.add(x.id);
+    if(x.price!=null&&Math.abs(x.price-price)<0.005){res.unchanged++;continue}res.changes.push({id:x.id,name:x.name,old:x.price,price})}
+  return res}
+let pending=null;
+function priceModal(){let m=$('#priceModal');if(m)return m;m=document.createElement('div');m.id='priceModal';m.className='modal-backdrop';m.hidden=true;
+  m.innerHTML='<div class="modal price-modal" role="dialog" aria-modal="true" aria-labelledby="priceTitle"><button class="modal-close" type="button" data-close aria-label="Cerrar">×</button><div class="eyebrow">PRECIOS DESDE EXCEL</div><h2 id="priceTitle">Revisa antes de aplicar</h2><div id="priceBody"></div><div class="modal-cta"><button type="button" class="ghost" data-close>Cancelar</button><button type="button" id="priceApply">Aplicar precios</button></div></div>';
+  document.body.appendChild(m);m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true});
+  $('#priceApply').addEventListener('click',()=>{if(!pending?.changes.length){m.hidden=true;return}const k=I().setPrices(pending.changes.map(({id,price})=>({id,price})));A()?.refresh?.();m.hidden=true;UI().toast(`✓ ${k} precios cargados`);renderHomeSoon()});return m}
+function showPreview(res,file){pending=res;const m=priceModal(),c=res.changes;
+  $('#priceBody').innerHTML=`<p>Archivo: <b>${esc(file)}</b></p><ul class="price-sum"><li class="ok">✓ <b>${c.length}</b> precios nuevos o cambiados</li><li>= <b>${res.unchanged}</b> sin cambios</li>${res.notFound.length?`<li class="warn">⚠ <b>${res.notFound.length}</b> insumos no reconocidos (se ignoran)</li>`:''}${res.invalid.length?`<li class="warn">⚠ <b>${res.invalid.length}</b> precios no válidos (se ignoran)</li>`:''}</ul>
+  ${c.length?`<div class="price-table"><table><thead><tr><th>Insumo</th><th>Antes</th><th>Nuevo</th></tr></thead><tbody>${c.slice(0,60).map(x=>`<tr><td>${esc(x.name)}</td><td>${x.old==null?'Sin precio':money(x.old)}</td><td><b>${money(x.price)}</b></td></tr>`).join('')}</tbody></table>${c.length>60?`<small>…y ${c.length-60} más.</small>`:''}</div>`:'<p>No hay precios para aplicar. Revisa que hayas escrito los precios en la columna «Precio nuevo».</p>'}
+  ${res.notFound.length||res.invalid.length?`<details><summary>Ver lo que se ignora</summary><ul class="price-ign">${res.notFound.slice(0,40).map(n=>`<li>No reconocido: ${esc(n)}</li>`).join('')}${res.invalid.slice(0,40).map(x=>`<li>Precio no válido en ${esc(x.name)}: «${esc(x.raw)}»</li>`).join('')}</ul></details>`:''}
+  <p class="cons-foot">Podrás deshacer la carga desde Inventario con «↶ Deshacer».</p>`;
+  $('#priceApply').textContent=c.length?`Aplicar ${c.length} precios`:'Cerrar';m.hidden=false}
+let fileInput=null;
+function pickPriceFile(){if(!fileInput){fileInput=document.createElement('input');fileInput.type='file';fileInput.accept='.xlsx,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv';fileInput.hidden=true;document.body.appendChild(fileInput);
+  fileInput.addEventListener('change',async()=>{const f=fileInput.files?.[0];fileInput.value='';if(!f)return;try{const rows=/\.csv$/i.test(f.name)||f.type==='text/csv'?readCSV(await f.text()):await readXlsx(await f.arrayBuffer());showPreview(matchPrices(rows),f.name)}
+    catch(e){console.error(e);alert(e.message==='NODEFLATE'?'Este navegador no puede leer archivos de Excel. Actualízalo, o en Excel usa «Guardar como → CSV» y sube ese archivo.':'No se pudo leer el archivo: '+e.message)}})}
+  fileInput.click()}
+window.UciPrices={read:readXlsx,csv:readCSV,match:matchPrices,preview:showPreview};
+document.addEventListener('click',e=>{if(e.target.closest('[data-price-template]'))downloadTemplate();else if(e.target.closest('[data-price-upload]'))pickPriceFile()});
+
+/* ================= Buscador en todas las tablas ================= */
+function enhanceTables(){$$('#invBody .inv-table:not([data-nosearch]):not([data-search-ready])').forEach(t=>{t.dataset.searchReady='1';const rows=[...t.querySelectorAll('tbody tr')];if(rows.length<4)return;
+  const box=document.createElement('div');box.className='table-search';box.innerHTML='<input type="search" placeholder="Buscar en esta tabla…" aria-label="Buscar en esta tabla"/><small aria-live="polite"></small>';t.before(box);
+  const input=box.querySelector('input'),info=box.querySelector('small');input.addEventListener('input',()=>{const q=clean(input.value);let k=0;for(const r of rows){const on=!q||clean(r.textContent).includes(q);r.hidden=!on;if(on)k++}info.textContent=q?`${k} de ${rows.length}`:''})})}
+window.addEventListener('uci:inventory:render',()=>enhanceTables());
+
+/* ================= Recordatorio de copia (viernes) ================= */
+function checkBanner(){if(!I())return;let b=$('#backupBanner');const due=backupDue(I().alerts())&&store.get('uci_copia_posponer')!==I().today();
+  if(!due){if(b)b.hidden=true;return}
+  if(!b){b=document.createElement('div');b.id='backupBanner';b.className='backup-banner';b.setAttribute('role','status');b.innerHTML='<span>💾 <b>Es hora de tu copia semanal.</b> Tus datos solo están en este equipo.</span><button type="button" data-bk="now">Descargar copia</button><button type="button" class="ghost" data-bk="later">Recordar mañana</button>';document.body.appendChild(b);
+    b.addEventListener('click',e=>{const a=e.target.closest('[data-bk]')?.dataset.bk;if(a==='now')I().backupNow();else if(a==='later'){store.set('uci_copia_posponer',I().today());b.hidden=true}})}
+  b.hidden=false}
+window.addEventListener('uci:backup',()=>{UI()?.toast?.('✓ Copia de seguridad descargada');$('#backupBanner')&&($('#backupBanner').hidden=true);renderHomeSoon()});
+
+/* ================= Teclado y foco ================= */
+document.addEventListener('keydown',e=>{
+  const tabBtn=e.target.closest?.('.nav-tabs .tab, #invNav button');
+  if(tabBtn&&['ArrowRight','ArrowLeft','Home','End'].includes(e.key)){const list=[...tabBtn.closest('.nav-tabs, #invNav').querySelectorAll('.tab, button')].filter(b=>b.offsetParent!==null);let i=list.indexOf(tabBtn);
+    i=e.key==='Home'?0:e.key==='End'?list.length-1:(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length;list[i]?.focus();e.preventDefault()}
+  const open=$$('.modal-backdrop').find(m=>!m.hidden);
+  if(open&&e.key==='Tab'){const f=[...open.querySelectorAll('button,select,input,textarea,a[href],[tabindex]:not([tabindex="-1"])')].filter(x=>!x.disabled&&x.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===first){last.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===last){first.focus();e.preventDefault()}}
+  if(open&&e.key==='Escape'){open.hidden=true}
+});
+const lastFocus=new WeakMap();
+function watchModal(m){new MutationObserver(()=>{if(!m.hidden){lastFocus.set(m,document.activeElement);setTimeout(()=>{const f=m.querySelector('select,input,button:not(.modal-close)')||m.querySelector('button');f?.focus()},40)}else{const p=lastFocus.get(m);if(p&&document.contains(p))p.focus()}}).observe(m,{attributes:true,attributeFilter:['hidden']});m.querySelector('.modal')?.setAttribute('aria-modal','true')}
+
+/* ================= Inicio ================= */
+function setup(){
+  $('#themeToggle')?.addEventListener('click',Prefs.toggleTheme);$('#textBigger')?.addEventListener('click',Prefs.bigger);$('#textSmaller')?.addEventListener('click',Prefs.smaller);syncPrefButtons();
+  document.addEventListener('click',e=>{const a=e.target.closest('#mMore [data-act]')?.dataset.act;if(a==='theme')Prefs.toggleTheme();else if(a==='textup')Prefs.text()==='2'?Prefs.setText('0'):Prefs.bigger()});
+  $('#homeAlerts')?.addEventListener('click',onAlert);
+  priceModal();$$('.modal-backdrop').forEach(watchModal);
+  window.addEventListener('uci:view',e=>{if(e.detail?.view==='home')renderHome()});
+  window.addEventListener('uci:saved',renderHomeSoon);
+  renderHome();checkBanner();
+}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();
 

@@ -116,7 +116,8 @@ function gather(o){
   const noPrice=I.getCatalog().filter(x=>x.price==null).map(x=>({name:x.name,pres:x.presentation,kind:x.kind==='almacen'?'Inventario de bodega':x.kind==='clinico'?'Lista clínica (PDF)':x.kind==='ventilacion'?'Respirador':'Creado por usuario'}));
   const p=r.period,unitName=o.unit==='all'?'Todas las UCI y la bodega':I.locName(o.unit);
   const periodText=p.mode==='all'?'Todo el historial':`${fmtDate(p.from)} al ${fmtDate(p.to)}`;
-  return {today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
+  const compare=window.UciCharts?.compare?.(o.unit)||null;
+  return {compare,unitId:o.unit,today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
 }
 function fmtDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
 function nowText(d){return d.toLocaleString('es-CO',{timeZone:'America/Bogota',dateStyle:'long',timeStyle:'short'})}
@@ -134,7 +135,7 @@ function zip(files){const parts=[],dir=[];let off=0;const d=new Date(),time=(d.g
 const xesc=s=>String(s??'').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const colName=i=>{let s='';i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
 // Estilos: 0 normal · 1 encabezado · 2 dinero · 3 número · 4 título · 5 porcentaje · 6 nota · 7 negrita
-const ST={h:1,money:2,num:3,title:4,pct:5,note:6,bold:7};
+const ST={h:1,money:2,num:3,title:4,pct:5,note:6,bold:7,input:8};
 function cell(v,ref){
   let s=0;if(v&&typeof v==='object'&&!Array.isArray(v)){s=ST[v.s]??0;v=v.v}
   if(v===null||v===undefined||v==='')return s?`<c r="${ref}" s="${s}"/>`:'';
@@ -157,7 +158,7 @@ function xlsx(sheets){
     ['docProps/app.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Application>UCI Occidente 3D</Application></Properties>`],
     ['xl/workbook.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><bookViews><workbookView activeTab="0"/></bookViews><sheets>${sheets.map((s,i)=>`<sheet name="${xesc(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets>${defs?`<definedNames>${defs}</definedNames>`:''}</workbook>`],
     ['xl/_rels/workbook.xml.rels',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
-    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0B4F5C"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5F6B73"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F78"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
+    ['xl/styles.xml',`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="&quot;$&quot;#,##0"/></numFmts><fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="15"/><color rgb="FF0B4F5C"/><name val="Calibri"/></font><font><i/><sz val="10"/><color rgb="FF5F6B73"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF1F6F78"/><bgColor indexed="64"/></patternFill></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFF2CC"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="9"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="4" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="9" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="3" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="4" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="3" borderId="0" xfId="0" applyNumberFormat="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`],
     ...sheets.map((s,i)=>[`xl/worksheets/sheet${i+1}.xml`,sheetXML(s)])
   ];
   return zip(files);
@@ -168,7 +169,7 @@ const N=v=>v==null?'':{v:+Number(v).toFixed(4),s:'num'};
 const empty=(cols,msg='Sin registros en este período')=>[[{v:msg,s:'note'}]];
 function buildSheets(D){
   const P=D.P,s=[];
-  s.push({name:'Resumen',widths:[46,28],rows:[
+  s.push({name:'Resumen',widths:[46,28,18,14],rows:[
     [{v:'Informe consolidado · UCI Occidente',s:'title'}],
     ['Generado',nowText(D.generated)],['Período',D.periodText],['Unidades',D.unitName],[],
     H(['Indicador','Valor']),
@@ -181,6 +182,7 @@ function buildSheets(D){
     ['Pedidos pendientes',D.reqs.filter(x=>x.status==='Pendiente').length],
     ['Pedidos despachados',D.reqs.filter(x=>x.status==='Despachado').length],
     ['Insumos sin precio en el catálogo',D.noPrice.length],[],
+    ...(D.compare?[[{v:'Esta semana contra la anterior',s:'bold'}],H(['Indicador','Esta semana','Semana anterior','Cambio']),...D.compare.map(c=>[c.label,c.money?M(c.cur):c.cur,c.money?M(c.prev):c.prev,c.change]),[]]:[]),
     [{v:'Cómo leer este informe',s:'bold'}],
     [{v:'• Los costos son ESTIMADOS con los precios y supuestos actuales; solo suman lo que tiene precio (no incluyen medicamentos ni laboratorio salvo que se hayan agregado).',s:'note'}],
     [{v:'• Las existencias son las de HOY, no las del cierre del período.',s:'note'}],
@@ -213,6 +215,8 @@ function printPDF(o){
   const kpi=(l,v)=>`<div class="k"><small>${esc(l)}</small><b>${esc(v)}</b></div>`;
   area.innerHTML=`<header><div><h1>Informe consolidado · UCI Occidente</h1><p>${esc(D.unitName)} · Período: ${esc(D.periodText)}</p></div><p class="gen">Generado: ${esc(nowText(D.generated))}</p></header>
   <section class="kpis">${kpi('Camas incluidas',beds)}${kpi('Costo estimado por día',money(totalDaily))}${kpi('Consumos registrados',D.consLines+' líneas')}${kpi('Valor de consumos con precio',money(D.costKnown))}${kpi('Pedidos pendientes',D.reqs.filter(x=>x.status==='Pendiente').length)}${kpi('Insumos sin precio',D.noPrice.length)}</section>
+  ${D.compare?`<h2>Esta semana contra la anterior</h2>${table(['Indicador','Esta semana','Semana anterior','Cambio'],D.compare.map(c=>[c.label,c.money?money(c.cur):c.cur,c.money?money(c.prev):c.prev,c.change]))}`:''}
+  ${window.UciCharts?.printBlock?.(D)||''}
   <h2>1. Costo estimado por UCI</h2>${table(['UCI','Camas','Ocupación','Personal por paciente/día','Promedio por paciente/día','Costo por día de la UCI','Facturado ref./día'],D.unitRows.map(x=>[x.u.name,x.u.beds,pct(x.occ),money(x.staff),money(x.avg),money(x.daily),money(x.billed)]))}
   <h2>2. Costo por día según el tipo de paciente</h2>${table(['UCI',...P.map(p=>p.name)],D.unitRows.map(x=>[x.u.name,...x.per.map(z=>money(z.c.total))]),'small')}
   <h2>3. Inventario hoy por ubicación</h2>${table(['Ubicación','Insumos','Contados','Sin contar','Por debajo de la meta'],D.byLoc.map(x=>[x.loc,x.total,x.counted,x.missing,x.low]))}
@@ -253,6 +257,6 @@ function setup(){
   const m=$('#consModal');m?.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]'))m.hidden=true});
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&m&&!m.hidden)m.hidden=true});
 }
-window.UciUI={toast,startGuide,openConsolidado,goCost,_gather:gather,_xlsx:o=>xlsx(buildSheets(gather(o)))};
+window.UciUI={toast,startGuide,openConsolidado,goCost,buildXlsx:xlsx,saveBlob,_gather:gather,_xlsx:o=>xlsx(buildSheets(gather(o)))};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();

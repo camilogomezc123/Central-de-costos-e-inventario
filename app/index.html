@@ -12,9 +12,11 @@
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <meta name="theme-color" content="#071727" />
   <title>UCI Occidente 3D · Costos e inventario</title>
-  <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./inventario.css" /><link rel="stylesheet" href="./mobile.css" /><link rel="stylesheet" href="./guia.css" />
+  <link rel="stylesheet" href="./style.css" /><link rel="stylesheet" href="./inventario.css" /><link rel="stylesheet" href="./mobile.css" /><link rel="stylesheet" href="./guia.css" /><link rel="stylesheet" href="./mejoras.css" />
+  <script>try{var t=localStorage.getItem("uci_tema"),z=localStorage.getItem("uci_texto");if(t)document.documentElement.dataset.theme=t;if(z)document.documentElement.dataset.text=z}catch(e){}</script>
 </head>
 <body>
+<a class="skip-link" href="#mainContent">Saltar al contenido</a>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Elegir UCI">
     <div class="brand">
@@ -30,10 +32,10 @@
     </div>
   </aside>
 
-  <main class="main">
+  <main class="main" id="mainContent" tabindex="-1">
     <header class="topbar">
       <div class="headline"><div class="eyebrow">UCI OCCIDENTE · COSTOS E INVENTARIO</div><h1>UCI en <span>3D</span> <span class="headline-dot">·</span> Costos por paciente</h1><p>Recorre las camas, toca un paciente y mira cuánto cuesta su día.</p></div>
-      <div class="top-actions"><button id="consTop" type="button" class="cons-top" data-cons>📥 Descargar consolidado</button><button id="helpBtn" type="button" class="icon-button" title="Ayuda" aria-label="Ayuda">?</button></div>
+      <div class="top-actions"><div class="view-tools" role="group" aria-label="Opciones de lectura"><button type="button" id="textSmaller" aria-label="Texto más pequeño" title="Texto más pequeño">A−</button><button type="button" id="textBigger" aria-label="Texto más grande" title="Texto más grande">A+</button><button type="button" id="themeToggle" aria-label="Cambiar a modo claro" title="Modo claro / oscuro">☀️</button></div><button id="consTop" type="button" class="cons-top" data-cons>📥 Descargar consolidado</button><button id="helpBtn" type="button" class="icon-button" title="Ayuda" aria-label="Ayuda">?</button></div>
     </header>
 
     <div class="nav-tabs" role="tablist" aria-label="Secciones">
@@ -53,6 +55,10 @@
         <button type="button" class="home-card" data-home="inventory"><span class="ico">📦</span><b>Inventario</b><span>Existencias de bodega, pedidos a bodega y consumo de cada cama.</span><span class="go">Abrir →</span></button>
         <button type="button" class="home-card primary" data-home="download"><span class="ico">📥</span><b>Descargar informes</b><span>Un consolidado con costos, existencias, pedidos y consumos en Excel o PDF.</span><span class="go">Descargar →</span></button>
       </div>
+      <div class="home-prices" id="homePrices"></div>
+      <section class="home-panel" aria-labelledby="alertsTitle"><div class="home-panel-head"><h3 id="alertsTitle">🔔 Pendientes</h3><small>Toca uno para resolverlo</small></div><div id="homeAlerts" class="home-alerts" aria-live="polite"></div></section>
+      <section class="home-panel" aria-labelledby="compareTitle"><div class="home-panel-head"><h3 id="compareTitle">📈 Esta semana contra la anterior</h3><small>Semana de jueves a miércoles</small></div><div id="homeCompare" class="home-compare"></div></section>
+      <section class="home-charts" id="homeCharts" aria-label="Gráficas"></section>
       <div class="home-tips">
         <div><b>💾 Se guarda solo.</b> Lo que registras queda en este equipo y navegador. Para pasarlo a otro equipo usa «Guardar copia de seguridad» en Inventario.</div>
         <div><b>ⓘ ¿Qué significa?</b> Toca la <i>i</i> junto a cualquier cifra para ver una explicación corta.</div>
@@ -96,15 +102,16 @@
 
     <section id="inputsView" class="view-section inner-page" hidden>
       <div class="inner-title"><div><div class="eyebrow">PRECIOS DE INSUMOS</div><h2>Precios de los insumos</h2><p>Escribe el precio por unidad de cada insumo. El costo de los pacientes se actualiza al instante y queda guardado en este equipo. Las columnas muestran cuántas unidades usa al día cada tipo de paciente.</p></div><div class="completion" id="completionStatus">6 / 53 CON PRECIO</div></div>
-      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="all">Todos los insumos</option><option value="pending">Solo los que faltan por precio</option><option value="priced">Solo los que tienen precio</option></select><button id="restorePrices" type="button" class="secondary-button">Volver a los precios originales</button></div>
+      <div class="input-toolbar"><label class="search-field"><span>⌕</span><input id="searchInput" type="search" placeholder="Buscar guantes, paños, sondas..." /></label><select id="itemFilter"><option value="pending" selected>Solo lo que me falta (sin precio)</option><option value="all">Todos los insumos</option><option value="priced">Solo los que tienen precio</option></select><button id="restorePrices" type="button" class="secondary-button">Volver a los precios originales</button></div>
+      <div class="price-io"><div><strong>📥 Cargar precios desde Excel</strong><span>1) Descarga la plantilla · 2) Escribe los precios en la columna amarilla · 3) Súbela aquí.</span></div><button type="button" class="secondary-button" data-price-template>⬇ Descargar plantilla</button><button type="button" class="cons-top" data-price-upload>⬆ Subir plantilla con precios</button></div>
       <div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo</th><th>Ventilado TOT</th><th>Ventilado TQT</th><th>Con vasopresor</th><th>Estable</th><th>Para piso</th><th>Precio por unidad ($)</th><th>Estado</th></tr></thead><tbody id="itemsBody"></tbody></table></div>
       <div class="matrix-second"><div><div class="eyebrow">INSUMOS DEL RESPIRADOR</div><h3>Insumos extra de pacientes con respirador</h3><p>Se suman solo a pacientes ventilados (TOT o TQT) y solo cuando tienen precio. Los que reemplazan un insumo de la lista de arriba no se cuentan dos veces.</p></div><div class="matrix-table-wrap"><table class="matrix-table"><thead><tr><th>Insumo del respirador</th><th>Cantidad por día</th><th>Cómo se cuenta</th><th>Precio ($)</th></tr></thead><tbody id="vmBody"></tbody></table></div></div>
     </section>
 
     <section id="inventoryView" class="view-section" hidden>
       <div class="inv-title"><div><div class="eyebrow">BODEGA Y UCI</div><h2>Inventario</h2><p>Consulta existencias, pide insumos a bodega y registra lo que se gasta en cada cama. Datos base: inventario de noviembre de 2026.</p></div><div class="inv-head-actions"><label class="inv-loc-label" for="invLocation">Ver:</label><select id="invLocation" aria-label="Bodega o UCI"></select><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ ¿De dónde salen los datos?</button></div></div>
-      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
-      <div id="invLive" class="eyebrow">Guardado en este equipo</div><div id="invNotice" hidden></div><div id="invBody"></div>
+      <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="conteo">🔢 Conteo rápido</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="despachos">🚚 Despachar pedidos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
+      <div class="inv-live-row"><div id="invLive" class="eyebrow">Guardado en este equipo</div><button id="invUndo" type="button" class="inv-btn secondary inv-undo" hidden>↶ Deshacer</button></div><div id="invNotice" role="status" aria-live="polite" hidden></div><div id="invBody"></div>
     </section>
 
     <section id="methodView" class="view-section inner-page" hidden>
@@ -114,7 +121,7 @@
       <div class="settings-card" id="settings"><div><div class="eyebrow">VALORES QUE PUEDES CAMBIAR</div><h3>Ajusta los supuestos</h3><p>Al cambiar un valor se actualizan la vista 3D y los costos. No se modifica ningún archivo original.</p></div><div class="settings-grid"><label>Ocupación de esta UCI <div class="slider-row"><input id="occupancySlider" type="range" min="40" max="100" step="1" value="95" /><strong id="occupancyLabel">95%</strong></div></label><label>Tarifa del intensivista ($ por hora) <input id="doctorRate" type="number" min="0" step="100" value="105800" /></label><label>Guantes del paciente ventilado: ¿qué cantidad usar? <select id="gloveSource" aria-label="Fuente para guantes del paciente ventilado"><option value="pdf">Lista PDF: 2 cajas/día (por validar)</option><option value="excel">Excel del respirador: 12 pares/día (supuesto)</option></select></label><label>Pares por caja de guantes (por verificar) <input id="glovePairs" type="number" min="1" step="1" value="50" /></label><label>Lo que se factura por día ($, referencia) <input id="billedInput" type="number" min="0" step="10000" value="2488500" /></label><label>Medicamentos adicionales por paciente al día ($) <input id="medInput" type="number" min="0" step="1000" value="0" /></label><label>Laboratorio adicional por paciente al día ($) <input id="labInput" type="number" min="0" step="1000" value="0" /></label><label>Oxígeno, hotelería y otros por paciente al día ($) <input id="otherInput" type="number" min="0" step="1000" value="0" /></label></div><div class="settings-footer"><div>Estos valores son <strong>supuestos</strong>; si quedan en cero no significa que el paciente no los consuma.</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportBtn" class="secondary-button" type="button">💾 Guardar copia de estos supuestos</button><button id="resetScenario" type="button" class="secondary-button">Volver a los valores originales</button></div></div></div>
     </section>
 
-    <footer>UCI Occidente 3D · Versión 8.3 · Cifras de referencia para análisis gerencial, no datos clínicos individuales. Los personajes de juegos y cuentos son homenajes no oficiales hechos con bloques de color.</footer>
+    <footer>UCI Occidente 3D · Versión 8.4 · Cifras de referencia para análisis gerencial, no datos clínicos individuales. Los personajes de juegos y cuentos son homenajes no oficiales hechos con bloques de color.</footer>
   </main>
 </div>
 
@@ -144,5 +151,6 @@
 <script src="./app.js"></script>
 <script src="./mobile.js"></script>
 <script src="./guia.js"></script>
+<script src="./mejoras.js"></script>
 </body>
 </html>

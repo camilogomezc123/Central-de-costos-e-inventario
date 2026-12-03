@@ -70,6 +70,6 @@ window.addEventListener('uci:inventory:support',e=>{const d=e.detail;if(!d||d.un
 window.addEventListener('uci:inventory:avatar',e=>{const d=e.detail;if(d?.unit===selectedUnit?.id)engine?.setAvatar(d.bed,d.avatar)});
 window.addEventListener('uci:inventory:consumed',()=>renderCosts());
 window.addEventListener('uci:inventory:price',e=>{const d=e.detail;if(!d)return;const {catalogId,price,pdfMap,vmMap}=d;for(const [id,sku] of Object.entries(pdfMap||{}))if(sku===catalogId)state.prices[id]=price;for(const [id,sku] of Object.entries(vmMap||{}))if(sku===catalogId)state.vmPrices[id]=price;save();renderCosts();renderTableStatus();});
-window.UciApp={switchView,getView:()=>currentView,units:DATA.units,profiles:PH,calculate,getSettings,getBedProfiles:u=>getProfiles(u).slice(),fmt};
+window.UciApp={switchView,getView:()=>currentView,units:DATA.units,profiles:PH,calculate,getSettings,getBedProfiles:u=>getProfiles(u).slice(),fmt,refresh:()=>{renderCosts();renderTableStatus();if(currentView==='inputs')renderMatrices()}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();
 })();

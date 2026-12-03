@@ -56,3 +56,20 @@ Los datos siguen guardándose solo en el navegador de cada dispositivo: lo que r
   - **PDF / Imprimir**: resumen de 1 a 3 páginas (elegir «Guardar como PDF» en la ventana de impresión).
 - El consolidado usa los datos guardados en **este** navegador (una sola persona).
 - Código nuevo en `app/guia.js` y `app/guia.css`.
+
+## v8.4 — día a día más rápido, gráficas y accesibilidad
+
+- **Precios desde Excel**: en Inicio y en «Precios de insumos» → «⬇ Plantilla de precios» descarga un .xlsx con todos los insumos; se llena la columna amarilla «Precio nuevo» y se sube con «⬆ Subir precios desde Excel» (también acepta CSV). Antes de aplicar muestra una vista previa: precios nuevos, sin cambio, insumos no reconocidos y precios no válidos.
+- **Indicador en Inicio**: «Precios completos: X de 150» con barra de avance.
+- **Panel «Pendientes» en Inicio**, cada alerta lleva directo a resolverla: copia semanal, pedidos por despachar, insumos por debajo de la meta, ubicaciones sin conteo, UCI sin consumo hoy e insumos sin precio.
+- **Pedido en 3 toques**: la cantidad sugerida sale de la proyección de 7 días según las camas en uso (o del histórico si no hay camas en uso); por defecto solo muestra lo que falta.
+- **«Despachar pedidos»** para bodega: lista agrupada por UCI con «Despachar todo», por UCI o por línea.
+- **Conteo rápido** (pensado para el celular): un insumo a la vez, botones grandes −10 / − / + / +10, «Guardar y seguir» (Enter con teclado) y barra de avance.
+- **Buscador** en las tablas largas y filtro por defecto «Solo lo que me falta».
+- **Gráficas** en Inicio y en el PDF: costo por día de cada UCI (barras), consumo por semana (línea, 8 semanas) y existencias contra la meta. Cada gráfica tiene «Ver datos en tabla».
+- **Esta semana contra la anterior** (jueves a miércoles) con flechas ↑↓ en Inicio, en el Excel (hoja Resumen) y en el PDF.
+- **Recordatorio de copia de seguridad** cada viernes (si hay datos y no se ha descargado desde el viernes). La copia ahora incluye también los ajustes de costos.
+- **Deshacer el último registro** (conteo, consumo, pedido, despacho, entrada o carga de precios), con confirmación.
+- **Modo claro** (botón ☀ arriba o «Más» en el celular) y **tamaño de texto** A− / A+; ambos se recuerdan.
+- **Accesibilidad**: enlace «Saltar al contenido», navegación con flechas en las pestañas, foco visible, Escape cierra las ventanas y el foco no se escapa de ellas, mejor contraste en textos pequeños.
+- Código nuevo en `app/mejoras.js` y `app/mejoras.css`.

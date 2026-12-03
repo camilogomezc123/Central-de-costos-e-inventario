@@ -50,6 +50,8 @@ function build(){
     <button type="button" data-act="method">📘 <span>Cómo se calcula (cambiar valores)</span></button>
     <button type="button" data-act="guide">▶ <span>Recorrido guiado</span></button>
     <button type="button" data-act="help">? <span>Ayuda</span></button>
+    <button type="button" data-act="theme">☀️ <span>Modo claro (mucha luz o reuniones)</span></button>
+    <button type="button" data-act="textup">🔠 <span>Cambiar tamaño del texto</span></button>
     <button type="button" data-act="install" hidden>📲 <span>Instalar como aplicación</span></button>
     <p class="m-sheet-note" id="mInstallHint"></p>
     <button type="button" data-act="close" class="m-close">Cerrar</button></div>`;
