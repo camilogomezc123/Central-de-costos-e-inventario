@@ -48,6 +48,7 @@ function renderAlerts(a){const el=$('#homeAlerts');if(!el)return;const items=[];
   if(backupDue(a))items.push(`<button type="button" class="alert-item warn" data-act="backup"><span class="ai-ico" aria-hidden="true">💾</span><span class="ai-txt"><b>Descarga tu copia de seguridad semanal</b><small>Tus datos solo están en este equipo. Toca para descargarla ahora.</small></span><span class="ai-go">Resolver →</span></button>`);
   for(const p of a.pending)items.push(`<button type="button" class="alert-item" data-act="despachos" data-loc="central"><span class="ai-ico" aria-hidden="true">🚚</span><span class="ai-txt"><b>${p.count} ${p.count===1?'línea de pedido':'líneas de pedido'} de ${esc(p.name)} por despachar</b><small>Bodega: despáchalas en «Despachar pedidos».</small></span><span class="ai-go">Resolver →</span></button>`);
   for(const l of a.low)items.push(`<button type="button" class="alert-item" data-act="low" data-loc="${esc(l.loc)}"><span class="ai-ico" aria-hidden="true">📉</span><span class="ai-txt"><b>${l.count} insumos por debajo de la meta en ${esc(l.name)}</b><small>Revisa y pide a bodega.</small></span><span class="ai-go">Resolver →</span></button>`);
+  if(a.crossLow)items.push(`<button type="button" class="alert-item" data-act="cruce"><span class="ai-ico" aria-hidden="true">📊</span><span class="ai-txt"><b>${a.crossLow===1?'1 insumo de la bodega central alcanza':a.crossLow+' insumos de la bodega central alcanzan'} para menos de 7 días</b><small>Según lo que consumieron las UCI en los últimos 30 días.</small></span><span class="ai-go">Resolver →</span></button>`);
   if(a.uncounted.length){const all=a.uncounted.length>=10;items.push(`<div class="alert-item group"><span class="ai-ico" aria-hidden="true">🔢</span><span class="ai-txt"><b>${all?'Aún no hay conteos: empieza contando la bodega central':'Ubicaciones sin ningún conteo'}</b><small>El conteo rápido muestra un insumo a la vez, ideal para el celular.</small><span class="chips">${a.uncounted.slice(0,10).map(u=>btn('conteo',u.loc,u.name)).join('')}</span></span></div>`)}
   if(a.hasData&&a.noConsumption.length)items.push(`<div class="alert-item group"><span class="ai-ico" aria-hidden="true">✎</span><span class="ai-txt"><b>${a.noConsumption.length===8?'Ninguna UCI ha registrado consumo hoy':`${a.noConsumption.length} UCI no han registrado consumo hoy`}</b><small>Toca una UCI para registrar su consumo del área.</small><span class="chips">${a.noConsumption.map(u=>btn('registro',u.loc,u.name)).join('')}</span></span></div>`);
   if(a.prices.priced<a.prices.total)items.push(`<button type="button" class="alert-item" data-act="prices"><span class="ai-ico" aria-hidden="true">💲</span><span class="ai-txt"><b>${a.prices.total-a.prices.priced} insumos sin precio</b><small>Cárgalos con la plantilla de Excel o escríbelos en «Precios de insumos».</small></span><span class="ai-go">Resolver →</span></button>`);
@@ -55,7 +56,7 @@ function renderAlerts(a){const el=$('#homeAlerts');if(!el)return;const items=[];
 }
 function onAlert(e){const b=e.target.closest('[data-act]');if(!b||!b.closest('#homeAlerts'))return;const act=b.dataset.act,loc=b.dataset.loc||undefined;
   if(act==='backup')I().backupNow();else if(act==='prices')goView('inputs');else if(act==='despachos')goInventory('despachos','central');
-  else if(act==='low')goInventory('bodega',loc,{filter:'need'});else if(act==='conteo')goInventory('conteo',loc,{qcMode:'missing'});else if(act==='registro')goInventory('registro',loc)}
+  else if(act==='low')goInventory('bodega',loc,{filter:'need'});else if(act==='conteo')goInventory('conteo',loc,{qcMode:'missing'});else if(act==='registro')goInventory('registro',loc);else if(act==='cruce')goInventory('cruce','central')}
 
 /* ================= Comparar semanas ================= */
 function metrics(r){const cons=r.moves.filter(m=>m.type==='consumo_paciente'||m.type==='consumo_sala');return {cons:cons.length,value:r.costKnown,req:r.requests.length,disp:r.moves.filter(m=>m.type==='despacho').length,rec:r.moves.filter(m=>m.type==='recepcion').length}}
@@ -75,10 +76,10 @@ function weekly(unit='all'){const t=I().today(),pts=[];for(let k=7;k>=0;k--){con
 /* ================= Gráficas SVG (sin librerías) ================= */
 const W=340;
 function tableView(head,rows){return `<details class="viz-table"><summary>Ver datos en tabla</summary><table><thead><tr>${head.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></details>`}
-function barChart(rows){const rowH=28,labW=100,valW=56,plotW=W-labW-valW,H=rows.length*rowH+8,max=Math.max(1,...rows.map(r=>r.value));
-  const bars=rows.map((r,i)=>{const w=Math.max(2,plotW*r.value/max),y=4+i*rowH,h=rowH-10,tip=`${r.label}: ${money(r.value)} por día`;
-    return `<g class="viz-mark" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><rect class="viz-hit" x="0" y="${y-3}" width="${W}" height="${rowH}"/><text class="viz-lab" x="${labW-10}" y="${y+h/2+4}" text-anchor="end">${esc(r.label)}</text><path class="viz-bar" d="M${labW},${y}h${w-4}a4,4 0 0 1 4,4v${h-8}a4,4 0 0 1 -4,4h${-(w-4)}z"/><text class="viz-val" x="${labW+w+8}" y="${y+h/2+4}">${esc(short(r.value))}</text></g>`}).join('');
-  return `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Costo estimado por día de cada UCI"><line class="viz-axis" x1="${labW}" y1="0" x2="${labW}" y2="${H}"/>${bars}</svg>`}
+function barChart(rows,opt={}){const fv=opt.fmt||short,tipOf=opt.tip||(r=>`${r.label}: ${money(r.value)} por día`),rowH=28,labW=100,valW=56,plotW=W-labW-valW,H=rows.length*rowH+8,max=Math.max(1,...rows.map(r=>r.value));
+  const bars=rows.map((r,i)=>{const w=Math.max(2,plotW*r.value/max),y=4+i*rowH,h=rowH-10,tip=tipOf(r);
+    return `<g class="viz-mark" tabindex="0" role="img" aria-label="${esc(tip)}" data-tip="${esc(tip)}"><rect class="viz-hit" x="0" y="${y-3}" width="${W}" height="${rowH}"/><text class="viz-lab" x="${labW-10}" y="${y+h/2+4}" text-anchor="end">${esc(r.label)}</text><path class="viz-bar" d="M${labW},${y}h${w-4}a4,4 0 0 1 4,4v${h-8}a4,4 0 0 1 -4,4h${-(w-4)}z"/><text class="viz-val" x="${labW+w+8}" y="${y+h/2+4}">${esc(fv(r.value))}</text></g>`}).join('');
+  return `<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(opt.aria||'Costo estimado por día de cada UCI')}"><line class="viz-axis" x1="${labW}" y1="0" x2="${labW}" y2="${H}"/>${bars}</svg>`}
 function lineChart(w){const pts=w.pts,H=190,l=48,r=12,t=16,b=28,pw=W-l-r,ph=H-t-b,max=Math.max(1,...pts.map(p=>p.y)),fmt=w.useValue?short:num;
   const x=i=>l+pw*i/(pts.length-1),y=v=>t+ph-ph*v/max;
   const ticks=[0,.5,1].map(f=>max*f);
@@ -93,6 +94,9 @@ function stackChart(rows){const rowH=26,labW=104,plotW=W-labW-6,H=rows.length*ro
     return `<text class="viz-lab" x="${labW-10}" y="${y+h/2+4}" text-anchor="end">${esc(r.name)}</text>${parts}`}).join('');
   const legend=`<div class="viz-legend">${segs.map(([k,lab,ic])=>`<span><i class="sw viz-${k}"></i>${ic} ${lab}</span>`).join('')}</div>`;
   return legend+`<svg class="viz-svg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Existencias contra la meta por ubicación">${body}</svg>`}
+function unitBars(R){const useV=R.unitStats.some(u=>u.value>0);const rows=R.unitStats.map(u=>({label:u.name,value:useV?u.value:u.lines}));if(!rows.some(r=>r.value>0))return '';
+  const what=useV?'Valor consumido (solo insumos con precio)':'Número de consumos registrados';
+  return `<div class="viz-card cross-chart"><h4>Consumo de cada UCI</h4><p>${what} · ${esc(R.label)}.</p>${barChart(rows,{fmt:useV?short:num,tip:r=>`${r.label}: ${useV?money(r.value)+' consumidos':num(r.value)+' consumos registrados'} (${esc(R.label)})`,aria:'Consumo de cada UCI'})}${tableView(['UCI',useV?'Valor consumido':'Consumos registrados'],rows.map(r=>[r.label,useV?money(r.value):num(r.value)]))}</div>`}
 function chartsHTML(opt={}){const cost=costByUnit(opt.unitRows),w=weekly(opt.unit||'all'),st=I().stockSummary().filter(r=>!opt.unit||opt.unit==='all'||r.loc===opt.unit||r.loc==='central');
   const c1=`<div class="viz-card"><h4>Costo estimado por día de cada UCI</h4><p>Personal + insumos con precio, según la ocupación supuesta.</p>${barChart(cost)}${tableView(['UCI','Costo por día'],cost.map(r=>[r.label,money(r.value)]))}</div>`;
   const c2=`<div class="viz-card"><h4>Consumo por semana</h4><p>${w.useValue?'Valor de lo consumido (solo insumos con precio)':'Número de consumos registrados'} · últimas 8 semanas.</p>${w.any?lineChart(w):'<div class="viz-empty">Todavía no hay consumos registrados. Aparecerán aquí cuando se registren en «Consumo por cama» o «Consumo del área».</div>'}${tableView(['Semana','Consumos','Valor con precio'],w.pts.map(p=>[`${ddmm(p.from)}–${ddmm(p.to)}`,p.lines,money(p.value)]))}</div>`;
@@ -100,7 +104,7 @@ function chartsHTML(opt={}){const cost=costByUnit(opt.unitRows),w=weekly(opt.uni
   return c1+c2+c3}
 function renderCharts(){const el=$('#homeCharts');if(el)el.innerHTML=chartsHTML()}
 function printBlock(D){try{return `<h2>Gráficas</h2><div class="print-charts">${chartsHTML({unitRows:D.unitRows,unit:D.unitId})}</div>`}catch(e){console.error(e);return ''}}
-window.UciCharts={compare,printBlock,chartsHTML};
+window.UciCharts={compare,printBlock,chartsHTML,unitBars};
 
 /* Tooltip de las gráficas (ratón y teclado) */
 let tip=null;

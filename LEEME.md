@@ -73,3 +73,13 @@ Los datos siguen guardándose solo en el navegador de cada dispositivo: lo que r
 - **Modo claro** (botón ☀ arriba o «Más» en el celular) y **tamaño de texto** A− / A+; ambos se recuerdan.
 - **Accesibilidad**: enlace «Saltar al contenido», navegación con flechas en las pestañas, foco visible, Escape cierra las ventanas y el foco no se escapa de ellas, mejor contraste en textos pequeños.
 - Código nuevo en `app/mejoras.js` y `app/mejoras.css`.
+
+## v8.5 — consumo de las UCI contra la bodega central
+
+- Nueva pestaña **Inventario → «📊 Consumo vs. bodega»**: cruza lo que consumió cada UCI (consumo de camas + consumo del área) con lo que hay hoy en la **Bodega central**.
+  - Por insumo: **días que alcanza la bodega** (existencias ÷ consumo promedio por día), lo que hay en bodega, promedio por día, total consumido, lo que despachó la bodega, lo que hay en las UCI y el consumo de cada UCI.
+  - Primero aparece lo que alcanza menos de 7 días (▼) y lo que no está contado en bodega (?).
+  - Filtros: período (7, 14, 30, 90 días o todo el historial), UCI y «Solo lo que alcanza menos de 7 días o está sin contar». Tiene buscador y botón «⬇ Descargar en Excel».
+  - Gráfica «Consumo de cada UCI» (valor con precio o, si no hay precios, número de consumos).
+- El **consolidado** trae la hoja «Consumo vs bodega» (Excel) y la tabla de los 15 insumos más urgentes (PDF).
+- **Inicio** avisa cuántos insumos de la bodega central alcanzan para menos de 7 días según el consumo de los últimos 30 días.

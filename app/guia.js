@@ -117,7 +117,8 @@ function gather(o){
   const p=r.period,unitName=o.unit==='all'?'Todas las UCI y la bodega':I.locName(o.unit);
   const periodText=p.mode==='all'?'Todo el historial':`${fmtDate(p.from)} al ${fmtDate(p.to)}`;
   const compare=window.UciCharts?.compare?.(o.unit)||null;
-  return {compare,unitId:o.unit,today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
+  let cross=null;try{cross=I.crossReport?.({from:p.mode==='all'?'0001-01-01':p.from,to:p.to,unit:o.unit})||null}catch{}
+  return {compare,cross,unitId:o.unit,today,generated:new Date(),p,periodText,unitName,unitRows,stocks,byLoc:Object.values(byLoc),consByUnit:Object.values(consByUnit),top:Object.entries(topItems).sort((a,b)=>b[1]-a[1]).slice(0,10),reqs,moves,groups,noPrice,costKnown:r.costKnown,missingCost:r.missingCost,consLines:consumption.length,P};
 }
 function fmtDate(iso){if(!iso)return '';const [y,m,d]=iso.split('-');return `${d}/${m}/${y}`}
 function nowText(d){return d.toLocaleString('es-CO',{timeZone:'America/Bogota',dateStyle:'long',timeStyle:'short'})}
@@ -199,6 +200,7 @@ function buildSheets(D){
   s.push({name:'Existencias hoy',header:1,widths:[22,48,22,14,12,20,16],rows:[H(['Ubicación','Insumo','Presentación','Cantidad actual','Meta','Estado','Precio por unidad']),...D.stocks.map(x=>[x.loc,x.name,x.pres,x.qty===null?'Sin contar':N(x.qty),N(x.meta),x.status,M(x.price)])]});
   s.push({name:'Pedidos',header:1,widths:[12,18,46,20,10,12,20,14],rows:[H(['Fecha','UCI','Insumo','Presentación','Cantidad','Estado','Responsable','Despachado el']),...(D.reqs.length?D.reqs.map(x=>[x.date,x.loc,x.name,x.pres,N(x.qty),x.status,x.actor,x.dispatched]):empty())]});
   s.push({name:'Consumos por UCI',header:1,widths:[20,46,20,11,11,14,14,16,12],rows:[H(['Ubicación','Insumo','Presentación','Entradas','Salidas','Consumo de camas','Consumo del área','Valor con precio','Líneas sin precio']),...(D.groups.length?D.groups.map(x=>[x.loc,x.name,x.pres,N(x.in),N(x.out),N(x.bed),N(x.area),M(x.value),x.missing]):empty())]});
+  if(D.cross&&window.UciInventory?.crossSheet)s.push(window.UciInventory.crossSheet(D.cross));
   s.push({name:'Entradas y salidas',header:1,widths:[12,20,20,20,46,10,14,20,16],rows:[H(['Fecha','Tipo','Origen','Destino','Insumo','Cantidad','Cama','Responsable','Valor con precio']),...(D.moves.length?D.moves.map(x=>[x.date,x.type,x.from,x.to,x.name,N(x.qty),x.bed,x.actor,M(x.value)]):empty())]});
   s.push({name:'Insumos sin precio',header:1,widths:[52,24,24],rows:[H(['Insumo','Presentación','Origen']),...(D.noPrice.length?D.noPrice.map(x=>[x.name,x.pres,x.kind]):empty(0,'Todos los insumos tienen precio'))]});
   return s;
@@ -222,6 +224,7 @@ function printPDF(o){
   <h2>3. Inventario hoy por ubicación</h2>${table(['Ubicación','Insumos','Contados','Sin contar','Por debajo de la meta'],D.byLoc.map(x=>[x.loc,x.total,x.counted,x.missing,x.low]))}
   <h2>4. Consumos registrados en el período</h2>${table(['Ubicación','Líneas','De camas','Del área','Valor con precio','Sin precio'],D.consByUnit.map(x=>[x.loc,x.lines,x.beds,x.area,money(x.value),x.missing]))}
   ${D.top.length?`<h3>Insumos con mayor valor consumido</h3>${table(['Insumo','Valor'],D.top.map(([k,v])=>[k,money(v)]),'small')}`:''}
+  ${D.cross&&D.cross.rows.length?`<h3>Consumo de las UCI contra la bodega central</h3><p class="muted">${D.cross.counts.low} insumos alcanzan menos de 7 días y ${D.cross.counts.missing} no están contados en bodega (consumo de ${D.cross.days} días). Se listan los ${Math.min(15,D.cross.rows.length)} más urgentes; el detalle está en la hoja «Consumo vs bodega» del Excel.</p>${table(['Insumo','Consumido','Promedio por día','Hay en bodega central','Días que alcanza'],D.cross.rows.slice(0,15).map(r=>[r.name,num(r.total),num(Math.round(r.avg*100)/100),r.central===null?'Sin contar':num(r.central),r.status==='missing'?'Sin contar':r.status==='none'?'—':r.daysLeft>365?'Más de 1 año':(r.status==='low'?'▼ ':'')+num(Math.round(r.daysLeft*10)/10)+' días']),'small')}`:''}
   <h2>5. Pedidos a bodega en el período</h2>${table(['UCI','Pendientes','Despachados'],Object.values(D.reqs.reduce((a,x)=>{a[x.loc]=a[x.loc]||[x.loc,0,0];a[x.loc][x.status==='Pendiente'?1:2]++;return a},{})))}
   <footer><b>Cómo leer este informe.</b> Los costos son estimados con los precios y supuestos actuales y solo suman lo que tiene precio (${D.noPrice.length} insumos aún no lo tienen). Las existencias son las de hoy, no las del cierre del período. Los datos provienen de lo registrado en este equipo; no contiene información de pacientes reales. Cifras referenciales para análisis gerencial, no contabilidad auditada. El detalle completo está en la versión Excel.</footer>`;
   document.body.classList.add('printing');
