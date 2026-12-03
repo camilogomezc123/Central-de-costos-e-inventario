@@ -83,3 +83,16 @@ Los datos siguen guardándose solo en el navegador de cada dispositivo: lo que r
   - Gráfica «Consumo de cada UCI» (valor con precio o, si no hay precios, número de consumos).
 - El **consolidado** trae la hoja «Consumo vs bodega» (Excel) y la tabla de los 15 insumos más urgentes (PDF).
 - **Inicio** avisa cuántos insumos de la bodega central alcanzan para menos de 7 días según el consumo de los últimos 30 días.
+
+## v8.6 — semana de jueves a miércoles, como el archivo de inventario
+
+Se adapta la forma en que hoy se lleva el inventario en la hoja de cálculo (hojas INVENTARIO, CONSUMO, PRESTAMOS y una hoja diaria por UCI). La semana operativa va de **jueves a miércoles**.
+
+- **🗓 Planilla semanal** (Inventario): la hoja de cada UCI. Insumo × días J‑V‑S‑D‑L‑M‑M, total de la semana y semana anterior. Se guarda al salir de la casilla; Enter y ↑↓ pasan de fila. Lo anotado se descuenta de la **bodega central** (las UCI toman directo de ella; se puede desactivar).
+- **✅ Cierre y pedido**: la hoja INVENTARIO. Se escribe la existencia contada; la página muestra lo que **debería haber** y el **cuadre** (faltan / sobran). *Pedir* = cantidad sugerida − existencia, sin negativos (si sobra, lo dice). Guarda el cierre semanal, crea el **pedido a la bodega principal** en Excel y registra **lo que llegó** (entradas a bodega).
+- **🤝 Préstamos**: presté / me prestaron, área, responsable, fecha, devolución o pago; suma o descuenta de la bodega central. Inicio avisa los préstamos sin devolver.
+- **📏 Unidades y metas** (Más opciones): en qué se cuenta cada insumo (unidad suelta o empaque) y conversión de todo su historial; cantidad sugerida calculada = consumo semanal promedio × semanas de cobertura (1,5 por defecto). La conversión de unidades no se puede deshacer con «Deshacer».
+- **📥 Importar / exportar el archivo de Excel** (Más opciones): lee el archivo descargado de Google Sheets (*Archivo → Descargar → Microsoft Excel*) con vista previa y casillas para elegir qué traer; avisa **errores de digitación** (valores muy por encima de lo normal) y fechas inválidas. Exporta en el mismo formato, con la hoja CONSUMO sumando el TOTAL correcto.
+- **Alertas de digitación** al escribir en la planilla: si un valor es muy superior a lo normal, pide confirmación.
+- **Inicio** avisa: cierre de la semana pendiente, pedidos a la bodega principal sin recibir, préstamos pendientes y metas por revisar.
+- Los nombres de las personas de los préstamos se guardan solo en este equipo.

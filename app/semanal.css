@@ -1,0 +1,79 @@
+/* UCI Occidente 3D v8.6 — planilla semanal, cierre y pedido, préstamos, unidades y archivo */
+.sem-tools{gap:10px}
+.sem-week{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sem-week b{font-size:13.5px;white-space:nowrap}
+.sem-week .inv-btn{min-width:40px;padding-inline:10px}
+.sem-grid table{min-width:max-content}
+.sem-grid th:first-child,.sem-grid td:first-child{position:sticky;left:0;z-index:1;background:#0d2a3c;min-width:200px;max-width:280px;box-shadow:1px 0 0 #2a4a5f}
+.sem-grid thead th:first-child{z-index:3;background:#17384c}
+.sem-grid thead th{position:sticky;top:0;z-index:2}
+.sem-grid td small{display:block;opacity:.72;font-size:11.5px;font-weight:400}
+.sem-grid td.n,.sem-grid th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sem-grid td.muted{color:#7f9db0}
+.sem-dl{display:inline-block;min-width:16px;font-weight:900;color:#7fe3d0}
+.sem-today{box-shadow:inset 0 -3px 0 #4fe0c4}
+.pl-cell,.ci-in{width:72px;padding:6px 7px;border-radius:8px;border:1px solid #2f5770;background:#071b28;color:inherit;font:inherit;font-variant-numeric:tabular-nums;text-align:right}
+select.ci-in{width:auto;text-align:left}
+.ci-count{width:90px;border-color:#3f8f8a}
+.pl-cell:focus,.ci-in:focus{outline:2px solid #4fe0c4;outline-offset:1px}
+.pl-cell:disabled{opacity:.35}
+.pl-cell::-webkit-inner-spin-button,.ci-in::-webkit-inner-spin-button{opacity:.4}
+.sem-saved{background:#0f3b30!important;border-color:#4fe0c4!important;transition:background .3s}
+:is(#invBody,#semModal) .sem-bad{color:#ff8f8f;font-weight:800;white-space:nowrap}
+:is(#invBody,#semModal) .sem-warn{color:#ffd166;font-weight:700}
+small.sem-warn{display:block;font-size:11.5px}
+.sem-src{color:#7fe3d0!important;opacity:1!important}
+.sem-sug{font-weight:800}
+.sem-mini{padding:4px 9px!important;font-size:12px!important;min-height:30px}
+.sem-close td{vertical-align:middle}
+.sem-hist{margin:14px 0;border:1px solid #23435a;border-radius:12px;padding:10px 12px;background:#0b2232}
+.sem-hist summary{cursor:pointer;font-weight:800}
+.sem-order{margin-bottom:12px}
+.sem-order .disp-head{flex-wrap:wrap;gap:8px}
+.sem-form-wrap{margin:10px 0 4px}
+.sem-form-wrap>summary{display:inline-flex;list-style:none;cursor:pointer}
+.sem-form-wrap>summary::-webkit-details-marker{display:none}
+.sem-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px;padding:14px;border:1px solid #23435a;border-radius:14px;background:#0b2232}
+.sem-form label{display:flex;flex-direction:column;gap:5px;font-weight:700;font-size:13px}
+.sem-form input:not([type=checkbox]):not([type=radio]){padding:9px 10px;border-radius:9px;border:1px solid #2f5770;background:#071b28;color:inherit;font:inherit}
+.sem-form .inv-check{flex-direction:row;align-items:center}
+.sem-wide{grid-column:1/-1}
+.sem-dir{grid-column:1/-1;border:0;padding:0;margin:0;display:flex;gap:16px;flex-wrap:wrap}
+.sem-dir legend{font-weight:800;margin-bottom:6px}
+.sem-dir label{flex-direction:row!important;align-items:center;gap:7px!important;font-weight:400!important;padding:8px 12px;border:1px solid #2f5770;border-radius:10px;cursor:pointer}
+.sem-dir label:has(input:checked){border-color:#4fe0c4;background:#0f3b30}
+.sem-act{white-space:nowrap}
+.sem-act .ci-in{width:140px;text-align:left}
+.sem-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.sem-card{border:1px solid #23435a;border-radius:14px;padding:16px;background:#0b2232}
+.sem-card h3{margin:4px 0 10px}
+.sem-card ol{padding-left:20px;line-height:1.7}
+.sem-modal{max-width:680px}
+.sem-sum li{margin-bottom:10px}
+.sem-sum label{margin-top:5px}
+.sem-sum small{display:block;opacity:.75;margin-top:3px}
+@media(max-width:760px){
+  .sem-grid th:first-child,.sem-grid td:first-child{min-width:150px;max-width:170px}
+  .pl-cell{width:58px;padding:8px 5px}
+  .sem-week b{white-space:normal}
+}
+/* Modo claro */
+html[data-theme=light] .sem-grid th:first-child,html[data-theme=light] .sem-grid td:first-child{background:#fff;box-shadow:1px 0 0 #d5e0e7}
+html[data-theme=light] .sem-grid thead th:first-child{background:#e8f1f5}
+html[data-theme=light] :is(.pl-cell,.ci-in,.sem-form input:not([type=checkbox]):not([type=radio])){background:#fff;border-color:#b8cad6;color:#10242f}
+html[data-theme=light] .sem-saved{background:#dcf7ef!important;border-color:#0f8a74!important}
+html[data-theme=light] :is(#invBody,#semModal) .sem-bad{color:#b42318}
+html[data-theme=light] :is(#invBody,#semModal) .sem-warn{color:#8a5a00}
+html[data-theme=light] :is(#invBody) :is(.sem-dl,.sem-src){color:#0b6e60!important}
+html[data-theme=light] #invBody .sem-grid td.muted{color:#6b7f8c}
+html[data-theme=light] :is(.sem-hist,.sem-form,.sem-card){background:#fff;border-color:#d5e0e7}
+html[data-theme=light] .sem-dir label{border-color:#b8cad6}
+html[data-theme=light] .sem-dir label:has(input:checked){background:#dcf7ef;border-color:#0f8a74}
+@media print{.sem-tools,.sem-form-wrap{display:none!important}}
+/* Ajustes de ancho: la tabla no se estira y las casillas mantienen su tamaño también en el celular */
+#invBody .sem-grid table{width:auto;min-width:0}
+#invBody .sem-grid :is(.pl-cell,.ci-in){width:72px;max-width:none;min-height:36px;flex:none}
+#invBody .sem-grid .ci-count{width:90px}
+#invBody .sem-grid select.ci-in{width:auto}
+#invBody .sem-week .inv-btn{white-space:nowrap}
+@media(max-width:760px){#invBody .sem-grid .pl-cell{width:60px;min-height:40px}#invBody .sem-grid .ci-in{width:70px}}
