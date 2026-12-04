@@ -156,3 +156,14 @@ Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **
 - **🚚 Enviar a una UCI**: se elige la UCI, se marcan cantidades con − y + (se ve cuánto hay en bodega) y antes de guardar se ve el **valor del envío en plata**. Sale de la bodega y entra a la UCI (movimiento «despacho»).
 - **Desde el primer envío a una UCI, lo que esa UCI gasta se descuenta de lo que recibió** (no de la bodega). Lo anterior a esa fecha sigue como antes (descontado de la bodega). Al anotar, la app avisa si la UCI anota más de lo que tiene o algo que la bodega no le envió.
 - **📋 Mi UCI**: recibido, gastado y lo que queda del mes en plata, insumo por insumo (recibió · gastó · quedan = valor) y los envíos de la bodega del mes.
+
+## v9.3 — Datos compartidos, pacientes por cama y descuento diario automático
+
+- **Todos los equipos ven los mismos datos**: la app guarda en el servidor (`app/api.php` → `data/estado.json`, fuera de la carpeta pública y fuera de GitHub). Cada equipo pide **la clave del personal una sola vez**. Sigue funcionando sin internet y se pone al día al volver la conexión (mezcla por registro, sin perder lo de nadie). Respaldo diario en `data/respaldos/`.
+  - La clave está en `data/config.json` → `{"clave":"..."}` en el servidor. Para cambiarla se edita ese archivo; cada equipo la volverá a pedir.
+  - Abierta como archivo (sin servidor) la app sigue guardando solo en ese equipo, como antes.
+- **📥 Llegó el pedido central** (bodega): trae el último pedido hecho con las cantidades pedidas; se ajusta con − y + lo que de verdad llegó y **se suma a la bodega principal**.
+- **🚚 Enviar a una UCI**: resta de la bodega y suma a la UCI (igual que v9.2).
+- **🛏 Mis pacientes** (UCI): cama por cama se toca la condición: *Vacía · Estable · TOT · TQT · Vasoactivo · Piso*. Se ve cuánto gasta cada paciente al día.
+- **Descuento automático cada día**: por cada cama ocupada, la app resta de la UCI los insumos diarios de su condición (los de eventos —curaciones, catéteres— se siguen anotando a mano). Si nadie abrió la app, se pone al día hasta 14 días. No se duplica aunque lo corran varios equipos. En **📋 Mi UCI** aparece «Hoy se descontaron solos…».
+- Ojo: si además se importa el consumo de esas mismas camas desde Google Sheets o se registra «Consumo por cama» en el modo avanzado, se contaría dos veces.

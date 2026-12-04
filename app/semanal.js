@@ -529,6 +529,34 @@ const easy={
     const sum=f=>rows.reduce((a,r)=>a+(r[f]||0),0);
     rows.sort((a,b)=>((b.vRec||0)+(b.vGas||0))-((a.vRec||0)+(a.vGas||0))||a.name.localeCompare(b.name));
     return {rows,rec:sum('vRec'),gas:sum('vGas'),queda:sum('vQueda'),envios:[...env.values()].sort((a,b)=>b.date.localeCompare(a.date)),active:!!start,start,antes}},
+  // 🛏 condición de cada paciente por cama y descuento automático diario según su condición
+  beds:unit=>{const k=K(),n=k.beds.count(unit);return Array.from({length:n},(_,b)=>{const s=k.beds.get(unit,b);return {bed:b,profile:s?.active?s.profile:'vacia'}})},
+  bedDayValue(unit,b,p){const k=K();return k.beds.daily(unit,b,p).reduce((a,r)=>a+(valueOf(k.getSku(r.id),r.qty)||0),0)},
+  setBeds(unit,map){const k=K();let n=0;for(const [b,p] of Object.entries(map)){k.beds.set(unit,+b,p);n++}if(n){k.persist();k.head()}return n},
+  // Una vez por día y por cama ocupada: resta de la UCI lo que gasta ese paciente según su condición (si no se abrió la app, pone al día hasta 14 días).
+  // Ids fijos por cama-día-insumo: aunque lo corran dos equipos, no se duplica.
+  runDaily(){const k=K(),st=k.st,set=settings(),t=today();if(!k.beds)return 0;set.autoDaily=set.autoDaily||{};const have=new Set(st.moves.map(m=>m.id));let made=0;
+    for(const u of UNITS()){const n=k.beds.count(u.id);for(let b=0;b<n;b++){const key=u.id+'|'+b,s=k.beds.get(u.id,b);
+      if(!s?.active){set.autoDaily[key]=addDays(t,-1);continue}   // vacía: si hoy llega un paciente, hoy sí se descuenta
+      let d=set.autoDaily[key]?addDays(set.autoDaily[key],1):t;if(daysBetween(d,t)>13)d=addDays(t,-13);
+      const lines=k.beds.daily(u.id,b);
+      for(;d<=t;d=addDays(d,1))for(const {id,qty} of lines){const mid=`auto-${u.id}-${b+1}-${d}-${id}`;if(have.has(mid))continue;const x=k.getSku(id);
+        const m={id:mid,time:d+'T11:00:00.000Z',localDate:d,serviceDate:d,actor:'Automático (condición del paciente)',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,patientState:s.label,type:'consumo_paciente',source:'auto',from:u.id,to:null,itemId:id,qty,bed:`${u.id}-${b+1}`};
+        if(takeFromCentral(u.id,d))m.takenFrom='central';st.moves.push(m);have.add(mid);made++}
+      set.autoDaily[key]=t}}
+    if(made){avgCache=null;k.log('consumo_automatico',{fecha:t,registros:made});k.persist();k.head()}return made},
+  autoDay(unit,d){const k=K();let n=0,v=0;const beds=new Set();for(const m of k.st.moves){if(m.source!=='auto'||m.from!==unit||m.serviceDate!==d)continue;n++;v+=valueOf(k.getSku(m.itemId),Number(m.qty)||0)||0;beds.add(m.bed)}return {n,value:v,patients:beds.size}},
+  // 📥 lo que llegó del pedido central: suma a la bodega principal
+  pendingReceipt(){const k=K(),o=coll('supplyOrders').filter(o=>o.status==='pendiente').sort((a,b)=>String(b.time).localeCompare(String(a.time)))[0];
+    if(o)return {kind:'order',id:o.id,date:o.date,lines:o.lines.map(l=>({id:l.id,qty:l.qty}))};
+    const lim=addDays(today(),-14),cl=coll('closings').filter(c=>!c.receivedAt&&String(c.date)>=lim&&c.rows.some(r=>r.order>0)).sort((a,b)=>String(b.time||b.date).localeCompare(String(a.time||a.date)))[0];
+    return cl?{kind:'closing',id:cl.id,date:cl.date,lines:cl.rows.filter(r=>r.order>0).map(r=>({id:r.id,qty:r.order}))}:null},
+  receive(list,src){const k=K(),st=k.st,ids=[],d=k.date();let value=0;
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('ent'),time:new Date().toISOString(),localDate:d,actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,type:'recepcion',source:'bodega_principal',orderId:src?.id||null,from:null,to:'central',itemId:id,qty:+qty};st.moves.push(m);ids.push(m.id);value+=valueOf(x,+qty)||0}
+    if(!ids.length)return {n:0,value:0};const replace=[];
+    if(src?.kind==='order'){const o=coll('supplyOrders').find(z=>z.id===src.id);if(o){replace.push({coll:'supplyOrders',obj:JSON.parse(JSON.stringify(o))});o.status='recibido';o.receivedAt=d;o.received=list.filter(l=>l.qty>0)}}
+    if(src?.kind==='closing'){const c=coll('closings').find(z=>z.id===src.id);if(c){replace.push({coll:'closings',obj:JSON.parse(JSON.stringify(c))});c.receivedAt=d}}
+    avgCache=null;k.pushUndo({label:`Llegó el pedido central (${ins(ids.length)})`,moves:ids,...(replace.length?{replace}:{})});k.log('entrada_bodega_principal',{lineas:ids.length,origen:'modo fácil'});k.persist();k.head();return {n:ids.length,value}},
   expected:id=>K().stock('central',id),
   stock:(loc,id)=>K().stock(loc,id),
   saveCount(list){const k=K(),st=k.st,ws=weekStart(today()),counts=[],rows=[];

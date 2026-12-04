@@ -32,17 +32,17 @@ const back=document.createElement('button');back.type='button';back.id='easyBack
 function goAdvanced(view){close();if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
 
 /* ---------- dibujo ---------- */
-function paint(){if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
-  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
+function paint(){if(window.UciSync?.needKey())S.screen='clave';else if(S.screen==='clave')S.screen='home';if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
+  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci,recibir,pacientes,clave}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
   const s=root.querySelector('[data-autofocus]');if(s&&matchMedia('(pointer:fine)').matches)s.focus()}
 const top=(title,backTo='home')=>`<div class="ez-top"><button type="button" class="ez-x" data-go="${backTo}">← Volver</button><h1>${title}</h1></div>`;
 const BIG=(c,go,ico,t,s)=>`<button type="button" class="ez-big ${c}" data-go="${go}"><span class="ez-ico">${ico}</span><span><b>${t}</b><small>${s}</small></span></button>`;
 function home(){const k=K(),u=unit(),r=role(),name=k.st.operator?', '+esc(String(k.st.operator).split(' ')[0]):'';
   const chip=r==='bodega'?'<span class="ez-unitchip ez-static">🏬 Bodega</span>':`<button type="button" class="ez-unitchip" data-go="uci">📍 ${u?esc(E().unitName(u)):'Elegir mi UCI'} <small>${u?'cambiar':''}</small></button>`;
   const btns=r==='bodega'
-   ?BIG('c5b','enviar','🚚','Enviar a una UCI','Lo que sale de la bodega')+BIG('c2','contar','📦','Contar la bodega','Los jueves: cuántos quedan')+BIG('c3','prestamo','🤝','Prestar o pedir prestado','A otras áreas del hospital')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata')
-   :BIG('c1','anotar','✏️','Anotar lo que se gastó hoy','Guantes, jeringas, gasas…')+BIG('c6','miuci','📋','Mi UCI','Lo que tengo y cuánto vale')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata');
-  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}</header>
+   ?BIG('c7','recibir','📥','Llegó el pedido central','Lo que entra a la bodega')+BIG('c5b','enviar','🚚','Enviar a una UCI','Lo que sale de la bodega')+BIG('c2','contar','📦','Contar la bodega','Los jueves: cuántos quedan')+BIG('c3','prestamo','🤝','Prestar o pedir prestado','A otras áreas del hospital')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata')
+   :BIG('c8','pacientes','🛏','Mis pacientes','La condición de cada cama')+BIG('c6','miuci','📋','Mi UCI','Lo que tengo y cuánto vale')+BIG('c1','anotar','✏️','Anotar algo extra','Lo que no está en la condición del paciente')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata');
+  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}${syncTxt()}</header>
   <div class="ez-menu">${btns}</div>
   <button type="button" class="ez-switch" data-role="${r==='bodega'?'uci':'bodega'}">🔄 Cambiar: ${r==='bodega'?'trabajo en una UCI':'trabajo en la bodega'}</button>
   <button type="button" class="ez-adv" data-adv="1">⚙ Herramientas del coordinador <small>(avanzado)</small></button>`}
@@ -73,10 +73,43 @@ function confirmEnviar(){const e=E(),k=K(),u=S.dest,list=Object.entries(S.env).f
    <p class="ez-total">Valor del envío: <b>${money(tot)}</b>${sinPrecio?`<small> (${sinPrecio} sin precio)</small>`:''}</p>
    <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="enviar">✅ Sí, enviar</button></div>`)}
 
+/* ---------- 📥 llegó el pedido central (bodega) ---------- */
+function recibir(){const e=E(),k=K(),q=clean(S.q||'');if(S.rec==null){const src=e.pendingReceipt();S.recSrc=src;S.rec={};if(src)for(const l of src.lines)S.rec[l.id]=l.qty}
+  const src=S.recSrc,ped=new Map((src?.lines||[]).map(l=>[l.id,l.qty]));
+  const all=e.items().filter(x=>!q||clean(x.name).includes(q)).sort((a,b)=>(ped.has(b.id))-(ped.has(a.id))||a.name.localeCompare(b.name));
+  const inPed=all.filter(x=>ped.has(x.id)),rest=all.filter(x=>!ped.has(x.id)),n=Object.values(S.rec).filter(v=>v>0).length;
+  const row=x=>{const v=S.rec[x.id]||0,p=ped.get(x.id);return `<div class="ez-row ${v?'has':''}"><div class="ez-name"><b>${esc(x.name)}</b><small>se cuenta en ${esc(e.emp(x))}${p!=null?` · se pidieron: <b>${nf(p)}</b>`:''}</small></div>
+    <div class="ez-step"><button type="button" class="ez-pm" data-rminus="${esc(x.id)}" aria-label="Quitar uno">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-r="${esc(x.id)}" value="${v||''}" placeholder="0" aria-label="Cuántos llegaron de ${esc(x.name)}"/><button type="button" class="ez-pm plus" data-rplus="${esc(x.id)}" aria-label="Agregar uno">+</button></div></div>`};
+  return top('📥 Llegó el pedido central')+`<p class="ez-help">${src?`Pedido del <b>${esc(dayTxt(src.date))}</b>. Ya puse lo que se pidió: <b>corrige con − y + lo que llegó de verdad</b>.`:'No hay un pedido pendiente. Busca cada insumo que llegó y pon cuántos.'} Al guardar se suma a la bodega.</p>
+  <input type="search" class="ez-search" data-search="1" placeholder="🔍 Buscar insumo…" value="${esc(S.q||'')}" aria-label="Buscar insumo"/>
+  <div class="ez-list">${inPed.length?`<h2>Lo que se pidió</h2>${inPed.map(row).join('')}`:''}${(q||!inPed.length||S.all)?`<h2>${inPed.length?'Otros insumos':'Insumos'}</h2>${rest.map(row).join('')}`:`<button type="button" class="ez-more" data-all="1">¿Llegó algo que no se pidió? Ver todos ▾</button>`}${!all.length?'<p class="ez-empty">No encontré ese insumo.</p>':''}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="recibir" ${n?'':'disabled'}>✅ GUARDAR${n?` (${n} ${n===1?'insumo':'insumos'})`:''}</button></div>`}
+function confirmRecibir(){const e=E(),k=K(),list=Object.entries(S.rec).filter(([,v])=>v>0);let tot=0;const ped=new Map((S.recSrc?.lines||[]).map(l=>[l.id,l.qty]));
+  const rows=list.map(([id,v])=>{const x=k.getSku(id),val=e.value(id,v),p=ped.get(id);if(val)tot+=val;return `<li class="${p!=null&&v<p?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)}<span class="ez-val">${val==null?'sin precio':money(val)}</span>${p!=null&&v<p?`<em>Llegó menos de lo pedido (${nf(p)})</em>`:''}</li>`}).join('');
+  const missing=[...ped.keys()].filter(id=>!(S.rec[id]>0)).length;
+  sheet(`<h2>¿Está bien?</h2><p>Esto se suma a la bodega:</p><ul class="ez-sum">${rows}</ul>${missing?`<p class="ez-help">⚠ ${missing} ${missing===1?'insumo pedido no llegó':'insumos pedidos no llegaron'}.</p>`:''}<p class="ez-total">Valor: <b>${money(tot)}</b></p>
+   <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="recibir">✅ Sí, guardar</button></div>`)}
+
+/* ---------- 🛏 mis pacientes (UCI) ---------- */
+const PROF=[['vacia','Vacía','⬜'],['estable','Estable','🙂'],['tot','TOT','🫁'],['tqt','TQT','🫁'],['vaso','Vasoactivo','💉'],['piso','Piso','🚶']];
+function pacientes(){const e=E(),u=unit();if(!S.beds){S.beds={};for(const r of e.beds(u))S.beds[r.bed]=r.profile}
+  const ids=Object.keys(S.beds).map(Number).sort((a,b)=>a-b);
+  if(!ids.length)return top('🛏 Mis pacientes')+`<div class="ez-card ez-info">${esc(e.unitName(u))} no tiene camas en la app.</div>`;
+  const occ=ids.filter(b=>S.beds[b]!=='vacia'),day=occ.reduce((a,b)=>a+e.bedDayValue(u,b,S.beds[b]),0);
+  return top('🛏 Mis pacientes · '+esc(e.unitName(u)))+`<div class="ez-card ez-money ez-pac"><b>${occ.length}</b><small>${occ.length===1?'paciente':'pacientes'} · gastan unos <b>${money(day)}</b> al día</small></div>
+  <p class="ez-help">Toca la condición de cada paciente. Si la cama no tiene paciente, toca <b>Vacía</b>. Cada día la app descuenta sola de la UCI lo que gasta cada paciente según su condición.</p>
+  <div class="ez-beds">${ids.map(b=>`<div class="ez-bed ${S.beds[b]!=='vacia'?'on':''}"><b>Cama ${b+1}</b><div class="ez-prof">${PROF.map(([p,l,i])=>`<button type="button" class="${S.beds[b]===p?'sel':''} p-${p}" data-bed="${b}" data-prof="${p}" aria-pressed="${S.beds[b]===p}">${i} ${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="pacientes">✅ GUARDAR</button></div>`}
+
+function clave(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>🔑 Clave del hospital</h1><p>Escríbela una sola vez en este equipo. Te la da el coordinador.</p></header>
+  <input type="password" class="ez-search" data-clave="1" placeholder="Clave" autocomplete="current-password" data-autofocus="1"/>${S.claveErr?`<p class="ez-err">${esc(S.claveErr)}</p>`:''}
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="clave">✅ ENTRAR</button></div>`}
+function syncTxt(){const y=window.UciSync;if(!y?.enabled)return '';const st=y.status;return `<p class="ez-sync ${st}">${st==='ok'?'☁ Todo guardado en el servidor':st==='offline'?'📴 Sin internet: se guarda aquí y se sube después':'⏳ Guardando…'}</p>`}
 /* ---------- 📋 mi UCI: consolidado del mes y su valor ---------- */
 function miuci(){const e=E(),k=K(),u=unit(),ym=k.date().slice(0,7),mes=MESES[Number(ym.slice(5))-1],R=e.unitSummary(u,ym);
   const it=r=>`<div class="ez-item"><b>${esc(r.name)}</b> <small>(${esc(r.pres)})</small><p>recibió <b>${nf(r.rec)}</b> · gastó <b>${nf(r.gas)}</b>${r.queda!=null?` · quedan <b class="${r.queda<0?'neg':''}">${nf(r.queda)}</b>`:''}${r.noPrice?' <span class="ez-np">sin precio</span>':r.queda>0?` <span class="ez-val">= ${money(r.vQueda)}</span>`:''}</p></div>`;
   return top('📋 '+esc(e.unitName(u))+' · '+mes)+`
+  ${(()=>{const a=e.autoDay(u,k.date());return a.n?`<div class="ez-card ez-info">🛏 Hoy se descontaron solos <b>${a.n}</b> insumos de <b>${a.patients}</b> ${a.patients===1?'paciente':'pacientes'} (<b>${money(a.value)}</b>), según su condición.</div>`:''})()}
   ${R.active?'':`<div class="ez-card ez-info">ℹ La bodega todavía no le ha enviado nada a ${esc(e.unitName(u))} desde esta app. Cuando envíe, aquí verás lo que tienes.</div>`}
   <div class="ez-tri"><div class="ez-k k1"><small>RECIBIDO</small><b>${money(R.rec)}</b></div><div class="ez-k k2"><small>GASTADO</small><b>${money(R.gas)}</b></div><div class="ez-k k3"><small>QUEDA</small><b>${money(R.queda)}</b></div></div>
   ${R.antes>0?`<p class="ez-help">Antes de que la bodega empezara a enviarle (${esc(dayTxt(R.start))}), ${esc(e.unitName(u))} gastó <b>${money(R.antes)}</b> este mes; eso se descontó de la bodega.</p>`:''}
@@ -165,11 +198,12 @@ const closeSheet=()=>{const s=root.querySelector('.ez-sheet');if(s)s.hidden=true
 function go(screen){S.q='';if(screen==='uci'){S.pickFor='mine';S.after='home';S.next=null}
   if((screen==='anotar'||screen==='miuci')&&!unit()){S.pickFor='mine';S.after='home';S.next=screen;screen='uci'}
   if(screen==='enviar'){S.env={};S.all=false;if(!S.keepDest)S.dest=null;S.keepDest=false;if(!S.dest){S.pickFor='dest';S.after='home';S.next='enviar';screen='uci'}}
-  if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};S.screen=screen;paint()}
+  if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};if(screen==='recibir'){S.rec=null;S.all=false}if(screen==='pacientes'){if(!unit()){S.pickFor='mine';S.after='home';S.next='pacientes';screen='uci'}S.beds=null}S.screen=screen;paint()}
 function setQ(map,id,v,allowNull){map[id]=v==null&&allowNull?null:Math.max(0,v||0);if(!allowNull&&!map[id])delete map[id]}
-function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.screen==='enviar'?S.env:S.qty,id=inp?.dataset.q||inp?.dataset.c||inp?.dataset.e;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
+function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.screen==='enviar'?S.env:S.screen==='recibir'?S.rec:S.qty,id=inp?.dataset.q||inp?.dataset.c||inp?.dataset.e||inp?.dataset.r;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
 function footer(){const b=root.querySelector('.ez-save');if(!b)return;if(S.screen==='anotar'){const n=Object.values(S.qty).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
   else if(S.screen==='contar'){const n=Object.values(S.cnt).filter(v=>v!=null).length;b.disabled=!n;b.textContent='✅ GUARDAR CONTEO'+(n?` (${n} contados)`:'')}
+  else if(S.screen==='recibir'){const n=Object.values(S.rec).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
   else if(S.screen==='enviar'){const n=Object.values(S.env).filter(v=>v>0).length,tot=Object.entries(S.env).reduce((a,[id,v])=>a+(E().value(id,v)||0),0);b.disabled=!n;b.textContent=envLabel(n,tot)}
   else if(S.screen==='prestamoForm'){const F=S.form;b.disabled=!((F.itemId||F.q)&&F.qty>0&&F.area)}}
 function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset,e2=E(),k=K();
@@ -180,6 +214,12 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.da
   if(d.chgdest){S.pickFor='dest';S.after='home';S.next='enviar';S.screen='uci';paint();return}
   if(d.eplus||d.eminus){const id=d.eplus||d.eminus;setQ(S.env,id,(S.env[id]||0)+(d.eplus?1:-1));refreshRow(b);return}
   if(d.save==='enviar'){confirmEnviar();return}
+  if(d.rplus||d.rminus){const id=d.rplus||d.rminus;setQ(S.rec,id,(S.rec[id]||0)+(d.rplus?1:-1));refreshRow(b);return}
+  if(d.save==='recibir'){confirmRecibir();return}
+  if(d.sheet==='recibir'){const r=e2.receive(Object.entries(S.rec).map(([id,qty])=>({id,qty})),S.recSrc);closeSheet();S.done={msg:`Se sumaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a la bodega (<b>${money(r.value)}</b>).`,again:'enviar',againTxt:'🚚 Ahora enviar a una UCI'};S.screen='listo';paint();return}
+  if(d.prof){S.beds[d.bed]=d.prof;const y=root.scrollTop,wy=window.scrollY;paint();root.scrollTop=y;window.scrollTo(0,wy);return}
+  if(d.save==='pacientes'){const u=unit(),cur=Object.fromEntries(e2.beds(u).map(r=>[r.bed,r.profile])),ch=Object.fromEntries(Object.entries(S.beds).filter(([b,p])=>cur[b]!==p));e2.setBeds(u,ch);const made=e2.runDaily();const occ=Object.values(S.beds).filter(p=>p!=='vacia').length;S.done={msg:`Quedó guardado: <b>${occ}</b> ${occ===1?'paciente':'pacientes'} en ${esc(e2.unitName(u))}. Cada día se descuenta solo lo que gasta cada uno según su condición.${made?` Hoy ya se descontaron ${made} registros.`:''}`,again:'miuci',againTxt:'📋 Ver Mi UCI'};S.screen='listo';paint();return}
+  if(d.save==='clave'){const v=root.querySelector('[data-clave]')?.value.trim();if(!v)return;b.disabled=true;window.UciSync.setKey(v).then(ok=>{S.claveErr=ok?'':'Esa clave no es. Pregúntale al coordinador.';S.screen=ok?'home':'clave';paint()});return}
   if(d.sheet==='enviar'){const u=S.dest,r=e2.sendToUnit(u,Object.entries(S.env).map(([id,qty])=>({id,qty})));closeSheet();S.done={msg:`Se enviaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a <b>${esc(e2.unitName(u))}</b> por <b>${money(r.value)}</b>. Ya salieron de la bodega y entraron a la UCI.`,again:'enviar',againTxt:'🚚 Enviar a otra UCI'};S.screen='listo';paint();return}
   if(d.day){S.day=d.day;paint();return}
   if(d.all){S.all=true;paint();return}
@@ -207,13 +247,17 @@ function onInput(e){const t=e.target,d=t.dataset;
   if(d.farea){S.form.area=t.value.trim();footer();return}
   if(d.fwho){S.form.who=t.value.trim();return}
   if(d.fqty){S.form.qty=Math.max(0,Number(t.value)||0);footer();return}
+  if(d.r){const v=t.value===''?0:Number(t.value);setQ(S.rec,d.r,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.rec[d.r]);footer();return}
   if(d.e){const v=t.value===''?0:Number(t.value);setQ(S.env,d.e,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.env[d.e]);footer();return}
   if(d.q){const v=t.value===''?0:Number(t.value);setQ(S.qty,d.q,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.qty[d.q]);footer();return}
   if(d.c){const v=t.value===''?null:Number(t.value);S.cnt[d.c]=v==null||!Number.isFinite(v)?null:Math.max(0,v);if(S.cnt[d.c]==null)delete S.cnt[d.c];t.closest('.ez-row').classList.toggle('has',S.cnt[d.c]!=null);footer()}}
 function onChange(){}
 
 /* ---------- arranque ---------- */
-function init(){document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
+function daily(){try{if(window.UciSync?.enabled&&!window.UciSync.synced)return;E()?.runDaily()}catch(e){console.error(e)}}
+window.addEventListener('uci:sync-changed',()=>{daily();if(root&&!root.hidden&&['home','miuci','gasto','prestamo','clave'].includes(S.screen)&&!root.querySelector('.ez-sheet:not([hidden])'))paint()});
+setInterval(daily,30*60000);
+function init(){setTimeout(daily,1500);document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,50));else setTimeout(init,50);
 window.UciFacil={open,close};
 })();

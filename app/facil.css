@@ -128,3 +128,18 @@ html.easy-on,html.easy-on body{overflow:hidden}
 .ez-np{color:#b26a00;font-size:14px;font-weight:700}
 .ez-info{background:#e3f2fd;border-color:#90caf9;font-size:17px}
 @media(max-width:420px){.ez-k b{font-size:18px}.ez-tri{gap:6px}}
+/* v9.3: pedido central, mis pacientes, clave y estado del servidor */
+.c7{background:#5d4037}.c8{background:#283593}
+.ez-sync{margin:10px 0 0;font-size:15px;font-weight:700}
+.ez-sync.ok{color:#2e7d32}.ez-sync.offline{color:#b26a00}.ez-sync.busy{color:#546e7a}
+.ez-err{color:#c62828;font-weight:800;text-align:center;font-size:19px}
+.ez-pac b{font-size:52px!important}.ez-pac small b{font-size:inherit!important;display:inline!important;color:#1b5e20}
+.ez-beds{display:flex;flex-direction:column;gap:10px}
+.ez-bed{background:#fff;border:2px solid #dde3e8;border-radius:18px;padding:12px 14px}
+.ez-bed.on{border-color:#283593;background:#f3f4ff}
+.ez-bed>b{display:block;font-size:22px;margin-bottom:8px}
+.ez-prof{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ez-prof button{min-height:56px;border:2px solid #b0bec5;border-radius:14px;background:#fff;font-size:17px!important;font-weight:800!important;padding:4px}
+.ez-prof button.sel{color:#fff!important;border-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.ez-prof .p-vacia.sel{background:#78909c}.ez-prof .p-estable.sel{background:#2e7d32}.ez-prof .p-tot.sel{background:#c62828}
+.ez-prof .p-tqt.sel{background:#ad1457}.ez-prof .p-vaso.sel{background:#e65100}.ez-prof .p-piso.sel{background:#1565c0}

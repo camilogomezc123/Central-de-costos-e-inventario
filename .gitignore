@@ -1,3 +1,4 @@
 # copias de respaldo locales
 *.bak.*
 *.bak
+data/

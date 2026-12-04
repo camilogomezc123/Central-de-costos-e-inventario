@@ -914,6 +914,21 @@ html.easy-on,html.easy-on body{overflow:hidden}
 .ez-np{color:#b26a00;font-size:14px;font-weight:700}
 .ez-info{background:#e3f2fd;border-color:#90caf9;font-size:17px}
 @media(max-width:420px){.ez-k b{font-size:18px}.ez-tri{gap:6px}}
+/* v9.3: pedido central, mis pacientes, clave y estado del servidor */
+.c7{background:#5d4037}.c8{background:#283593}
+.ez-sync{margin:10px 0 0;font-size:15px;font-weight:700}
+.ez-sync.ok{color:#2e7d32}.ez-sync.offline{color:#b26a00}.ez-sync.busy{color:#546e7a}
+.ez-err{color:#c62828;font-weight:800;text-align:center;font-size:19px}
+.ez-pac b{font-size:52px!important}.ez-pac small b{font-size:inherit!important;display:inline!important;color:#1b5e20}
+.ez-beds{display:flex;flex-direction:column;gap:10px}
+.ez-bed{background:#fff;border:2px solid #dde3e8;border-radius:18px;padding:12px 14px}
+.ez-bed.on{border-color:#283593;background:#f3f4ff}
+.ez-bed>b{display:block;font-size:22px;margin-bottom:8px}
+.ez-prof{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ez-prof button{min-height:56px;border:2px solid #b0bec5;border-radius:14px;background:#fff;font-size:17px!important;font-weight:800!important;padding:4px}
+.ez-prof button.sel{color:#fff!important;border-color:transparent;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.ez-prof .p-vacia.sel{background:#78909c}.ez-prof .p-estable.sel{background:#2e7d32}.ez-prof .p-tot.sel{background:#c62828}
+.ez-prof .p-tqt.sel{background:#ad1457}.ez-prof .p-vaso.sel{background:#e65100}.ez-prof .p-piso.sel{background:#1565c0}
 
 </style>
 
@@ -1805,7 +1820,7 @@ window.addEventListener('uci:cost:price',e=>{const d=e.detail;if(!d)return;const
 function recordedCostForBed(unit,bed){const id=unit+'-'+(bed+1),rows=st.moves.filter(m=>m.type==='consumo_paciente'&&m.bed===id&&m.time.slice(0,10)===date());let value=0,missing=0;for(const row of rows){const x=getSku(row.itemId);if(x?.price==null||!x.clinicalToStock){missing++;continue}value+=(row.qty/x.clinicalToStock)*x.price}return {recorded:rows.length>0,value,missing,lines:rows.length}};
 window.UciInventory={mount,render,getCostForBed:recordedCostForBed,getAvatar:(unit,bed)=>st.avatars[supportKey(unit,bed)]||'clinico',getAvatarsForUnit:(unit,n)=>Array.from({length:n},(_,i)=>st.avatars[supportKey(unit,i)]||'clinico'),syncProfile:(unit,bed,profile)=>{const key=supportKey(unit,bed),old=st.supports[key],next={...fromProfile(profile),active:old?.active??false};
 if(stateSignature(old||{})!==stateSignature(next))delete st.bedPlans[key];st.supports[key]=next;log('perfil_desde_3d',{unit,bed:bed+1,anterior:old||null,nuevo:next});persist()},focus:(unit,bed,profile)=>{focused={unit,bed,profile};if(view==='paciente')location=unit;if(el('invBody'))render()},showPatient:()=>{view='paciente';location=focused.unit;render()},getCurrentBedSupport:()=>supports(),getStatus:()=>({items:cat().length,moves:st.moves.length,requests:st.requests.length}),getReport:(form)=>deriveReport(form),alerts,stockSummary,crossReport,crossSheet,setPrices,backupNow,lastBackup:()=>{try{return localStorage.getItem(BACKUP_KEY)}catch{return null}},lastUndo,undoLast,openView:(v,loc,o={})=>{view=v;if(loc)location=loc;search='';if(o.filter)showOnly=o.filter;if(o.qcMode){qcMode=o.qcMode;qcIdx=0}render()},today:date,getItem:id=>getSku(id),getCatalog:()=>cat(),locName:locate,typeLabel,recordDate,getReportFiles:(form)=>reportFiles(deriveReport(form)),zipBlob};
-window.UciInventory._core={get st(){return st},set st(v){st=v},get view(){return view},set view(v){view=v},get location(){return location},set location(v){location=v},stock,netMoves,persist,render,head,pushUndo,lastUndo,log,getSku,cat:()=>cat(),el,notice,date,locate,n,esc,clean,number,fmt,LOC,SRC,recordDate,dateUTC,isoUTC,typeLabel,makeDefault,backupNow};
+window.UciInventory._core={get st(){return st},beds:{count:u=>SRC.units.find(x=>x.id===u)?.beds||0,get:(u,b)=>{const s=st.supports[supportKey(u,b)];return s?{...s,profile:profileId(s),label:clinicalLabel(s)}:null},set:(u,b,p)=>{const key=supportKey(u,b),old=st.supports[key]||null;const s=p==='vacia'?{...(old||fromProfile('estable')),active:false}:{...fromProfile(p),active:true};if(!old||stateSignature(old)!==stateSignature(s))delete st.bedPlans[key];st.supports[key]=s;log('soporte_cama',{unit:u,bed:b+1,anterior:old,nuevo:{...s},origen:'modo fácil'});window.dispatchEvent(new CustomEvent('uci:inventory:support',{detail:{unit:u,bed:b,support:s}}))},daily:(u,b,p)=>{const s=p?(p==='vacia'?null:{...fromProfile(p),active:true}):st.supports[supportKey(u,b)];if(!s?.active)return [];return bedRequired(u,b,s).filter(r=>!r.event&&r.stockQty>0).map(r=>({id:r.id,qty:+r.stockQty}))},label:p=>clinicalLabel(fromProfile(p))},set st(v){st=v},get view(){return view},set view(v){view=v},get location(){return location},set location(v){location=v},stock,netMoves,persist,render,head,pushUndo,lastUndo,log,getSku,cat:()=>cat(),el,notice,date,locate,n,esc,clean,number,fmt,LOC,SRC,recordDate,dateUTC,isoUTC,typeLabel,makeDefault,backupNow};
 })();
 
 </script>
@@ -2341,6 +2356,34 @@ const easy={
     const sum=f=>rows.reduce((a,r)=>a+(r[f]||0),0);
     rows.sort((a,b)=>((b.vRec||0)+(b.vGas||0))-((a.vRec||0)+(a.vGas||0))||a.name.localeCompare(b.name));
     return {rows,rec:sum('vRec'),gas:sum('vGas'),queda:sum('vQueda'),envios:[...env.values()].sort((a,b)=>b.date.localeCompare(a.date)),active:!!start,start,antes}},
+  // 🛏 condición de cada paciente por cama y descuento automático diario según su condición
+  beds:unit=>{const k=K(),n=k.beds.count(unit);return Array.from({length:n},(_,b)=>{const s=k.beds.get(unit,b);return {bed:b,profile:s?.active?s.profile:'vacia'}})},
+  bedDayValue(unit,b,p){const k=K();return k.beds.daily(unit,b,p).reduce((a,r)=>a+(valueOf(k.getSku(r.id),r.qty)||0),0)},
+  setBeds(unit,map){const k=K();let n=0;for(const [b,p] of Object.entries(map)){k.beds.set(unit,+b,p);n++}if(n){k.persist();k.head()}return n},
+  // Una vez por día y por cama ocupada: resta de la UCI lo que gasta ese paciente según su condición (si no se abrió la app, pone al día hasta 14 días).
+  // Ids fijos por cama-día-insumo: aunque lo corran dos equipos, no se duplica.
+  runDaily(){const k=K(),st=k.st,set=settings(),t=today();if(!k.beds)return 0;set.autoDaily=set.autoDaily||{};const have=new Set(st.moves.map(m=>m.id));let made=0;
+    for(const u of UNITS()){const n=k.beds.count(u.id);for(let b=0;b<n;b++){const key=u.id+'|'+b,s=k.beds.get(u.id,b);
+      if(!s?.active){set.autoDaily[key]=addDays(t,-1);continue}   // vacía: si hoy llega un paciente, hoy sí se descuenta
+      let d=set.autoDaily[key]?addDays(set.autoDaily[key],1):t;if(daysBetween(d,t)>13)d=addDays(t,-13);
+      const lines=k.beds.daily(u.id,b);
+      for(;d<=t;d=addDays(d,1))for(const {id,qty} of lines){const mid=`auto-${u.id}-${b+1}-${d}-${id}`;if(have.has(mid))continue;const x=k.getSku(id);
+        const m={id:mid,time:d+'T11:00:00.000Z',localDate:d,serviceDate:d,actor:'Automático (condición del paciente)',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,patientState:s.label,type:'consumo_paciente',source:'auto',from:u.id,to:null,itemId:id,qty,bed:`${u.id}-${b+1}`};
+        if(takeFromCentral(u.id,d))m.takenFrom='central';st.moves.push(m);have.add(mid);made++}
+      set.autoDaily[key]=t}}
+    if(made){avgCache=null;k.log('consumo_automatico',{fecha:t,registros:made});k.persist();k.head()}return made},
+  autoDay(unit,d){const k=K();let n=0,v=0;const beds=new Set();for(const m of k.st.moves){if(m.source!=='auto'||m.from!==unit||m.serviceDate!==d)continue;n++;v+=valueOf(k.getSku(m.itemId),Number(m.qty)||0)||0;beds.add(m.bed)}return {n,value:v,patients:beds.size}},
+  // 📥 lo que llegó del pedido central: suma a la bodega principal
+  pendingReceipt(){const k=K(),o=coll('supplyOrders').filter(o=>o.status==='pendiente').sort((a,b)=>String(b.time).localeCompare(String(a.time)))[0];
+    if(o)return {kind:'order',id:o.id,date:o.date,lines:o.lines.map(l=>({id:l.id,qty:l.qty}))};
+    const lim=addDays(today(),-14),cl=coll('closings').filter(c=>!c.receivedAt&&String(c.date)>=lim&&c.rows.some(r=>r.order>0)).sort((a,b)=>String(b.time||b.date).localeCompare(String(a.time||a.date)))[0];
+    return cl?{kind:'closing',id:cl.id,date:cl.date,lines:cl.rows.filter(r=>r.order>0).map(r=>({id:r.id,qty:r.order}))}:null},
+  receive(list,src){const k=K(),st=k.st,ids=[],d=k.date();let value=0;
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('ent'),time:new Date().toISOString(),localDate:d,actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,type:'recepcion',source:'bodega_principal',orderId:src?.id||null,from:null,to:'central',itemId:id,qty:+qty};st.moves.push(m);ids.push(m.id);value+=valueOf(x,+qty)||0}
+    if(!ids.length)return {n:0,value:0};const replace=[];
+    if(src?.kind==='order'){const o=coll('supplyOrders').find(z=>z.id===src.id);if(o){replace.push({coll:'supplyOrders',obj:JSON.parse(JSON.stringify(o))});o.status='recibido';o.receivedAt=d;o.received=list.filter(l=>l.qty>0)}}
+    if(src?.kind==='closing'){const c=coll('closings').find(z=>z.id===src.id);if(c){replace.push({coll:'closings',obj:JSON.parse(JSON.stringify(c))});c.receivedAt=d}}
+    avgCache=null;k.pushUndo({label:`Llegó el pedido central (${ins(ids.length)})`,moves:ids,...(replace.length?{replace}:{})});k.log('entrada_bodega_principal',{lineas:ids.length,origen:'modo fácil'});k.persist();k.head();return {n:ids.length,value}},
   expected:id=>K().stock('central',id),
   stock:(loc,id)=>K().stock(loc,id),
   saveCount(list){const k=K(),st=k.st,ws=weekStart(today()),counts=[],rows=[];
@@ -3375,6 +3418,96 @@ window.UciAyudas={AYUDAS,refresh:()=>{apply();strip()}};
 })();
 
 </script><script>
+/* UCI Occidente · Datos compartidos entre equipos (bodega y UCI) a través de api.php en el servidor.
+ * - Cada equipo sigue guardando en su navegador (funciona sin internet) y cada pocos segundos se sincroniza.
+ * - Mezcla de 3 vías por registro: lo que cambió aquí desde la última sincronización gana; lo que cambió en otro equipo se trae.
+ *   Movimientos, préstamos, cierres, pedidos e insumos se mezclan por id; conteos, camas y ajustes por clave.
+ * - Solo funciona en la página publicada (https). Abierta como archivo, la app sigue local como antes.
+ */
+(function(){
+'use strict';
+const API='./api.php',KEY='uci_sync_clave_v1',BASE='uci_sync_base_v1';
+const LOCAL_ONLY=new Set(['undo','operator','savedAt']);
+const K=()=>window.UciInventory?._core;
+const enabled=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)||/[?&]sync=1/.test(location.search);
+let clave=get(KEY)||'',ver=-1,H=null,busy=false,again=false,applying=false,status='busy',needKey=false,synced=false,off=false,timer=null;
+function get(k){try{return localStorage.getItem(k)}catch{return null}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){console.warn('sync: sin espacio para la base',e)}}
+try{const b=JSON.parse(get(BASE)||'null');if(b&&b.h){ver=b.ver;H=b.h}}catch{}
+
+/* ---------- huellas (hash corto) ---------- */
+function hs(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)}
+const J=v=>JSON.stringify(v);
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const byId=a=>Array.isArray(a)&&a.length>0&&a.every(x=>isObj(x)&&x.id!=null);
+const strip=st=>{const o={};for(const k of Object.keys(st))if(!LOCAL_ONLY.has(k))o[k]=st[k];return o};
+// huellas de cada registro: ruta → hash
+function hashes(st){const h={};const walk=(path,v,depth)=>{if(byId(v)){for(const x of v)h[path+'#'+x.id]=hs(J(x));h[path+'#']='a';return}
+  if(isObj(v)&&depth<2){for(const k of Object.keys(v))walk(path+'.'+k,v[k],depth+1);h[path+'.']='o';return}h[path]=hs(J(v))};
+  for(const k of Object.keys(st))if(!LOCAL_ONLY.has(k))walk(k,st[k],0);return h}
+
+/* ---------- mezcla de 3 vías: L = este equipo, R = servidor, H = huellas de la última sincronización ---------- */
+function merge(L,R,first){
+  const inBase=p=>!!H&&(H[p]!==undefined||H[p+'#']!==undefined||H[p+'.']!==undefined);
+  function mv(path,l,r,depth,hasL,hasR){
+    if(!hasL&&!hasR)return {keep:false};
+    if(hasL&&!hasR){if(first||!inBase(path))return {v:l,keep:true};               // nuevo aquí
+      return H[path]!==undefined&&hs(J(l))!==H[path]?{v:l,keep:true}:{keep:false}} // otro equipo lo borró
+    if(!hasL&&hasR){if(first||!inBase(path))return {v:r,keep:true};               // nuevo en otro equipo
+      return H[path]!==undefined&&hs(J(r))!==H[path]?{v:r,keep:true}:{keep:false}} // aquí se borró
+    if(Array.isArray(l)&&Array.isArray(r)){
+      if(byId(l)||byId(r))return {v:mergeIds(path,l,r),keep:true};
+      if((l.length||r.length)&&[...l,...r].every(isObj))return {v:unionJson(l,r),keep:true}}
+    else if(isObj(l)&&isObj(r)&&depth<2){const o={};for(const k of new Set([...Object.keys(r),...Object.keys(l)])){const x=mv(path+'.'+k,l[k],r[k],depth+1,k in l,k in r);if(x.keep)o[k]=x.v}return {v:o,keep:true}}
+    if(first)return {v:r,keep:true};
+    const hb=H?.[path];if(hb===undefined)return {v:r,keep:true};
+    return {v:hs(J(l))!==hb?l:r,keep:true}}
+  function mergeIds(path,l,r){const res=new Map(r.map(x=>[String(x.id),x]));const inL=new Set();
+    for(const x of l){const id=String(x.id);inL.add(id);if(first){if(!res.has(id))res.set(id,x);continue}
+      const hb=H?.[path+'#'+id];if(hb===undefined){if(!res.has(id))res.set(id,x);continue}   // nuevo aquí (o ya estaba igual allá)
+      if(hs(J(x))!==hb)res.set(id,x)}                                                       // cambiado aquí: gana
+    if(!first&&H)for(const [id,x] of [...res])if(!inL.has(id)){const hb=H[path+'#'+id];if(hb!==undefined&&hb===hs(J(x)))res.delete(id)} // borrado aquí
+    return [...res.values()]}
+  function unionJson(l,r){const seen=new Set(),o=[];for(const x of [...r,...l]){const s=J(x);if(seen.has(s))continue;seen.add(s);o.push(x)}return o.sort((a,b)=>String(a.time||'').localeCompare(String(b.time||'')))}
+  const out={};for(const k of new Set([...Object.keys(R||{}),...Object.keys(L)])){if(LOCAL_ONLY.has(k))continue;const x=mv(k,L[k],R?.[k],0,k in L,!!R&&k in R);if(x.keep)out[k]=x.v}
+  return out}
+
+/* ---------- ciclo ---------- */
+function setStatus(s){if(s===status)return;status=s;window.dispatchEvent(new CustomEvent('uci:sync-status',{detail:{status}}))}
+async function call(method,body){const r=await fetch(API+(method==='GET'?'?ver='+ver+'&t='+Date.now():''),{method,headers:{'X-Clave':clave,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
+  if(r.status===401){needKey=true;setStatus('busy');window.dispatchEvent(new CustomEvent('uci:sync-changed'));throw Object.assign(new Error('clave'),{quiet:true})}
+  if(r.status===503||r.status===404){off=true;throw Object.assign(new Error('sin servidor'),{quiet:true})}
+  const j=await r.json().catch(()=>null);if(r.status===409)return {conflict:true};if(!r.ok||!j?.ok)throw new Error(j?.error||('HTTP '+r.status));return j}
+async function sync(){if(!enabled||off||!clave||needKey)return;const k=K();if(!k?.st)return;if(busy){again=true;return}busy=true;
+  try{setStatus(status==='offline'?'offline':'busy');
+    const j=await call('GET');const local=k.st,first=ver<0||!H;
+    let merged,remoteHash=null;
+    if(j.same)merged=strip(local);
+    else{const R=j.state;if(!R){merged=strip(local)}else{merged=merge(strip(local),R,first);remoteHash=hs(J(R))}}
+    const mh=hs(J(merged)),lh=hs(J(strip(local)));
+    if(mh!==lh){applying=true;try{const keep={undo:local.undo,operator:local.operator};k.st={...merged,...keep};k.persist()}finally{applying=false}
+      if(document.querySelector('#inventoryView:not([hidden])'))try{k.render()}catch{}
+      window.dispatchEvent(new CustomEvent('uci:sync-changed'))}
+    const newH=hashes(merged);
+    const changedVsBase=!H||Object.keys(newH).length!==Object.keys(H).length||Object.keys(newH).some(p=>H[p]!==newH[p]);
+    const needPush=j.same?changedVsBase:(remoteHash===null||mh!==remoteHash);
+    if(needPush){const p=await call('POST',{base:j.ver,state:merged});if(p.conflict){again=true;return}ver=p.ver}else ver=j.ver;
+    H=newH;put(BASE,J({ver,h:H}));synced=true;setStatus('ok');
+    if(!j.same||needPush)window.dispatchEvent(new CustomEvent('uci:sync-changed'));
+  }catch(e){if(!e.quiet){console.warn('sync',e);setStatus('offline')}}
+  finally{busy=false;if(again){again=false;setTimeout(sync,400)}}}
+function soon(ms=1200){clearTimeout(timer);timer=setTimeout(sync,ms)}
+window.addEventListener('uci:saved',()=>{if(!applying)soon()});
+window.addEventListener('online',()=>soon(200));
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(200)});
+setInterval(()=>{if(document.visibilityState==='visible')sync()},15000);
+async function setKey(v){clave=String(v||'').trim();needKey=false;off=false;put(KEY,clave);try{await call('GET');ver=ver;soon(50);return true}catch(e){if(needKey){put(KEY,'');clave='';}return !needKey}}
+function start(){if(!enabled)return;if(!clave){fetch(API+'?ver=-2',{cache:'no-store'}).then(r=>{if(r.status===401){needKey=true;window.dispatchEvent(new CustomEvent('uci:sync-changed'))}else off=true}).catch(()=>{});return}soon(300)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,400));else setTimeout(start,400);
+window.UciSync={get enabled(){return enabled&&!off},get status(){return status},get synced(){return synced||!enabled||off},needKey:()=>enabled&&!off&&needKey,setKey,sync:()=>sync(),_merge:merge,_hashes:hashes,_setH:h=>{H=h}};
+})();
+
+</script><script>
 /* UCI Occidente · MODO FÁCIL
  * Pantalla sencilla para las auxiliares: 4 botones grandes, letra grande, botones − y +, sin tablas.
  *  ✏️ Anotar lo que se gastó hoy   📦 Contar la bodega   🤝 Préstamos   💰 ¿Cuánto se gastó este mes?
@@ -3409,17 +3542,17 @@ const back=document.createElement('button');back.type='button';back.id='easyBack
 function goAdvanced(view){close();if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
 
 /* ---------- dibujo ---------- */
-function paint(){if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
-  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
+function paint(){if(window.UciSync?.needKey())S.screen='clave';else if(S.screen==='clave')S.screen='home';if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
+  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci,recibir,pacientes,clave}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
   const s=root.querySelector('[data-autofocus]');if(s&&matchMedia('(pointer:fine)').matches)s.focus()}
 const top=(title,backTo='home')=>`<div class="ez-top"><button type="button" class="ez-x" data-go="${backTo}">← Volver</button><h1>${title}</h1></div>`;
 const BIG=(c,go,ico,t,s)=>`<button type="button" class="ez-big ${c}" data-go="${go}"><span class="ez-ico">${ico}</span><span><b>${t}</b><small>${s}</small></span></button>`;
 function home(){const k=K(),u=unit(),r=role(),name=k.st.operator?', '+esc(String(k.st.operator).split(' ')[0]):'';
   const chip=r==='bodega'?'<span class="ez-unitchip ez-static">🏬 Bodega</span>':`<button type="button" class="ez-unitchip" data-go="uci">📍 ${u?esc(E().unitName(u)):'Elegir mi UCI'} <small>${u?'cambiar':''}</small></button>`;
   const btns=r==='bodega'
-   ?BIG('c5b','enviar','🚚','Enviar a una UCI','Lo que sale de la bodega')+BIG('c2','contar','📦','Contar la bodega','Los jueves: cuántos quedan')+BIG('c3','prestamo','🤝','Prestar o pedir prestado','A otras áreas del hospital')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata')
-   :BIG('c1','anotar','✏️','Anotar lo que se gastó hoy','Guantes, jeringas, gasas…')+BIG('c6','miuci','📋','Mi UCI','Lo que tengo y cuánto vale')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata');
-  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}</header>
+   ?BIG('c7','recibir','📥','Llegó el pedido central','Lo que entra a la bodega')+BIG('c5b','enviar','🚚','Enviar a una UCI','Lo que sale de la bodega')+BIG('c2','contar','📦','Contar la bodega','Los jueves: cuántos quedan')+BIG('c3','prestamo','🤝','Prestar o pedir prestado','A otras áreas del hospital')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata')
+   :BIG('c8','pacientes','🛏','Mis pacientes','La condición de cada cama')+BIG('c6','miuci','📋','Mi UCI','Lo que tengo y cuánto vale')+BIG('c1','anotar','✏️','Anotar algo extra','Lo que no está en la condición del paciente')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata');
+  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}${syncTxt()}</header>
   <div class="ez-menu">${btns}</div>
   <button type="button" class="ez-switch" data-role="${r==='bodega'?'uci':'bodega'}">🔄 Cambiar: ${r==='bodega'?'trabajo en una UCI':'trabajo en la bodega'}</button>
   <button type="button" class="ez-adv" data-adv="1">⚙ Herramientas del coordinador <small>(avanzado)</small></button>`}
@@ -3450,10 +3583,43 @@ function confirmEnviar(){const e=E(),k=K(),u=S.dest,list=Object.entries(S.env).f
    <p class="ez-total">Valor del envío: <b>${money(tot)}</b>${sinPrecio?`<small> (${sinPrecio} sin precio)</small>`:''}</p>
    <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="enviar">✅ Sí, enviar</button></div>`)}
 
+/* ---------- 📥 llegó el pedido central (bodega) ---------- */
+function recibir(){const e=E(),k=K(),q=clean(S.q||'');if(S.rec==null){const src=e.pendingReceipt();S.recSrc=src;S.rec={};if(src)for(const l of src.lines)S.rec[l.id]=l.qty}
+  const src=S.recSrc,ped=new Map((src?.lines||[]).map(l=>[l.id,l.qty]));
+  const all=e.items().filter(x=>!q||clean(x.name).includes(q)).sort((a,b)=>(ped.has(b.id))-(ped.has(a.id))||a.name.localeCompare(b.name));
+  const inPed=all.filter(x=>ped.has(x.id)),rest=all.filter(x=>!ped.has(x.id)),n=Object.values(S.rec).filter(v=>v>0).length;
+  const row=x=>{const v=S.rec[x.id]||0,p=ped.get(x.id);return `<div class="ez-row ${v?'has':''}"><div class="ez-name"><b>${esc(x.name)}</b><small>se cuenta en ${esc(e.emp(x))}${p!=null?` · se pidieron: <b>${nf(p)}</b>`:''}</small></div>
+    <div class="ez-step"><button type="button" class="ez-pm" data-rminus="${esc(x.id)}" aria-label="Quitar uno">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-r="${esc(x.id)}" value="${v||''}" placeholder="0" aria-label="Cuántos llegaron de ${esc(x.name)}"/><button type="button" class="ez-pm plus" data-rplus="${esc(x.id)}" aria-label="Agregar uno">+</button></div></div>`};
+  return top('📥 Llegó el pedido central')+`<p class="ez-help">${src?`Pedido del <b>${esc(dayTxt(src.date))}</b>. Ya puse lo que se pidió: <b>corrige con − y + lo que llegó de verdad</b>.`:'No hay un pedido pendiente. Busca cada insumo que llegó y pon cuántos.'} Al guardar se suma a la bodega.</p>
+  <input type="search" class="ez-search" data-search="1" placeholder="🔍 Buscar insumo…" value="${esc(S.q||'')}" aria-label="Buscar insumo"/>
+  <div class="ez-list">${inPed.length?`<h2>Lo que se pidió</h2>${inPed.map(row).join('')}`:''}${(q||!inPed.length||S.all)?`<h2>${inPed.length?'Otros insumos':'Insumos'}</h2>${rest.map(row).join('')}`:`<button type="button" class="ez-more" data-all="1">¿Llegó algo que no se pidió? Ver todos ▾</button>`}${!all.length?'<p class="ez-empty">No encontré ese insumo.</p>':''}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="recibir" ${n?'':'disabled'}>✅ GUARDAR${n?` (${n} ${n===1?'insumo':'insumos'})`:''}</button></div>`}
+function confirmRecibir(){const e=E(),k=K(),list=Object.entries(S.rec).filter(([,v])=>v>0);let tot=0;const ped=new Map((S.recSrc?.lines||[]).map(l=>[l.id,l.qty]));
+  const rows=list.map(([id,v])=>{const x=k.getSku(id),val=e.value(id,v),p=ped.get(id);if(val)tot+=val;return `<li class="${p!=null&&v<p?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)}<span class="ez-val">${val==null?'sin precio':money(val)}</span>${p!=null&&v<p?`<em>Llegó menos de lo pedido (${nf(p)})</em>`:''}</li>`}).join('');
+  const missing=[...ped.keys()].filter(id=>!(S.rec[id]>0)).length;
+  sheet(`<h2>¿Está bien?</h2><p>Esto se suma a la bodega:</p><ul class="ez-sum">${rows}</ul>${missing?`<p class="ez-help">⚠ ${missing} ${missing===1?'insumo pedido no llegó':'insumos pedidos no llegaron'}.</p>`:''}<p class="ez-total">Valor: <b>${money(tot)}</b></p>
+   <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="recibir">✅ Sí, guardar</button></div>`)}
+
+/* ---------- 🛏 mis pacientes (UCI) ---------- */
+const PROF=[['vacia','Vacía','⬜'],['estable','Estable','🙂'],['tot','TOT','🫁'],['tqt','TQT','🫁'],['vaso','Vasoactivo','💉'],['piso','Piso','🚶']];
+function pacientes(){const e=E(),u=unit();if(!S.beds){S.beds={};for(const r of e.beds(u))S.beds[r.bed]=r.profile}
+  const ids=Object.keys(S.beds).map(Number).sort((a,b)=>a-b);
+  if(!ids.length)return top('🛏 Mis pacientes')+`<div class="ez-card ez-info">${esc(e.unitName(u))} no tiene camas en la app.</div>`;
+  const occ=ids.filter(b=>S.beds[b]!=='vacia'),day=occ.reduce((a,b)=>a+e.bedDayValue(u,b,S.beds[b]),0);
+  return top('🛏 Mis pacientes · '+esc(e.unitName(u)))+`<div class="ez-card ez-money ez-pac"><b>${occ.length}</b><small>${occ.length===1?'paciente':'pacientes'} · gastan unos <b>${money(day)}</b> al día</small></div>
+  <p class="ez-help">Toca la condición de cada paciente. Si la cama no tiene paciente, toca <b>Vacía</b>. Cada día la app descuenta sola de la UCI lo que gasta cada paciente según su condición.</p>
+  <div class="ez-beds">${ids.map(b=>`<div class="ez-bed ${S.beds[b]!=='vacia'?'on':''}"><b>Cama ${b+1}</b><div class="ez-prof">${PROF.map(([p,l,i])=>`<button type="button" class="${S.beds[b]===p?'sel':''} p-${p}" data-bed="${b}" data-prof="${p}" aria-pressed="${S.beds[b]===p}">${i} ${l}</button>`).join('')}</div></div>`).join('')}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="pacientes">✅ GUARDAR</button></div>`}
+
+function clave(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>🔑 Clave del hospital</h1><p>Escríbela una sola vez en este equipo. Te la da el coordinador.</p></header>
+  <input type="password" class="ez-search" data-clave="1" placeholder="Clave" autocomplete="current-password" data-autofocus="1"/>${S.claveErr?`<p class="ez-err">${esc(S.claveErr)}</p>`:''}
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="clave">✅ ENTRAR</button></div>`}
+function syncTxt(){const y=window.UciSync;if(!y?.enabled)return '';const st=y.status;return `<p class="ez-sync ${st}">${st==='ok'?'☁ Todo guardado en el servidor':st==='offline'?'📴 Sin internet: se guarda aquí y se sube después':'⏳ Guardando…'}</p>`}
 /* ---------- 📋 mi UCI: consolidado del mes y su valor ---------- */
 function miuci(){const e=E(),k=K(),u=unit(),ym=k.date().slice(0,7),mes=MESES[Number(ym.slice(5))-1],R=e.unitSummary(u,ym);
   const it=r=>`<div class="ez-item"><b>${esc(r.name)}</b> <small>(${esc(r.pres)})</small><p>recibió <b>${nf(r.rec)}</b> · gastó <b>${nf(r.gas)}</b>${r.queda!=null?` · quedan <b class="${r.queda<0?'neg':''}">${nf(r.queda)}</b>`:''}${r.noPrice?' <span class="ez-np">sin precio</span>':r.queda>0?` <span class="ez-val">= ${money(r.vQueda)}</span>`:''}</p></div>`;
   return top('📋 '+esc(e.unitName(u))+' · '+mes)+`
+  ${(()=>{const a=e.autoDay(u,k.date());return a.n?`<div class="ez-card ez-info">🛏 Hoy se descontaron solos <b>${a.n}</b> insumos de <b>${a.patients}</b> ${a.patients===1?'paciente':'pacientes'} (<b>${money(a.value)}</b>), según su condición.</div>`:''})()}
   ${R.active?'':`<div class="ez-card ez-info">ℹ La bodega todavía no le ha enviado nada a ${esc(e.unitName(u))} desde esta app. Cuando envíe, aquí verás lo que tienes.</div>`}
   <div class="ez-tri"><div class="ez-k k1"><small>RECIBIDO</small><b>${money(R.rec)}</b></div><div class="ez-k k2"><small>GASTADO</small><b>${money(R.gas)}</b></div><div class="ez-k k3"><small>QUEDA</small><b>${money(R.queda)}</b></div></div>
   ${R.antes>0?`<p class="ez-help">Antes de que la bodega empezara a enviarle (${esc(dayTxt(R.start))}), ${esc(e.unitName(u))} gastó <b>${money(R.antes)}</b> este mes; eso se descontó de la bodega.</p>`:''}
@@ -3542,11 +3708,12 @@ const closeSheet=()=>{const s=root.querySelector('.ez-sheet');if(s)s.hidden=true
 function go(screen){S.q='';if(screen==='uci'){S.pickFor='mine';S.after='home';S.next=null}
   if((screen==='anotar'||screen==='miuci')&&!unit()){S.pickFor='mine';S.after='home';S.next=screen;screen='uci'}
   if(screen==='enviar'){S.env={};S.all=false;if(!S.keepDest)S.dest=null;S.keepDest=false;if(!S.dest){S.pickFor='dest';S.after='home';S.next='enviar';screen='uci'}}
-  if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};S.screen=screen;paint()}
+  if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};if(screen==='recibir'){S.rec=null;S.all=false}if(screen==='pacientes'){if(!unit()){S.pickFor='mine';S.after='home';S.next='pacientes';screen='uci'}S.beds=null}S.screen=screen;paint()}
 function setQ(map,id,v,allowNull){map[id]=v==null&&allowNull?null:Math.max(0,v||0);if(!allowNull&&!map[id])delete map[id]}
-function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.screen==='enviar'?S.env:S.qty,id=inp?.dataset.q||inp?.dataset.c||inp?.dataset.e;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
+function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.screen==='enviar'?S.env:S.screen==='recibir'?S.rec:S.qty,id=inp?.dataset.q||inp?.dataset.c||inp?.dataset.e||inp?.dataset.r;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
 function footer(){const b=root.querySelector('.ez-save');if(!b)return;if(S.screen==='anotar'){const n=Object.values(S.qty).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
   else if(S.screen==='contar'){const n=Object.values(S.cnt).filter(v=>v!=null).length;b.disabled=!n;b.textContent='✅ GUARDAR CONTEO'+(n?` (${n} contados)`:'')}
+  else if(S.screen==='recibir'){const n=Object.values(S.rec).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
   else if(S.screen==='enviar'){const n=Object.values(S.env).filter(v=>v>0).length,tot=Object.entries(S.env).reduce((a,[id,v])=>a+(E().value(id,v)||0),0);b.disabled=!n;b.textContent=envLabel(n,tot)}
   else if(S.screen==='prestamoForm'){const F=S.form;b.disabled=!((F.itemId||F.q)&&F.qty>0&&F.area)}}
 function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset,e2=E(),k=K();
@@ -3557,6 +3724,12 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.da
   if(d.chgdest){S.pickFor='dest';S.after='home';S.next='enviar';S.screen='uci';paint();return}
   if(d.eplus||d.eminus){const id=d.eplus||d.eminus;setQ(S.env,id,(S.env[id]||0)+(d.eplus?1:-1));refreshRow(b);return}
   if(d.save==='enviar'){confirmEnviar();return}
+  if(d.rplus||d.rminus){const id=d.rplus||d.rminus;setQ(S.rec,id,(S.rec[id]||0)+(d.rplus?1:-1));refreshRow(b);return}
+  if(d.save==='recibir'){confirmRecibir();return}
+  if(d.sheet==='recibir'){const r=e2.receive(Object.entries(S.rec).map(([id,qty])=>({id,qty})),S.recSrc);closeSheet();S.done={msg:`Se sumaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a la bodega (<b>${money(r.value)}</b>).`,again:'enviar',againTxt:'🚚 Ahora enviar a una UCI'};S.screen='listo';paint();return}
+  if(d.prof){S.beds[d.bed]=d.prof;const y=root.scrollTop,wy=window.scrollY;paint();root.scrollTop=y;window.scrollTo(0,wy);return}
+  if(d.save==='pacientes'){const u=unit(),cur=Object.fromEntries(e2.beds(u).map(r=>[r.bed,r.profile])),ch=Object.fromEntries(Object.entries(S.beds).filter(([b,p])=>cur[b]!==p));e2.setBeds(u,ch);const made=e2.runDaily();const occ=Object.values(S.beds).filter(p=>p!=='vacia').length;S.done={msg:`Quedó guardado: <b>${occ}</b> ${occ===1?'paciente':'pacientes'} en ${esc(e2.unitName(u))}. Cada día se descuenta solo lo que gasta cada uno según su condición.${made?` Hoy ya se descontaron ${made} registros.`:''}`,again:'miuci',againTxt:'📋 Ver Mi UCI'};S.screen='listo';paint();return}
+  if(d.save==='clave'){const v=root.querySelector('[data-clave]')?.value.trim();if(!v)return;b.disabled=true;window.UciSync.setKey(v).then(ok=>{S.claveErr=ok?'':'Esa clave no es. Pregúntale al coordinador.';S.screen=ok?'home':'clave';paint()});return}
   if(d.sheet==='enviar'){const u=S.dest,r=e2.sendToUnit(u,Object.entries(S.env).map(([id,qty])=>({id,qty})));closeSheet();S.done={msg:`Se enviaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a <b>${esc(e2.unitName(u))}</b> por <b>${money(r.value)}</b>. Ya salieron de la bodega y entraron a la UCI.`,again:'enviar',againTxt:'🚚 Enviar a otra UCI'};S.screen='listo';paint();return}
   if(d.day){S.day=d.day;paint();return}
   if(d.all){S.all=true;paint();return}
@@ -3584,13 +3757,17 @@ function onInput(e){const t=e.target,d=t.dataset;
   if(d.farea){S.form.area=t.value.trim();footer();return}
   if(d.fwho){S.form.who=t.value.trim();return}
   if(d.fqty){S.form.qty=Math.max(0,Number(t.value)||0);footer();return}
+  if(d.r){const v=t.value===''?0:Number(t.value);setQ(S.rec,d.r,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.rec[d.r]);footer();return}
   if(d.e){const v=t.value===''?0:Number(t.value);setQ(S.env,d.e,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.env[d.e]);footer();return}
   if(d.q){const v=t.value===''?0:Number(t.value);setQ(S.qty,d.q,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.qty[d.q]);footer();return}
   if(d.c){const v=t.value===''?null:Number(t.value);S.cnt[d.c]=v==null||!Number.isFinite(v)?null:Math.max(0,v);if(S.cnt[d.c]==null)delete S.cnt[d.c];t.closest('.ez-row').classList.toggle('has',S.cnt[d.c]!=null);footer()}}
 function onChange(){}
 
 /* ---------- arranque ---------- */
-function init(){document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
+function daily(){try{if(window.UciSync?.enabled&&!window.UciSync.synced)return;E()?.runDaily()}catch(e){console.error(e)}}
+window.addEventListener('uci:sync-changed',()=>{daily();if(root&&!root.hidden&&['home','miuci','gasto','prestamo','clave'].includes(S.screen)&&!root.querySelector('.ez-sheet:not([hidden])'))paint()});
+setInterval(daily,30*60000);
+function init(){setTimeout(daily,1500);document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,50));else setTimeout(init,50);
 window.UciFacil={open,close};
 })();
