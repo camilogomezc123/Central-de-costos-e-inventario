@@ -42,7 +42,8 @@ function renderPrices(a){const el=$('#homePrices');if(!el)return;const {priced,t
   el.innerHTML=`<div class="hp-row"><div><b>💲 Precios completos: ${priced} de ${total}</b><small>${pc}% · Mientras falten precios, los costos salen más bajos de lo real.</small></div><div class="hp-actions"><button type="button" class="secondary-button" data-price-template>⬇ Plantilla de precios</button><button type="button" class="cons-top" data-price-upload>⬆ Subir precios desde Excel</button></div></div><div class="hp-bar" role="progressbar" aria-label="Avance de precios" aria-valuenow="${pc}" aria-valuemin="0" aria-valuemax="100"><span style="width:${pc}%"></span></div>`}
 
 /* ================= Inicio: pendientes ================= */
-function backupDue(a){const t=I().today(),dow=new Date(t+'T12:00:00Z').getUTCDay(),friday=shift(t,-((dow-5+7)%7)),last=I().lastBackup();return a.hasData&&(!last||last<friday)}
+function backupDue(a){if(window.UciSync?.enabled)return false;// con datos en el servidor hay respaldo diario allá
+  const t=I().today(),dow=new Date(t+'T12:00:00Z').getUTCDay(),friday=shift(t,-((dow-5+7)%7)),last=I().lastBackup();return a.hasData&&(!last||last<friday)}
 function renderAlerts(a){const el=$('#homeAlerts');if(!el)return;const items=[];
   const btn=(act,loc,label)=>`<button type="button" class="chip-btn" data-act="${act}" data-loc="${esc(loc||'')}">${esc(label)}</button>`;
   if(backupDue(a))items.push(`<button type="button" class="alert-item warn" data-act="backup"><span class="ai-ico" aria-hidden="true">💾</span><span class="ai-txt"><b>Descarga tu copia de seguridad semanal</b><small>Tus datos solo están en este equipo. Toca para descargarla ahora.</small></span><span class="ai-go">Resolver →</span></button>`);

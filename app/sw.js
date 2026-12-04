@@ -1,5 +1,5 @@
 /* Service worker UCI Occidente 3D: funciona sin conexión. Sube la versión al cambiar archivos. */
-const CACHE="uci3d-v9.4";
+const CACHE="uci3d-v9.5";
 const FILES=["./","./index.html","./style.css","./inventario.css","./mobile.css","./guia.css","./mejoras.css","./data.js","./inventario_seed.js","./avatares.js","./engine.js","./inventario.js","./app.js","./mobile.js","./guia.js","./mejoras.js","./semanal.js","./semanal.css","./ayudas.js","./ayudas.css","./sheets-sync.js","./sheets-sync.css","./hojas.css","./sync.js","./facil.js","./facil.css","./manifest.webmanifest","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./icons/apple-touch-icon.png"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});

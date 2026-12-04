@@ -167,3 +167,14 @@ Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **
 - **🛏 Mis pacientes** (UCI): cama por cama se toca la condición: *Vacía · Estable · TOT · TQT · Vasoactivo · Piso*. Se ve cuánto gasta cada paciente al día.
 - **Descuento automático cada día**: por cada cama ocupada, la app resta de la UCI los insumos diarios de su condición (los de eventos —curaciones, catéteres— se siguen anotando a mano). Si nadie abrió la app, se pone al día hasta 14 días. No se duplica aunque lo corran varios equipos. En **📋 Mi UCI** aparece «Hoy se descontaron solos…».
 - Ojo: si además se importa el consumo de esas mismas camas desde Google Sheets o se registra «Consumo por cama» en el modo avanzado, se contaría dos veces.
+
+## v9.4 — Reinicio general
+- El servidor puede llevar todos los equipos a 0 (marca `epoch` en el estado): cada equipo, al ver una marca nueva, borra sus movimientos, conteos, camas, préstamos, cierres y pedidos, y conserva insumos, precios y plantillas. Lo anterior queda en ese equipo en `uci_antes_de_reinicio` y en el servidor en `data/respaldos/antes-del-reinicio-*.json`.
+
+## v9.5 — Recorrido 3D con camas reales
+- Las camas del 3D muestran la **condición real** marcada en cada UCI (aquí o en 🛏 Mis pacientes): Intubado (TOT), Traqueostomía, Vasoactivo, Estable, Para piso o **Vacía** (sin paciente ni equipos). Cambiarla en el 3D es lo mismo que en el Modo fácil: se comparte y se descuenta sola cada día.
+- Un color fuerte por condición en la cama, la etiqueta, la lista y el Modo fácil: rojo TOT · naranja TQT · morado Vasoactivo · verde Estable · azul Piso · gris Vacía.
+- Arriba, cifras reales de la UCI: camas ocupadas hoy, gasto de insumos hoy, gastado este mes y lo que le queda en insumos.
+- Etiquetas grandes sin abreviaturas («Cama 2 · Traqueostomía»).
+- **☰ Ver como lista**: cuadros de colores sin 3D, más liviano. En celulares abre así por defecto.
+- Con datos compartidos ya no se pide la copia semanal (el servidor guarda un respaldo diario) y el aviso dice «Datos compartidos».

@@ -27,7 +27,7 @@
     <div class="side-head">ELIGE UNA UCI <span id="unitTotal">74 CAMAS</span></div>
     <nav id="unitList" class="unit-list"></nav>
     <div class="side-foot">
-      <span class="pulse"><span class="pulse-dot"></span> Tus datos se guardan en este equipo</span>
+      <span class="pulse"><span class="pulse-dot"></span> <span id="storageNote">Tus datos se guardan en este equipo</span></span>
       <p>Cifras de referencia 2026. No contiene pacientes reales ni datos personales.</p>
       <button class="secondary-button side-cons" type="button" data-cons>📥 Descargar consolidado</button>
     </div>
@@ -70,26 +70,27 @@
     <section id="tourView" class="tour-layout view-section" hidden>
       <div class="stage-area">
         <div class="stats-grid">
-          <div class="stat"><div class="stat-label">Camas de la unidad <button type="button" class="info-i" data-info="Número de camas que tiene esta UCI.">i</button></div><div class="stat-value" id="kpiBeds">8 <span>camas</span></div></div>
-          <div class="stat"><div class="stat-label">Ocupación (supuesta) <button type="button" class="info-i" data-info="Porcentaje de camas ocupadas que se usa para el cálculo. No es la ocupación real del día; puedes cambiarla en «Cómo se calcula».">i</button></div><div class="stat-value" id="kpiOcc">95<span>%</span></div></div>
-          <div class="stat"><div class="stat-label">Personal por paciente/día <button type="button" class="info-i" data-info="Lo que cuesta al día el personal (enfermería, auxiliares, fisioterapia y médico intensivista) repartido entre los pacientes de la UCI.">i</button></div><div class="stat-value" id="kpiStaff">—</div></div>
-          <div class="stat"><div class="stat-label">Costo estimado por paciente/día <button type="button" class="info-i" data-info="Suma del personal y de los insumos que ya tienen precio para la cama seleccionada. No es el costo total: faltan medicamentos, laboratorio y otros servicios.">i</button></div><div class="stat-value emphasis" id="kpiCost">—</div></div>
+          <div class="stat"><div class="stat-label">Camas ocupadas hoy <button type="button" class="info-i" data-info="Camas con paciente según la condición marcada en cada cama (aquí o en «Mis pacientes» del Modo fácil).">i</button></div><div class="stat-value" id="kpiBeds">— </div></div>
+          <div class="stat"><div class="stat-label">Gasto de insumos hoy <button type="button" class="info-i" data-info="Valor de lo que se descontó hoy en esta UCI: lo automático por la condición de cada paciente más lo anotado a mano.">i</button></div><div class="stat-value" id="kpiOcc">—</div></div>
+          <div class="stat"><div class="stat-label">Gastado este mes <button type="button" class="info-i" data-info="Valor de todos los insumos que ha gastado esta UCI en el mes (igual que en «Mi UCI»).">i</button></div><div class="stat-value" id="kpiStaff">—</div></div>
+          <div class="stat"><div class="stat-label">Le queda en insumos <button type="button" class="info-i" data-info="Valor de lo que la UCI tiene ahora: lo que le envió la bodega menos lo que ha gastado.">i</button></div><div class="stat-value emphasis" id="kpiCost">—</div></div>
         </div>
         <div class="viewport-wrap" id="viewportWrap">
           <canvas id="scene" aria-label="Vista en 3D de las camas de la UCI"></canvas>
           <div id="sceneLabels" class="scene-labels" aria-label="Seleccionar cama"></div>
-          <div class="viewport-top"><div><span class="world-label">RECORRIDO DE LA UNIDAD</span><h2 id="sceneTitle">UCI Neurovascular</h2><small>Toca una cama para ver su paciente y su costo</small></div></div>
-          <div class="viewport-bottom"><div class="scene-help"><span class="help-icon">✋</span> Arrastra para girar <span class="dot-separator">·</span> Usa + y − para acercar <span class="dot-separator">·</span> Toca una cama para elegirla</div><div class="camera-controls"><button id="zoomOut" title="Alejar" aria-label="Alejar" type="button">−</button><button id="zoomIn" title="Acercar" aria-label="Acercar" type="button">+</button><button id="resetCamera" type="button">↺ <span>Ver todo</span></button></div></div>
+          <div id="bedList" class="bed-list" hidden aria-label="Camas de la UCI"></div>
+          <div class="viewport-top"><div><span class="world-label">RECORRIDO DE LA UNIDAD</span><h2 id="sceneTitle">UCI Neurovascular</h2><small>Toca una cama para ver su paciente y cambiar su condición</small></div></div>
+          <div class="viewport-bottom"><div class="scene-help"><span class="help-icon">✋</span> Arrastra para girar <span class="dot-separator">·</span> Usa + y − para acercar <span class="dot-separator">·</span> Toca una cama para elegirla</div><div class="camera-controls"><button id="zoomOut" title="Alejar" aria-label="Alejar" type="button">−</button><button id="zoomIn" title="Acercar" aria-label="Acercar" type="button">+</button><button id="resetCamera" type="button">↺ <span>Ver todo</span></button><button id="listToggle" type="button">☰ <span>Ver como lista</span></button></div></div>
           <div id="webglWarning" class="webgl-warning" hidden>Tu navegador no puede mostrar la vista 3D. Abre esta página en Chrome, Edge o Firefox actualizado.</div>
         </div>
         <div class="bottom-bar">
-          <div class="bottom-left"><strong>TIPO DE PACIENTE</strong><span>Elige uno para la cama seleccionada</span></div>
+          <div class="bottom-left"><strong>CONDICIÓN DEL PACIENTE</strong><span>Toca una para la cama elegida</span></div>
           <div class="profiles-line" id="profileLegend"></div>
         </div>
       </div>
 
       <aside class="patient-panel" aria-live="polite">
-        <div class="panel-top"><div class="patient-eyebrow"><span class="patient-dot" id="patientDot"></span> PACIENTE DE EJEMPLO · <span id="patientRoom">CAMA 01</span></div><h2 id="patientName">Crítico ventilado TOT</h2><p id="patientDesc">Ventilación mecánica invasiva por tubo orotraqueal.</p></div>
+        <div class="panel-top"><div class="patient-eyebrow"><span class="patient-dot" id="patientDot"></span> <span id="patientEyebrow">PACIENTE</span> · <span id="patientRoom">CAMA 01</span></div><h2 id="patientName">Crítico ventilado TOT</h2><p id="patientDesc">Ventilación mecánica invasiva por tubo orotraqueal.</p></div>
         <div class="patient-voxel-frame"><div class="voxel-person" id="voxelPerson"><div class="pixel-pillow"></div><div class="pixel-head"><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="mouth"></i></div><div class="pixel-hair"></div><div class="pixel-body"></div><div class="pixel-arms"></div><div class="pixel-blanket"></div><div class="pixel-device" id="pixelDevice"></div><div class="pixel-monitor"><b>♥ 96</b><span>▁▁╱╲▂╱╲▁</span></div></div><span id="patientStatus" class="frame-status">VM INVASIVA</span></div>
         <div class="profile-selector"><label for="profileSelect">Tipo de paciente en esta cama</label><select id="profileSelect"></select></div>
         <button id="openPatientInventory" class="open-matrix" type="button" style="margin:9px 0 13px">📦 Insumos de esta cama <span>↗</span></button>

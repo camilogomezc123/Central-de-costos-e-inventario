@@ -13,7 +13,9 @@ function perspective(fov,aspect,near,far){const f=1/Math.tan(fov/2);return new F
 function lookAt(eye,target){const z=norm(eye.map((x,i)=>x-target[i])),x=norm(cross([0,1,0],z)),y=cross(z,x);return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])}
 function multiply(a,b){const o=new Float32Array(16);for(let col=0;col<4;col++)for(let row=0;row<4;row++){let r=0;for(let k=0;k<4;k++)r+=a[k*4+row]*b[col*4+k];o[col*4+row]=r}return o}
 function project(p,m,w,h){const x=p[0],y=p[1],z=p[2];let a=m[0]*x+m[4]*y+m[8]*z+m[12],b=m[1]*x+m[5]*y+m[9]*z+m[13],cw=m[3]*x+m[7]*y+m[11]*z+m[15];if(cw<=.01)return null;return [(a/cw*.5+.5)*w,(-b/cw*.5+.5)*h]}
-const H={tot:'#fbb56b',tqt:'#c5a2ff',vaso:'#ff8196',estable:'#7ee6a9',piso:'#8ca6ff'};
+// Un color fuerte por condición (igual en la cama, la etiqueta, la lista y el Modo fácil). Gris = cama vacía.
+const H={tot:'#ff6b6b',tqt:'#ffa94d',vaso:'#c084fc',estable:'#51cf66',piso:'#4dabf7',vacia:'#8b9aa5'};
+const BEDNAME={tot:'Intubado (TOT)',tqt:'Traqueostomía',vaso:'Vasoactivo',estable:'Estable',piso:'Para piso',vacia:'Vacía'};
 function rgb(hex){let h=hex.replace('#','');if(h.length===3)h=h.split('').map(a=>a+a).join('');let n=parseInt(h,16);return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
 function hash(a,b,s){let h=Math.sin(a*127.1+b*311.7+s*74.7)*43758.5453;return h-Math.floor(h)}
 function darken(hex,f){return '#'+rgb(hex).map(v=>clamp(Math.round(v*255*f),0,255).toString(16).padStart(2,'0')).join('')}
@@ -54,15 +56,15 @@ class Uci3D{
  for(let z=-6.6;z<floorZ;z+=1.4)this.addBox(0,-.016,z,.14,.025,1.0,'#426d80');this.addBox(0,.34,-.6,2.75,.7,1.55,'#d7e5e9');this.addBox(0,.72,-.6,2.9,.16,1.72,'#77b0c8');this.addBox(-.77,1.0,-.65,.7,.57,.11,'#122c43');this.addBox(.77,1.0,-.65,.7,.57,.11,'#122c43');this.addBox(-.77,1.03,-.57,.53,.38,.035,'#64d4ad');this.addBox(.77,1.03,-.57,.53,.38,.035,'#52bfe7');this.addBox(0,.83,.11,.74,.12,.35,'#f1e5c6');this.addBox(0,.48,.42,.15,.7,.13,'#486178');
  // equipo UCI de pie, estilo bloque (ver avatares.js · STAFF)
  const AVS=window.UCI_AVATARS;if(AVS&&AVS.staff&&this.showStaff!==false){for(const s of AVS.staff){const sb={x:s.pos[0],z:s.pos[1],r:s.rot||0};AVS.buildStaff((x,y,z,w,h,d,c)=>this.unitBox(sb,x,y,z,w,h,d,c),s)}}else{this.addBox(1.85,.43,1.65,.55,.75,.36,'#fcfcfa');this.addBox(1.85,1.04,1.65,.38,.38,.38,'#e7ba92')}
- this.beds.forEach((b,i)=>this.makeBed(b,i,this.profiles[i]||'tot'));
+ this.beds.forEach((b,i)=>this.makeBed(b,i,this.profiles[i]||'vacia'));
  if(gl){gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(this.vertices),gl.STATIC_DRAW)}this.vertexCount=this.vertices.length/9;}
- makeBed(b,i,profile){const u=(x,y,z,w,h,d,color)=>this.unitBox(b,x,y,z,w,h,d,color);const selected=i===this.selected,c=H[profile]||H.tot;
+ makeBed(b,i,profile){const u=(x,y,z,w,h,d,color)=>this.unitBox(b,x,y,z,w,h,d,color);const selected=i===this.selected,c=H[profile]||H.tot,empty=profile==='vacia';
  // cubicle ring, floor marker and slotted divider wall
- u(0,-.003,0,2.68,.05,2.60,selected?c:darken(c,.64));u(0,.027,0,2.27,.08,2.27,'#1c3f53');
+ u(0,-.003,0,2.68,.05,2.60,selected?c:darken(c,empty?.6:.82));u(0,.027,0,2.27,.08,2.27,'#1c3f53');
  u(-1.4,.62,-.08,.08,1.17,2.5,'#4c829a');u(-1.4,1.20,-.08,.10,.10,2.58,'#8ac6d1');
  // cama estilo bloque (Minecraft-like): patas y base de madera, colchón, manta pixelada, almohada y cabecero
  const avatar=(this.avatars||[])[i]||'clinico',AV=window.UCI_AVATARS;
- const blanket=AV?AV.blanket(avatar):'#5aa2cf',stripe=AV?AV.stripe(avatar):'#8cc4e6',wood='#a07a45',woodDark='#6e5130';
+ const blanket=empty?'#d9dee2':c,stripe=empty?'#c3cbd1':darken(c,.75),wood='#a07a45',woodDark='#6e5130';
  for(const x of [-.53,.53])for(const z of [-.98,.98])u(x,.14,z,.16,.28,.16,woodDark);
  u(0,.36,0,1.24,.18,2.2,wood);for(const x of [-.622,.622]){u(x,.33,0,.012,.025,2.2,woodDark);u(x,.40,0,.012,.025,2.2,woodDark)}
  u(0,.51,0,1.18,.12,2.12,'#e8e4da');
@@ -73,12 +75,12 @@ class Uci3D{
  u(0,.66,-1.13,1.3,.66,.1,wood);u(0,1.0,-1.13,1.36,.07,.14,woodDark);u(0,.55,-1.077,1.3,.02,.01,woodDark);u(0,.77,-1.077,1.3,.02,.01,woodDark);
  u(0,.52,1.13,1.3,.36,.08,wood);u(0,.71,1.13,1.34,.05,.12,woodDark);
  // avatar estilo bloque: cabeza 8×8 con cara pixel-art (ver avatares.js). Solo decorativo, no altera el soporte clínico
- if(AV)AV.build(u,avatar);else{u(0,1.13,-.52,.48,.48,.48,C.skin);u(0,.80,-.16,.62,.24,.46,C.scrub)}
+ if(empty){/* cama vacía: sin paciente ni equipos */}else if(AV)AV.build(u,avatar);else{u(0,1.13,-.52,.48,.48,.48,C.skin);u(0,.80,-.16,.62,.24,.46,C.scrub)}
 
  // vital signs monitor on arm
  u(.86,1.5,-.65,.19,.98,.18,'#819cae');u(.91,1.79,-.68,.92,.63,.22,'#7ba8b8');u(.93,1.8,-.56,.72,.43,.05,C.screen);u(.8,1.87,-.52,.11,.065,.012,'#7affce');u(1.01,1.92,-.52,.09,.035,.013,'#50b7ed');u(.76,1.76,-.52,.09,.05,.011,'#69edaa');u(.94,1.75,-.52,.06,.12,.01,'#72e1cd');u(1.15,1.78,-.52,.09,.04,.01,'#7bfbb1');
  // color occupancy lights
- u(0,1.73,-1.05,.49,.1,.12,c);
+ u(0,1.73,-1.05,.49,.1,.12,c);if(empty)return;
  if(profile==='tot'||profile==='tqt'){
    // ventilator, tubing and pixel hose (TQT enters lower neck, TOT at mouth)
    u(1.68,.92,.03,.83,1.22,.65,'#b7d4de');u(1.69,1.31,.38,.64,.5,.08,'#20536a');u(1.7,1.33,.44,.46,.33,.02,'#0b293c');u(1.57,1.42,.458,.14,.08,.01,'#7be8c0');u(1.84,1.31,.458,.15,.06,.01,'#68cce6');
@@ -93,10 +95,10 @@ class Uci3D{
   u(1.54,.42,.15,.64,.76,.64,'#8eafb9');u(1.55,.81,.13,.60,.12,.7,'#c0d0d5');u(1.54,1.0,.13,.34,.08,.36,'#6debc6');
  }
  }
- refreshLabels(){this.overlay.innerHTML='';this.labels=[];this.beds.forEach((b,i)=>{const label=document.createElement('button');label.type='button';label.className='bed-label';label.setAttribute('aria-label',`Abrir cama ${i+1}`);label.innerHTML=`<span class="bed-num">${String(i+1).padStart(2,'0')}</span>${({tot:'TOT',tqt:'TQT',vaso:'VASO',estable:'EST',piso:'PISO'})[this.profiles[i]]||'TOT'}`;label.style.borderColor=H[this.profiles[i]]||H.tot;label.classList.toggle('active',i===this.selected);label.addEventListener('click',()=>this.focus(i));this.overlay.appendChild(label);this.labels.push(label)})}
+ refreshLabels(){this.overlay.innerHTML='';this.labels=[];this.beds.forEach((b,i)=>{const label=document.createElement('button');label.type='button';label.className='bed-label';label.setAttribute('aria-label',`Abrir cama ${i+1}`);const pf=this.profiles[i]||'vacia';label.innerHTML=`<span class="bed-num">Cama ${i+1}</span>${BEDNAME[pf]||pf}`;label.style.background=H[pf]||H.vacia;label.classList.toggle('empty',pf==='vacia');label.classList.toggle('active',i===this.selected);label.addEventListener('click',()=>this.focus(i));this.overlay.appendChild(label);this.labels.push(label)})}
  resize(){const r=this.canvas.getBoundingClientRect(),pixel=Math.min(window.devicePixelRatio||1,1.8),w=Math.max(2,Math.round(r.width*pixel)),h=Math.max(2,Math.round(r.height*pixel));if(this.canvas.width!==w||this.canvas.height!==h){this.canvas.width=w;this.canvas.height=h;this.gl?.viewport(0,0,w,h)}this.cssWidth=r.width;this.cssHeight=r.height;}
  drawSoftware(eye){const ctx=this.ctx,device=this.canvas.width/this.cssWidth;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#092031';ctx.fillRect(0,0,this.canvas.width,this.canvas.height);ctx.setTransform(device,0,0,device,0,0);const vis=[];for(const face of this.faces){const dir=eye.map((v,i)=>v-face.center[i]);if(dot(face.normal,dir)<=.004)continue;const pts=face.corners.map(c=>project(c,this.vp,this.cssWidth,this.cssHeight));if(pts.some(x=>x===null))continue;const dist=dot(dir,dir);vis.push({pts,dist,color:face.color})}vis.sort((a,b)=>b.dist-a.dist);for(const f of vis){ctx.beginPath();ctx.moveTo(f.pts[0][0],f.pts[0][1]);for(let i=1;i<4;i++)ctx.lineTo(f.pts[i][0],f.pts[i][1]);ctx.closePath();ctx.fillStyle=f.color;ctx.fill()}ctx.setTransform(1,0,0,1,0,0)}
- loop(){const render=()=>{this.resize();this.dist+=(this.wantedDist-this.dist)*.12;for(let i=0;i<3;i++)this.target[i]+=(this.wantedTarget[i]-this.target[i])*.11;const ce=Math.cos(this.elev),se=Math.sin(this.elev);let eye=[this.target[0]+Math.sin(this.yaw)*ce*this.dist,this.target[1]+se*this.dist,this.target[2]+Math.cos(this.yaw)*ce*this.dist];this.vp=multiply(perspective(.71,this.cssWidth/this.cssHeight,.1,150),lookAt(eye,this.target));const gl=this.gl;if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniformMatrix4fv(this.uVP,false,this.vp);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);const stride=9*4;gl.enableVertexAttribArray(this.aPos);gl.enableVertexAttribArray(this.aNorm);gl.enableVertexAttribArray(this.aColor);gl.vertexAttribPointer(this.aPos,3,gl.FLOAT,false,stride,0);gl.vertexAttribPointer(this.aNorm,3,gl.FLOAT,false,stride,3*4);gl.vertexAttribPointer(this.aColor,3,gl.FLOAT,false,stride,6*4);if(this.vertexCount)gl.drawArrays(gl.TRIANGLES,0,this.vertexCount)}else if(!this.lastDraw||performance.now()-this.lastDraw>35){this.drawSoftware(eye);this.lastDraw=performance.now()}for(let i=0;i<this.labels.length;i++){let b=this.beds[i],p=project([b.x,1.9,b.z],this.vp,this.cssWidth,this.cssHeight),el=this.labels[i];if(!p||p[0]<-30||p[0]>this.cssWidth+30||p[1]<100||p[1]>this.cssHeight-60){el.style.display='none'}else{el.style.display='';el.style.left=p[0]+'px';el.style.top=p[1]+'px'}}requestAnimationFrame(render)};requestAnimationFrame(render)}
+ loop(){const render=()=>{if(this.paused){requestAnimationFrame(render);return}this.resize();this.dist+=(this.wantedDist-this.dist)*.12;for(let i=0;i<3;i++)this.target[i]+=(this.wantedTarget[i]-this.target[i])*.11;const ce=Math.cos(this.elev),se=Math.sin(this.elev);let eye=[this.target[0]+Math.sin(this.yaw)*ce*this.dist,this.target[1]+se*this.dist,this.target[2]+Math.cos(this.yaw)*ce*this.dist];this.vp=multiply(perspective(.71,this.cssWidth/this.cssHeight,.1,150),lookAt(eye,this.target));const gl=this.gl;if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.program);gl.uniformMatrix4fv(this.uVP,false,this.vp);gl.bindBuffer(gl.ARRAY_BUFFER,this.buffer);const stride=9*4;gl.enableVertexAttribArray(this.aPos);gl.enableVertexAttribArray(this.aNorm);gl.enableVertexAttribArray(this.aColor);gl.vertexAttribPointer(this.aPos,3,gl.FLOAT,false,stride,0);gl.vertexAttribPointer(this.aNorm,3,gl.FLOAT,false,stride,3*4);gl.vertexAttribPointer(this.aColor,3,gl.FLOAT,false,stride,6*4);if(this.vertexCount)gl.drawArrays(gl.TRIANGLES,0,this.vertexCount)}else if(!this.lastDraw||performance.now()-this.lastDraw>35){this.drawSoftware(eye);this.lastDraw=performance.now()}for(let i=0;i<this.labels.length;i++){let b=this.beds[i],p=project([b.x,1.9,b.z],this.vp,this.cssWidth,this.cssHeight),el=this.labels[i];if(!p||p[0]<-30||p[0]>this.cssWidth+30||p[1]<100||p[1]>this.cssHeight-60){el.style.display='none'}else{el.style.display='';el.style.left=p[0]+'px';el.style.top=p[1]+'px'}}requestAnimationFrame(render)};requestAnimationFrame(render)}
 }
 window.Uci3D=Uci3D;
 })();
