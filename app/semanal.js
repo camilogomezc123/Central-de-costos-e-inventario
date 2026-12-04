@@ -495,5 +495,35 @@ function hojaPrestamos(ym,t){const list=coll('loans').filter(l=>l.status==='pend
    <tbody>${L2.map(l=>`<tr class="${l.status==='pendiente'?'hj-pend':''}"><td>${l.date?dmy(l.date):esc(l.dateText||'')}</td><td>${esc(l.itemName)}</td><td class="n">${nf(l.qty)}</td><td>${esc(l.pres||'')}</td><td>${esc(l.area||'')}</td><td>${esc(l.resp||'')}</td><td>${l.status==='pendiente'?`<span class="hj-np">pendiente${l.date?' · '+daysBetween(l.date,t)+' días':''}</span>`:(l.returnDate?dmy(l.returnDate):esc(l.returnText||'✓'))}</td><td>${esc(l.who||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="hj-empty">Sin préstamos este mes.</td></tr>'}</tbody></table>`};
   return `<div class="hj-two">${tbl('recibe','SOLICITUD DE PRÉSTAMO DE UCI A OTRAS ÁREAS','SERVICIO QUE PRESTA')}${tbl('presta','PRÉSTAMO A OTRAS ÁREAS DE LA BODEGA UCI','SERVICIO QUE SOLICITA')}</div>`}
 
-window.UciSemanal={views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
+/* ================= 7. API para el «Modo fácil» (facil.js): mismas reglas que las pestañas completas ================= */
+const easy={
+  units:()=>UNITS(),unitName,items,emp,findItem,today,weekStart,
+  // cuánto usó cada insumo esta UCI en los últimos 28 días (para poner primero los más usados)
+  recent(unit){const k=K(),from=addDays(today(),-28),r=new Map();for(const m of k.st.moves){if(!isCons(m)||m.from!==unit)continue;const d=k.recordDate(m);if(d<from)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
+  dayCons(unit,d){const k=K(),r=new Map();for(const m of k.st.moves){if(m.type!=='consumo_sala'||m.from!==unit||k.recordDate(m)!==d)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
+  addConsumption(unit,d,list){const k=K(),st=k.st,ids=[];
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:id,qty:+qty};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);ids.push(m.id)}
+    if(!ids.length)return 0;avgCache=null;k.pushUndo({label:`Gasto de ${unitName(unit)} del ${dm(d)} (${ins(ids.length)})`,moves:ids});k.log('planilla_facil',{unit,date:d,insumos:ids.length});k.persist();k.head();return ids.length},
+  expected:id=>K().stock('central',id),
+  saveCount(list){const k=K(),st=k.st,ws=weekStart(today()),counts=[],rows=[];
+    for(const {id,counted} of list){if(counted==null||!(counted>=0))continue;const x=k.getSku(id),key='central|'+id,sys=k.stock('central',id);
+      if(sys===null||Math.abs(sys-counted)>1e-9){counts.push({key,prev:st.counts[key]??null});st.counts[key]=counted-k.netMoves('central',id);k.log('conteo_fisico',{loc:'central',item:id,anterior:sys,nuevo:counted,origen:'modo fácil'})}
+      const target=x?.target??null;rows.push({id,target,expected:sys,counted,diff:sys==null?null:+(counted-sys).toFixed(2),order:target!=null?Math.max(0,Math.ceil(target-counted)):0})}
+    if(!rows.length)return [];
+    const own=closingOf(ws),list2=coll('closings');
+    const closing={id:own?.id||uid('cierre'),week:ws,date:k.date(),time:new Date().toISOString(),actor:st.operator||'Sin identificar',rows:[...(own?.rows||[]).filter(r=>!rows.some(n=>n.id===r.id)),...rows]};
+    if(own)list2[list2.indexOf(own)]=closing;else list2.push(closing);
+    k.pushUndo({label:`Conteo de la bodega (${ins(rows.length)})`,counts,...(own?{replace:[{coll:'closings',obj:own}]}:{remove:{closings:[closing.id]}})});
+    k.log('cierre_semanal',{semana:ws,contados:rows.length,origen:'modo fácil'});k.persist();k.head();
+    return rows.filter(r=>r.order>0).map(r=>({...r,name:k.getSku(r.id)?.name||r.id,pres:emp(k.getSku(r.id)||{})}))},
+  loans:()=>coll('loans').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))),
+  addLoan(o){const k=K(),st=k.st,x=k.getSku(o.itemId)||findItem(o.itemName||''),d=today();
+    const loan={id:uid('ln'),dir:o.dir,date:d,itemId:x?.id||null,itemName:x?.name||o.itemName,qty:+o.qty,pres:x?.presentation||'',area:o.area,resp:st.operator||'',who:o.who||'',note:'',status:'pendiente',created:new Date().toISOString(),actor:st.operator||'Sin identificar'};
+    const ids=[];if(x){const m=loanMove(loan,o.dir==='presta'?'prestamo_salida':'prestamo_entrada',d);ids.push(m.id);loan.moveId=m.id}
+    coll('loans').push(loan);k.pushUndo({label:`Préstamo ${o.dir==='presta'?'a':'de'} ${o.area}: ${nf(loan.qty)} ${loan.itemName}`,moves:ids,remove:{loans:[loan.id]}});k.log('prestamo',{dir:o.dir,area:o.area,item:loan.itemName,qty:loan.qty});k.persist();k.head();return loan},
+  returnLoan:id=>returnLoan(id,today()),
+  areas:()=>[...new Set(coll('loans').map(l=>l.area).filter(Boolean))].sort()
+};
+
+window.UciSemanal={easy,views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
 })();

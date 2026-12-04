@@ -783,6 +783,118 @@ html[data-theme=light] .sem-dir label:has(input:checked){background:#dcf7ef;bord
 
 </style>
 
+<style>
+/* MODO FÁCIL (facil.js): letra grande, botones grandes, alto contraste */
+html.easy-on,html.easy-on body{overflow:hidden}
+#easy{position:fixed;inset:0;z-index:95;overflow-y:auto;-webkit-overflow-scrolling:touch;background:#f3f6f9;color:#102030;font-size:20px;line-height:1.35;font-family:inherit}
+#easy[hidden]{display:none}
+#easy button{font:inherit;cursor:pointer;color:inherit}
+.ez-wrap{max-width:720px;margin:0 auto;padding:18px 16px calc(130px + env(safe-area-inset-bottom))}
+.ez-head{text-align:center;margin:6px 0 18px}
+.ez-brand{font-size:15px;font-weight:800;color:#0d6f66;letter-spacing:.04em}
+.ez-head h1{font-size:34px;margin:6px 0 2px}
+.ez-head p{margin:0 0 12px;font-size:22px;color:#3b4b5a}
+.ez-unitchip{border:2px solid #0d6f66;background:#fff;border-radius:999px;padding:10px 20px;font-weight:800!important;color:#0d6f66!important}
+.ez-unitchip small{font-weight:500;text-decoration:underline;margin-left:6px;font-size:16px}
+.ez-menu{display:flex;flex-direction:column;gap:14px}
+.ez-big{display:flex;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px 20px;border:0;border-radius:22px;text-align:left;color:#fff!important;box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .08s}
+.ez-big:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.ez-big:focus-visible,.ez-save:focus-visible,.ez-pm:focus-visible{outline:4px solid #ffb300;outline-offset:3px}
+.ez-big b{display:block;font-size:25px;line-height:1.2}
+.ez-big small{display:block;font-size:17px;opacity:.92;margin-top:3px}
+.ez-ico{font-size:46px;line-height:1;flex:0 0 auto}
+.c1{background:#1565c0}.c2{background:#2e7d32}.c3{background:#ef6c00}.c4{background:#6a1b9a}.c5{background:#455a64}
+.ez-mid{min-height:76px;justify-content:center;font-size:23px;font-weight:800;margin-top:14px}
+.ez-adv{display:block;margin:28px auto 0;padding:12px 18px;border:2px dashed #90a4ae;border-radius:14px;background:transparent;color:#455a64!important;font-size:17px!important}
+.ez-adv small{font-size:14px}
+/* barra superior de cada pantalla */
+.ez-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ez-top h1{font-size:27px;margin:0;flex:1;min-width:200px}
+.ez-x{border:2px solid #90a4ae;background:#fff;border-radius:14px;padding:10px 16px;font-weight:700!important;font-size:18px!important}
+.ez-help{font-size:18px;color:#3b4b5a;margin:8px 0 12px}
+.ez-h2,.ez-list h2,.ez-card h2{font-size:21px;margin:20px 0 8px;color:#263238}
+.ez-search{width:100%;box-sizing:border-box;padding:16px 18px;border:2px solid #90a4ae;border-radius:16px;font:inherit;font-size:21px!important;background:#fff;color:#102030}
+.ez-search:focus{border-color:#1565c0;outline:3px solid rgba(21,101,192,.25)}
+/* elegir UCI */
+.ez-units{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.ez-unit{min-height:90px;border:0;border-radius:20px;background:var(--c);color:#fff!important;font-size:24px!important;font-weight:800!important;box-shadow:0 5px 0 rgba(0,0,0,.18)}
+.ez-unit.on{outline:5px solid #ffb300;outline-offset:3px}
+/* hoy / ayer */
+.ez-days{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.ez-days button{padding:12px;border:3px solid #b0bec5;border-radius:16px;background:#fff;font-weight:800!important;font-size:22px!important}
+.ez-days button small{display:block;font-weight:500;font-size:15px;color:#546e7a}
+.ez-days button.on{border-color:#1565c0;background:#e3f0ff;color:#0d47a1!important}
+/* filas con − y + */
+.ez-list{margin-top:8px}
+.ez-row{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-bottom:10px;background:#fff;border:2px solid #dde3e8;border-radius:18px}
+.ez-row.has{border-color:#2e7d32;background:#eef8ef}
+.ez-name{flex:1;min-width:0}
+.ez-name b{display:block;font-size:21px;line-height:1.25}
+.ez-name small{display:block;font-size:15px;color:#546e7a;margin-top:2px}
+.ez-step{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.ez-pm{width:58px;height:58px;border-radius:50%;border:0;background:#cfd8dc;font-size:34px!important;font-weight:800!important;line-height:1;display:grid;place-items:center}
+.ez-pm.plus{background:#2e7d32;color:#fff!important}
+.ez-num{width:72px;height:54px;box-sizing:border-box;text-align:center;font:inherit;font-size:26px!important;font-weight:800;border:2px solid #b0bec5;border-radius:12px;background:#fff;color:#102030;-moz-appearance:textfield;appearance:textfield}
+.ez-num::-webkit-outer-spin-button,.ez-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.ez-step.big .ez-num{width:110px}
+.ez-more{width:100%;padding:16px;border:2px dashed #90a4ae;border-radius:16px;background:#fff;font-weight:700!important}
+.ez-empty{text-align:center;color:#546e7a;padding:20px 0}
+/* botón guardar fijo abajo */
+.ez-foot{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#f3f6f9 30%);z-index:2}
+.ez-save{display:block;width:100%;max-width:720px;margin:0 auto;min-height:72px;border:0;border-radius:20px;background:#2e7d32;color:#fff!important;font-size:24px!important;font-weight:900!important;box-shadow:0 6px 0 #1b5e20}
+.ez-save:disabled{background:#b0bec5;box-shadow:none;color:#eceff1!important}
+/* confirmación */
+.ez-sheet{position:fixed;inset:0;z-index:3;background:rgba(10,20,30,.55);display:flex;align-items:flex-end;justify-content:center}
+.ez-sheet[hidden]{display:none}
+.ez-sheet-in{width:100%;max-width:720px;max-height:85vh;overflow:auto;background:#fff;border-radius:26px 26px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.ez-sheet-in h2{font-size:28px;margin:0 0 8px}
+.ez-sum{list-style:none;padding:0;margin:12px 0 18px}
+.ez-sum li{padding:10px 0;border-bottom:1px solid #e0e6ea;font-size:21px}
+.ez-sum li b{display:inline-block;min-width:54px;font-size:24px;color:#1b5e20}
+.ez-sum li em{display:block;font-style:normal;font-size:17px;color:#c62828;font-weight:700}
+.ez-sum li.odd{background:#fff3e0}
+.ez-two{display:grid;grid-template-columns:1fr 1.4fr;gap:12px}
+.ez-yes,.ez-no{min-height:64px;border-radius:18px;font-size:21px!important;font-weight:800!important;padding:8px 14px}
+.ez-yes{border:0;background:#2e7d32;color:#fff!important}
+.ez-no{border:2px solid #90a4ae;background:#fff}
+.ez-small{min-height:48px;font-size:17px!important}
+/* préstamos */
+.ez-loans{display:flex;flex-direction:column;gap:10px}
+.ez-loan{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px;background:#fff8e1;border:2px solid #ffcc80;border-radius:18px}
+.ez-loan>div{flex:1;min-width:200px}.ez-loan b{font-size:21px}.ez-loan small{display:block;font-size:16px;color:#5d4037}
+.ez-form{display:flex;flex-direction:column;gap:8px}
+.ez-lab{font-weight:800;font-size:21px;margin-top:12px}.ez-lab small{font-weight:500;font-size:16px;color:#546e7a}
+.ez-hits{display:flex;flex-direction:column;gap:6px}
+.ez-hits button,.ez-chips button{padding:14px 16px;border:2px solid #90caf9;border-radius:14px;background:#e3f2fd;text-align:left;font-weight:700!important}
+.ez-chips{display:flex;flex-wrap:wrap;gap:8px}.ez-chips button{padding:10px 14px;font-size:17px!important}
+.ez-chosen{display:flex;align-items:center;gap:12px;padding:12px 16px;border:2px solid #2e7d32;background:#eef8ef;border-radius:16px}.ez-chosen b{flex:1;font-size:21px}
+/* tarjetas de gasto */
+.ez-card{background:#fff;border:2px solid #dde3e8;border-radius:20px;padding:16px 18px;margin-bottom:14px}
+.ez-card h2{margin-top:0}.ez-card p{margin:8px 0;font-size:19px}
+.ez-money{text-align:center}.ez-money small{font-size:19px;color:#546e7a}.ez-money>b{display:block;font-size:46px;color:#1b5e20;margin:4px 0}.ez-money p b{font-size:inherit}
+.ez-money .up{color:#c62828}.ez-money .down{color:#2e7d32}
+.ez-bar{display:grid;grid-template-columns:minmax(100px,150px) 1fr auto;gap:10px;align-items:center;margin:8px 0;font-size:17px}
+.ez-bar i{display:block;height:20px;border-radius:10px;background:#43a047}
+.ez-bar b{font-size:18px}
+/* listo */
+.ez-done{text-align:center;padding-top:20px}
+.ez-check{width:120px;height:120px;margin:0 auto;border-radius:50%;background:#2e7d32;color:#fff;font-size:76px;line-height:120px;font-weight:900}
+.ez-done h1{font-size:40px;margin:12px 0 4px}.ez-done>p{font-size:22px}
+.ez-left{text-align:left}
+/* botón para volver al modo fácil desde la vista completa */
+.easy-back{position:fixed;right:16px;bottom:20px;z-index:70;display:flex;align-items:center;gap:6px;padding:12px 18px;border:0;border-radius:999px;background:#2e7d32;color:#fff;font:inherit;font-weight:800;font-size:16px;box-shadow:0 6px 18px rgba(0,0,0,.35);cursor:pointer}
+.easy-back[hidden]{display:none}
+@media(max-width:760px){
+  .easy-back{bottom:calc(84px + env(safe-area-inset-bottom));right:10px;padding:10px 14px}
+  #easy{font-size:19px}.ez-head h1{font-size:30px}
+  .ez-big{min-height:96px}.ez-big b{font-size:22px}.ez-ico{font-size:40px}
+  .ez-row{flex-wrap:wrap}.ez-name{flex-basis:100%}.ez-step{width:100%;justify-content:flex-end}
+  .ez-pm{width:62px;height:62px}
+}
+@media (prefers-reduced-motion:reduce){.ez-big{transition:none}}
+
+</style>
+
   <script>try{var t=localStorage.getItem("uci_tema"),z=localStorage.getItem("uci_texto");if(t)document.documentElement.dataset.theme=t;if(z)document.documentElement.dataset.text=z}catch(e){}</script>
 </head>
 <body>
@@ -2173,7 +2285,37 @@ function hojaPrestamos(ym,t){const list=coll('loans').filter(l=>l.status==='pend
    <tbody>${L2.map(l=>`<tr class="${l.status==='pendiente'?'hj-pend':''}"><td>${l.date?dmy(l.date):esc(l.dateText||'')}</td><td>${esc(l.itemName)}</td><td class="n">${nf(l.qty)}</td><td>${esc(l.pres||'')}</td><td>${esc(l.area||'')}</td><td>${esc(l.resp||'')}</td><td>${l.status==='pendiente'?`<span class="hj-np">pendiente${l.date?' · '+daysBetween(l.date,t)+' días':''}</span>`:(l.returnDate?dmy(l.returnDate):esc(l.returnText||'✓'))}</td><td>${esc(l.who||'')}</td></tr>`).join('')||'<tr><td colspan="8" class="hj-empty">Sin préstamos este mes.</td></tr>'}</tbody></table>`};
   return `<div class="hj-two">${tbl('recibe','SOLICITUD DE PRÉSTAMO DE UCI A OTRAS ÁREAS','SERVICIO QUE PRESTA')}${tbl('presta','PRÉSTAMO A OTRAS ÁREAS DE LA BODEGA UCI','SERVICIO QUE SOLICITA')}</div>`}
 
-window.UciSemanal={views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
+/* ================= 7. API para el «Modo fácil» (facil.js): mismas reglas que las pestañas completas ================= */
+const easy={
+  units:()=>UNITS(),unitName,items,emp,findItem,today,weekStart,
+  // cuánto usó cada insumo esta UCI en los últimos 28 días (para poner primero los más usados)
+  recent(unit){const k=K(),from=addDays(today(),-28),r=new Map();for(const m of k.st.moves){if(!isCons(m)||m.from!==unit)continue;const d=k.recordDate(m);if(d<from)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
+  dayCons(unit,d){const k=K(),r=new Map();for(const m of k.st.moves){if(m.type!=='consumo_sala'||m.from!==unit||k.recordDate(m)!==d)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
+  addConsumption(unit,d,list){const k=K(),st=k.st,ids=[];
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:id,qty:+qty};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);ids.push(m.id)}
+    if(!ids.length)return 0;avgCache=null;k.pushUndo({label:`Gasto de ${unitName(unit)} del ${dm(d)} (${ins(ids.length)})`,moves:ids});k.log('planilla_facil',{unit,date:d,insumos:ids.length});k.persist();k.head();return ids.length},
+  expected:id=>K().stock('central',id),
+  saveCount(list){const k=K(),st=k.st,ws=weekStart(today()),counts=[],rows=[];
+    for(const {id,counted} of list){if(counted==null||!(counted>=0))continue;const x=k.getSku(id),key='central|'+id,sys=k.stock('central',id);
+      if(sys===null||Math.abs(sys-counted)>1e-9){counts.push({key,prev:st.counts[key]??null});st.counts[key]=counted-k.netMoves('central',id);k.log('conteo_fisico',{loc:'central',item:id,anterior:sys,nuevo:counted,origen:'modo fácil'})}
+      const target=x?.target??null;rows.push({id,target,expected:sys,counted,diff:sys==null?null:+(counted-sys).toFixed(2),order:target!=null?Math.max(0,Math.ceil(target-counted)):0})}
+    if(!rows.length)return [];
+    const own=closingOf(ws),list2=coll('closings');
+    const closing={id:own?.id||uid('cierre'),week:ws,date:k.date(),time:new Date().toISOString(),actor:st.operator||'Sin identificar',rows:[...(own?.rows||[]).filter(r=>!rows.some(n=>n.id===r.id)),...rows]};
+    if(own)list2[list2.indexOf(own)]=closing;else list2.push(closing);
+    k.pushUndo({label:`Conteo de la bodega (${ins(rows.length)})`,counts,...(own?{replace:[{coll:'closings',obj:own}]}:{remove:{closings:[closing.id]}})});
+    k.log('cierre_semanal',{semana:ws,contados:rows.length,origen:'modo fácil'});k.persist();k.head();
+    return rows.filter(r=>r.order>0).map(r=>({...r,name:k.getSku(r.id)?.name||r.id,pres:emp(k.getSku(r.id)||{})}))},
+  loans:()=>coll('loans').slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))),
+  addLoan(o){const k=K(),st=k.st,x=k.getSku(o.itemId)||findItem(o.itemName||''),d=today();
+    const loan={id:uid('ln'),dir:o.dir,date:d,itemId:x?.id||null,itemName:x?.name||o.itemName,qty:+o.qty,pres:x?.presentation||'',area:o.area,resp:st.operator||'',who:o.who||'',note:'',status:'pendiente',created:new Date().toISOString(),actor:st.operator||'Sin identificar'};
+    const ids=[];if(x){const m=loanMove(loan,o.dir==='presta'?'prestamo_salida':'prestamo_entrada',d);ids.push(m.id);loan.moveId=m.id}
+    coll('loans').push(loan);k.pushUndo({label:`Préstamo ${o.dir==='presta'?'a':'de'} ${o.area}: ${nf(loan.qty)} ${loan.itemName}`,moves:ids,remove:{loans:[loan.id]}});k.log('prestamo',{dir:o.dir,area:o.area,item:loan.itemName,qty:loan.qty});k.persist();k.head();return loan},
+  returnLoan:id=>returnLoan(id,today()),
+  areas:()=>[...new Set(coll('loans').map(l=>l.area).filter(Boolean))].sort()
+};
+
+window.UciSemanal={easy,views:{planilla:renderPlanilla,hojas:renderHojas,cierre:renderCierre,prestamos:renderPrestamos,unidades:renderUnidades,archivo:renderArchivo},alertItems,exportWorkbook,importBuffer,applyImport,parseWorkbook,readWorkbook,weekStart,_state:{P,C,L,U}};
 })();
 
 </script>
@@ -3182,6 +3324,180 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 window.UciAyudas={AYUDAS,refresh:()=>{apply();strip()}};
+})();
+
+</script><script>
+/* UCI Occidente · MODO FÁCIL
+ * Pantalla sencilla para las auxiliares: 4 botones grandes, letra grande, botones − y +, sin tablas.
+ *  ✏️ Anotar lo que se gastó hoy   📦 Contar la bodega   🤝 Préstamos   💰 ¿Cuánto se gastó este mes?
+ * Lo avanzado (3D, hojas, informes, Excel…) queda detrás de «Herramientas del coordinador».
+ * Guarda con las mismas reglas que las pestañas completas (UciSemanal.easy).
+ */
+(function(){
+'use strict';
+const MODE_KEY='uci_modo_v1',UNIT_KEY='uci_facil_uci_v1',GUIDE_KEY='uci_guia_vista_v1';
+const K=()=>window.UciInventory?._core,E=()=>window.UciSemanal?.easy;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=v=>Number(v||0).toLocaleString('es-CO',{maximumFractionDigits:2});
+const money=n=>'$'+Math.round(Number(n)||0).toLocaleString('es-CO');
+const clean=s=>String(s??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const get=k=>{try{return localStorage.getItem(k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const dayTxt=iso=>{const d=new Date(iso+'T12:00:00');return DIAS[d.getDay()]+' '+d.getDate()+' de '+MESES[d.getMonth()]};
+const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const COLORS=['#1e88e5','#e53935','#43a047','#fb8c00','#8e24aa','#00897b','#6d4c41','#3949ab','#546e7a'];
+
+let root=null,S={screen:'home'};
+const unit=()=>{const u=get(UNIT_KEY);return E()?.units().some(x=>x.id===u)?u:null};
+
+/* ---------- mostrar / ocultar ---------- */
+function open(){if(!K()||!E())return setTimeout(open,200);put(MODE_KEY,'facil');put(GUIDE_KEY,'1');document.getElementById('uiGuide')?.setAttribute('hidden','');
+  if(!root){root=document.createElement('div');root.id='easy';root.setAttribute('role','main');document.body.appendChild(root);root.addEventListener('click',onClick);root.addEventListener('input',onInput);root.addEventListener('change',onChange)}
+  root.hidden=false;document.documentElement.classList.add('easy-on');back.hidden=true;S={screen:'home'};paint()}
+function close(){put(MODE_KEY,'avanzado');if(root)root.hidden=true;document.documentElement.classList.remove('easy-on');back.hidden=false;window.scrollTo(0,0)}
+const back=document.createElement('button');back.type='button';back.id='easyBack';back.className='easy-back';back.hidden=true;back.innerHTML='🏠 <span>Modo fácil</span>';back.title='Volver a la pantalla sencilla de 4 botones';back.onclick=open;
+function goAdvanced(view){close();if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
+
+/* ---------- dibujo ---------- */
+function paint(){const f={home,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
+  const s=root.querySelector('[data-autofocus]');if(s&&matchMedia('(pointer:fine)').matches)s.focus()}
+const top=(title,backTo='home')=>`<div class="ez-top"><button type="button" class="ez-x" data-go="${backTo}">← Volver</button><h1>${title}</h1></div>`;
+function home(){const k=K(),u=unit(),name=k.st.operator?', '+esc(String(k.st.operator).split(' ')[0]):'';
+  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>
+   <button type="button" class="ez-unitchip" data-go="uci">📍 ${u?esc(E().unitName(u)):'Elegir mi UCI'} <small>${u?'cambiar':''}</small></button></header>
+  <div class="ez-menu">
+   <button type="button" class="ez-big c1" data-go="anotar"><span class="ez-ico">✏️</span><span><b>Anotar lo que se gastó hoy</b><small>Guantes, jeringas, gasas…</small></span></button>
+   <button type="button" class="ez-big c2" data-go="contar"><span class="ez-ico">📦</span><span><b>Contar la bodega</b><small>Los jueves: cuántos quedan</small></span></button>
+   <button type="button" class="ez-big c3" data-go="prestamo"><span class="ez-ico">🤝</span><span><b>Prestar o pedir prestado</b><small>A otras áreas del hospital</small></span></button>
+   <button type="button" class="ez-big c4" data-go="gasto"><span class="ez-ico">💰</span><span><b>¿Cuánto se gastó este mes?</b><small>En plata</small></span></button>
+  </div>
+  <button type="button" class="ez-adv" data-adv="1">⚙ Herramientas del coordinador <small>(avanzado)</small></button>`}
+function pickUnit(){const us=E().units(),u=unit();
+  return top('¿En qué UCI estás?',S.after||'home')+`<div class="ez-units">${us.map((x,i)=>`<button type="button" class="ez-unit ${x.id===u?'on':''}" style="--c:${COLORS[i%COLORS.length]}" data-unit="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`}
+
+/* ---------- ✏️ anotar ---------- */
+function anotar(){const e=E(),u=unit(),t=e.today();if(!S.day)S.day=t;S.qty=S.qty||{};
+  const rec=e.recent(u),done=e.dayCons(u,S.day),q=clean(S.q||'');
+  const all=e.items().map(x=>({x,r:rec.get(x.id)||0,done:done.get(x.id)||0})).filter(o=>!q||clean(o.x.name).includes(q));
+  all.sort((a,b)=>(b.r>0)-(a.r>0)||b.r-a.r||a.x.name.localeCompare(b.x.name));
+  const used=all.filter(o=>o.r>0),rest=all.filter(o=>!o.r),n=Object.values(S.qty).filter(v=>v>0).length;
+  const row=o=>{const v=S.qty[o.x.id]||0;return `<div class="ez-row ${v?'has':''}"><div class="ez-name"><b>${esc(o.x.name)}</b><small>se cuenta en ${esc(e.emp(o.x))}${o.done?` · ya anotado: <b>${nf(o.done)}</b>`:''}</small></div>
+    <div class="ez-step"><button type="button" class="ez-pm" data-minus="${esc(o.x.id)}" aria-label="Quitar uno de ${esc(o.x.name)}">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-q="${esc(o.x.id)}" value="${v||''}" placeholder="0" aria-label="Cantidad de ${esc(o.x.name)}"/><button type="button" class="ez-pm plus" data-plus="${esc(o.x.id)}" aria-label="Agregar uno de ${esc(o.x.name)}">+</button></div></div>`};
+  return top('✏️ Lo que gastó '+esc(e.unitName(u)))+`
+  <div class="ez-days"><button type="button" class="${S.day===t?'on':''}" data-day="${t}">Hoy<small>${dayTxt(t)}</small></button><button type="button" class="${S.day!==t?'on':''}" data-day="${addDays(t,-1)}">Ayer<small>${dayTxt(addDays(t,-1))}</small></button></div>
+  <p class="ez-help">Toca <b>+</b> por cada unidad que se gastó. También puedes tocar el número y escribirlo.</p>
+  <input type="search" class="ez-search" data-search="1" placeholder="🔍 Buscar insumo…" value="${esc(S.q||'')}" aria-label="Buscar insumo"/>
+  <div class="ez-list">${used.length?`<h2>Los que más usa ${esc(e.unitName(u))}</h2>${used.map(row).join('')}`:''}${rest.length?`<h2>${used.length?'Otros insumos':'Insumos'}</h2>${(S.all||q||!used.length?rest:rest.slice(0,0)).map(row).join('')}${!S.all&&!q&&used.length?`<button type="button" class="ez-more" data-all="1">Ver los ${rest.length} insumos restantes ▾</button>`:''}`:''}${!all.length?'<p class="ez-empty">No encontré ese insumo. Revisa cómo lo escribiste.</p>':''}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="anotar" ${n?'':'disabled'}>✅ GUARDAR${n?` (${n} ${n===1?'insumo':'insumos'})`:''}</button></div>`}
+function confirmAnotar(){const e=E(),k=K(),u=unit(),rec=e.recent(u),list=Object.entries(S.qty).filter(([,v])=>v>0);
+  const rows=list.map(([id,v])=>{const x=k.getSku(id),typ=(rec.get(id)||0)/28,odd=v>=10&&(typ>0?v>8*typ:v>=50);return `<li class="${odd?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)} <small>(${esc(e.emp(x||{}))})</small>${odd?'<em>⚠ ¿Seguro? Es mucho más de lo normal</em>':''}</li>`}).join('');
+  sheet(`<h2>¿Está bien?</h2><p>${esc(e.unitName(u))} · ${S.day===e.today()?'hoy':'ayer'}, ${dayTxt(S.day)}</p><ul class="ez-sum">${rows}</ul>
+   <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="anotar">✅ Sí, guardar</button></div>`)}
+
+/* ---------- 📦 contar ---------- */
+function contar(){const e=E(),q=clean(S.q||'');S.cnt=S.cnt||{};
+  const all=e.items().filter(x=>!q||clean(x.name).includes(q)).sort((a,b)=>a.name.localeCompare(b.name)),n=Object.values(S.cnt).filter(v=>v!=null).length;
+  return top('📦 Contar la bodega')+`<p class="ez-help">Cuenta lo que hay en la bodega y escribe el número. <b>Si no lo contaste, déjalo vacío.</b> Si no hay ninguno, toca <b>−</b> hasta que diga 0.</p>
+  <input type="search" class="ez-search" data-search="1" placeholder="🔍 Buscar insumo…" value="${esc(S.q||'')}" aria-label="Buscar insumo"/>
+  <div class="ez-list">${all.map(x=>{const v=S.cnt[x.id];return `<div class="ez-row ${v!=null?'has':''}"><div class="ez-name"><b>${esc(x.name)}</b><small>se cuenta en ${esc(e.emp(x))}</small></div>
+   <div class="ez-step"><button type="button" class="ez-pm" data-cminus="${esc(x.id)}" aria-label="Quitar uno">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-c="${esc(x.id)}" value="${v??''}" placeholder="" aria-label="Cuántos hay de ${esc(x.name)}"/><button type="button" class="ez-pm plus" data-cplus="${esc(x.id)}" aria-label="Agregar uno">+</button></div></div>`}).join('')||'<p class="ez-empty">No encontré ese insumo.</p>'}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="contar" ${n?'':'disabled'}>✅ GUARDAR CONTEO${n?` (${n} contados)`:''}</button></div>`}
+
+/* ---------- 🤝 préstamos ---------- */
+function prestamo(){const e=E(),pend=e.loans().filter(l=>l.status==='pendiente');
+  return top('🤝 Préstamos')+`<div class="ez-menu">
+   <button type="button" class="ez-big c3" data-loan="presta"><span class="ez-ico">📤</span><span><b>Le prestamos a otra área</b><small>Sale de nuestra bodega</small></span></button>
+   <button type="button" class="ez-big c1" data-loan="recibe"><span class="ez-ico">📥</span><span><b>Otra área nos prestó</b><small>Entra a nuestra bodega</small></span></button></div>
+  <h2 class="ez-h2">Sin devolver (${pend.length})</h2>
+  <div class="ez-loans">${pend.map(l=>`<div class="ez-loan"><div><b>${nf(l.qty)} ${esc(l.itemName)}</b><small>${l.dir==='presta'?'Se lo prestamos a':'Nos prestó'} <b>${esc(l.area)}</b> · ${esc(l.date||'')}</small></div><button type="button" class="ez-yes" data-ret="${esc(l.id)}">✓ ${l.dir==='presta'?'Ya lo devolvieron':'Ya lo pagamos'}</button></div>`).join('')||'<p class="ez-empty">✓ No hay préstamos pendientes.</p>'}</div>`}
+function prestamoForm(){const e=E(),F=S.form,q=clean(F.q||''),areas=e.areas();
+  const hits=q&&!F.itemId?e.items().filter(x=>clean(x.name).includes(q)).slice(0,6):[];
+  return top(F.dir==='presta'?'📤 Le prestamos a otra área':'📥 Otra área nos prestó','prestamo')+`
+  <div class="ez-form">
+   <label class="ez-lab">1. ¿Qué insumo?</label>
+   ${F.itemId?`<div class="ez-chosen"><b>${esc(K().getSku(F.itemId)?.name)}</b><button type="button" class="ez-no ez-small" data-unpick="1">Cambiar</button></div>`:`<input type="search" class="ez-search" data-fq="1" placeholder="🔍 Escribe el nombre…" value="${esc(F.q||'')}" data-autofocus="1"/><div class="ez-hits">${hits.map(x=>`<button type="button" data-pick="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`}
+   <label class="ez-lab">2. ¿Cuántos?</label>
+   <div class="ez-step big"><button type="button" class="ez-pm" data-fminus="1">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-fqty="1" value="${F.qty||''}" placeholder="0"/><button type="button" class="ez-pm plus" data-fplus="1">+</button></div>
+   <label class="ez-lab">3. ¿Qué área?</label>
+   <input type="text" class="ez-search" data-farea="1" value="${esc(F.area||'')}" placeholder="Ej.: Urgencias"/>
+   ${areas.length?`<div class="ez-chips">${areas.slice(0,8).map(a=>`<button type="button" data-area="${esc(a)}">${esc(a)}</button>`).join('')}</div>`:''}
+   <label class="ez-lab">4. ¿Quién ${F.dir==='presta'?'se lo lleva':'lo trajo'}? <small>(si sabes)</small></label>
+   <input type="text" class="ez-search" data-fwho="1" value="${esc(F.who||'')}" placeholder="Nombre"/>
+  </div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="prestamo" ${(F.itemId||F.q)&&F.qty>0&&F.area?'':'disabled'}>✅ GUARDAR PRÉSTAMO</button></div>`}
+
+/* ---------- 💰 gasto del mes ---------- */
+function gasto(){const k=K(),ss=window.UciSheetSync;if(!ss)return top('💰 Gasto del mes')+'<p class="ez-empty">Cargando…</p>';
+  const ym=k.date().slice(0,7),[y,m]=ym.split('-').map(Number),prev=m===1?`${y-1}-12`:`${y}-${String(m-1).padStart(2,'0')}`,mes=MESES[m-1],mesP=MESES[Number(prev.slice(5))-1];
+  const by=ss.monthData(),M=by.get(ym),P=by.get(prev),V=ss.variability(ym),LOC=k.LOC||[],un=id=>LOC.find(l=>l.id===id)?.name||id;
+  if(!M||!M.total)return top('💰 Gasto del mes')+`<div class="ez-card"><p>Todavía no hay gastos con precio en ${mes}.</p><p class="ez-help">Cuando se anote lo gastado, aquí aparece cuánto costó.</p></div>`;
+  const d=P&&P.total?(M.total-P.total)/P.total:null,units=[...M.units.entries()].sort((a,b)=>b[1].value-a[1].value),max=Math.max(1,...units.map(u=>u[1].value));
+  const up=V?V.flagged.filter(r=>r.d>0).slice(0,5):[];
+  return top('💰 Gasto del mes')+`<div class="ez-card ez-money"><small>En ${mes} van</small><b>${money(M.total)}</b>
+   ${d!=null?`<p class="${d>0?'up':'down'}">${d>0?'⬆':'⬇'} Es <b>${Math.abs(Math.round(d*100))}% ${d>0?'más':'menos'}</b> que en ${mesP} (${money(P.total)})</p>`:''}
+   ${M.noPrice?`<p class="ez-help">⚠ Hay ${M.noPrice} gastos de insumos sin precio que no se están sumando.</p>`:''}</div>
+  ${V&&Math.abs(M.total-P.total)>=1?`<div class="ez-card"><h2>¿Por qué cambió?</h2><p>📦 ${V.effQ>=0?'Se gastó <b>más cantidad</b>':'Se gastó <b>menos cantidad</b>'}: ${V.effQ>=0?'+':'−'}${money(Math.abs(V.effQ))}</p><p>💲 ${Math.abs(V.effP)<1?'Los precios <b>no cambiaron</b>':V.effP>0?'<b>Subieron</b> los precios':'<b>Bajaron</b> los precios'}${Math.abs(V.effP)<1?'':': '+(V.effP>=0?'+':'−')+money(Math.abs(V.effP))}</p></div>`:''}
+  <div class="ez-card"><h2>Por UCI</h2>${units.map(([id,U])=>`<div class="ez-bar"><span>${esc(un(id))}</span><i style="width:${Math.max(3,100*U.value/max)}%"></i><b>${money(U.value)}</b></div>`).join('')}</div>
+  ${up.length?`<div class="ez-card"><h2>Lo que más subió</h2>${up.map(r=>`<p>⬆ <b>${esc(r.name)}</b>: de ${money(r.vp)} a ${money(r.vc)}</p>`).join('')}</div>`:''}
+  ${ym===k.date().slice(0,7)?`<p class="ez-help">El mes todavía no termina. El primer día del próximo mes la app revisa sola cómo quedó.</p>`:''}
+  <button type="button" class="ez-adv" data-adv="costomes">Ver todo el detalle (coordinador) →</button>`}
+
+/* ---------- ✓ listo ---------- */
+function listo(){const L=S.done||{};return `<div class="ez-done"><div class="ez-check">✓</div><h1>¡Listo!</h1><p>${L.msg||'Quedó guardado.'}</p>
+  ${L.order?(L.order.length?`<div class="ez-card ez-left"><h2>🛒 Hay que pedir</h2>${L.order.map(r=>`<p>Pedir <b>${nf(r.order)}</b> · ${esc(r.name)} <small>(${esc(r.pres)})</small></p>`).join('')}<p class="ez-help">Muéstrale esta lista al coordinador para hacer el pedido.</p></div>`:'<div class="ez-card"><p>👍 No hace falta pedir nada de lo que contaste.</p></div>'):''}
+  ${L.again?`<button type="button" class="ez-big c1 ez-mid" data-go="${L.again}">${L.againTxt||'Hacer otro'}</button>`:''}
+  <button type="button" class="ez-big c5 ez-mid" data-go="home">🏠 Volver al inicio</button></div>`}
+
+/* ---------- hoja de confirmación ---------- */
+function sheet(html){let s=root.querySelector('.ez-sheet');if(!s){s=document.createElement('div');s.className='ez-sheet';root.appendChild(s)}s.innerHTML=`<div class="ez-sheet-in" role="dialog" aria-modal="true">${html}</div>`;s.hidden=false;s.querySelector('.ez-yes')?.focus()}
+const closeSheet=()=>{const s=root.querySelector('.ez-sheet');if(s)s.hidden=true};
+
+/* ---------- eventos ---------- */
+function go(screen){S.q='';if(screen==='anotar'&&!unit()){S.after='home';S.next='anotar';screen='uci'}
+  if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};S.screen=screen;paint()}
+function setQ(map,id,v,allowNull){map[id]=v==null&&allowNull?null:Math.max(0,v||0);if(!allowNull&&!map[id])delete map[id]}
+function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.qty,id=inp?.dataset.q||inp?.dataset.c;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
+function footer(){const b=root.querySelector('.ez-save');if(!b)return;if(S.screen==='anotar'){const n=Object.values(S.qty).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
+  else if(S.screen==='contar'){const n=Object.values(S.cnt).filter(v=>v!=null).length;b.disabled=!n;b.textContent='✅ GUARDAR CONTEO'+(n?` (${n} contados)`:'')}
+  else if(S.screen==='prestamoForm'){const F=S.form;b.disabled=!((F.itemId||F.q)&&F.qty>0&&F.area)}}
+function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset,e2=E(),k=K();
+  if(d.go){go(d.go);return}
+  if(d.adv){goAdvanced(d.adv==='1'?null:d.adv);return}
+  if(d.unit){put(UNIT_KEY,d.unit);const nx=S.next;S.next=null;go(nx||'home');return}
+  if(d.day){S.day=d.day;paint();return}
+  if(d.all){S.all=true;paint();return}
+  if(d.plus||d.minus){const id=d.plus||d.minus;setQ(S.qty,id,(S.qty[id]||0)+(d.plus?1:-1));refreshRow(b);return}
+  if(d.cplus||d.cminus){const id=d.cplus||d.cminus,cur=S.cnt[id];S.cnt[id]=cur==null?(d.cplus?1:0):Math.max(0,cur+(d.cplus?1:-1));refreshRow(b);return}
+  if(d.loan){S.form={dir:d.loan,qty:1};S.screen='prestamoForm';paint();return}
+  if(d.pick){S.form.itemId=d.pick;S.form.q='';paint();return}
+  if(d.unpick){S.form.itemId=null;paint();return}
+  if(d.area){S.form.area=d.area;paint();return}
+  if(d.fplus||d.fminus){S.form.qty=Math.max(0,(S.form.qty||0)+(d.fplus?1:-1));root.querySelector('[data-fqty]').value=S.form.qty||'';footer();return}
+  if(d.ret){const l=e2.loans().find(x=>x.id===d.ret);if(!l)return;sheet(`<h2>¿Seguro?</h2><p>${l.dir==='presta'?`<b>${esc(l.area)}</b> ya devolvió`:`Ya le pagamos a <b>${esc(l.area)}</b>`} ${nf(l.qty)} ${esc(l.itemName)}.</p><div class="ez-two"><button type="button" class="ez-no" data-sheet="close">No</button><button type="button" class="ez-yes" data-sheet="ret" data-id="${esc(l.id)}">✅ Sí</button></div>`);return}
+  if(d.save==='anotar'){confirmAnotar();return}
+  if(d.save==='contar'){const list=Object.entries(S.cnt).filter(([,v])=>v!=null);sheet(`<h2>¿Guardar el conteo?</h2><p>Contaste <b>${list.length}</b> ${list.length===1?'insumo':'insumos'}. La bodega quedará con estos números.</p><div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="contar">✅ Sí, guardar</button></div>`);return}
+  if(d.save==='prestamo'){const F=S.form;if(!F.itemId){const x=e2.findItem(F.q||'');if(x)F.itemId=x.id}
+    const name=F.itemId?k.getSku(F.itemId)?.name:F.q;sheet(`<h2>¿Está bien?</h2><p>${F.dir==='presta'?'Le prestamos a':'Nos prestó'} <b>${esc(F.area)}</b>:</p><ul class="ez-sum"><li><b>${nf(F.qty)}</b> ${esc(name)}</li></ul><div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="prestamo">✅ Sí, guardar</button></div>`);return}
+  if(d.sheet==='close'){closeSheet();return}
+  if(d.sheet==='anotar'){const u=unit(),n=e2.addConsumption(u,S.day,Object.entries(S.qty).map(([id,qty])=>({id,qty})));closeSheet();S.done={msg:`Se guardaron <b>${n}</b> ${n===1?'insumo':'insumos'} gastados en ${esc(e2.unitName(u))}.`,again:'anotar',againTxt:'✏️ Anotar más'};S.screen='listo';paint();return}
+  if(d.sheet==='contar'){const order=e2.saveCount(Object.entries(S.cnt).filter(([,v])=>v!=null).map(([id,counted])=>({id,counted})));closeSheet();S.done={msg:'El conteo de la bodega quedó guardado.',order};S.screen='listo';paint();return}
+  if(d.sheet==='prestamo'){const F=S.form;e2.addLoan({dir:F.dir,itemId:F.itemId,itemName:F.q,qty:F.qty,area:F.area,who:F.who});closeSheet();S.done={msg:F.dir==='presta'?'El préstamo quedó anotado y se descontó de la bodega.':'El préstamo quedó anotado y se sumó a la bodega.',again:'prestamo',againTxt:'🤝 Ver préstamos'};S.screen='listo';paint();return}
+  if(d.sheet==='ret'){e2.returnLoan(d.id);closeSheet();window.UciUI?.toast?.('✓ Quedó anotado');S.screen='prestamo';paint();return}
+}
+function onInput(e){const t=e.target,d=t.dataset;
+  if(d.search){S.q=t.value;const pos=t.selectionStart;paint();const s=root.querySelector('[data-search]');if(s){s.focus();try{s.setSelectionRange(pos,pos)}catch{}}return}
+  if(d.fq){S.form.q=t.value;S.form.itemId=null;const pos=t.selectionStart;paint();const s=root.querySelector('[data-fq]');if(s){s.focus();try{s.setSelectionRange(pos,pos)}catch{}}return}
+  if(d.farea){S.form.area=t.value.trim();footer();return}
+  if(d.fwho){S.form.who=t.value.trim();return}
+  if(d.fqty){S.form.qty=Math.max(0,Number(t.value)||0);footer();return}
+  if(d.q){const v=t.value===''?0:Number(t.value);setQ(S.qty,d.q,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.qty[d.q]);footer();return}
+  if(d.c){const v=t.value===''?null:Number(t.value);S.cnt[d.c]=v==null||!Number.isFinite(v)?null:Math.max(0,v);if(S.cnt[d.c]==null)delete S.cnt[d.c];t.closest('.ez-row').classList.toggle('has',S.cnt[d.c]!=null);footer()}}
+function onChange(){}
+
+/* ---------- arranque ---------- */
+function init(){document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,50));else setTimeout(init,50);
+window.UciFacil={open,close};
 })();
 
 </script>

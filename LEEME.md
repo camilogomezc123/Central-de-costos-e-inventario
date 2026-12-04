@@ -136,3 +136,14 @@ Es el mismo libro de Google Sheets con el que trabajan las auxiliares, para que 
 - **El primer uso de cada mes** consulta la hoja de Google (si está conectada), congela los precios del mes que terminó y avisa: «Revisión mensual de costos de … lista: N insumos con variación ≥ 20 %».
 - En «Costo mensual» aparece **Variación frente al mes anterior**: diferencia total separada en **por cambio de consumo** y **por cambio de precio**, variación por UCI y tabla de insumos con variación ≥ 20 % (cantidad, precio y costo antes → ahora, y causa principal: consumo, precio, ambos, insumo nuevo o que dejó de usarse), más la lista de cambios de precio del mes.
 - El umbral se cambia en `app/sheets-sync.js` (`VAR_PCT`). Antes de esta versión no había histórico de precios: los meses anteriores se valoran con el precio más cercano conocido.
+
+## v9.0 — Modo fácil (para todo el personal)
+
+Al abrir la app aparece una pantalla sencilla, con letra y botones grandes, pensada para cualquier persona:
+
+1. **✏️ Anotar lo que se gastó hoy** — se elige la UCI una vez (botón de color), luego Hoy / Ayer y la lista de insumos con botones **−** y **+** (los que más usa esa UCI van primero, hay buscador). Antes de guardar muestra «¿Está bien?» y avisa si una cantidad es mucho más de lo normal.
+2. **📦 Contar la bodega** — se escribe cuántos hay de cada insumo (lo no contado se deja vacío). Al guardar muestra **«Hay que pedir»** con las cantidades (cantidad sugerida − lo que hay). Queda como cierre de la semana.
+3. **🤝 Prestar o pedir prestado** — dos botones (le prestamos / nos prestaron), 4 preguntas (qué, cuántos, qué área, quién) y la lista de pendientes con el botón «Ya lo devolvieron / Ya lo pagamos».
+4. **💰 ¿Cuánto se gastó este mes?** — el total en plata, si es más o menos que el mes pasado y por qué (más cantidad o subieron precios), por UCI y lo que más subió.
+
+Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **⚙ Herramientas del coordinador**. Desde ahí, el botón verde **🏠 Modo fácil** vuelve a la pantalla sencilla. La app recuerda el último modo usado en cada equipo. Lo anotado en el modo fácil es exactamente lo mismo que en las pestañas completas (planilla, cierre, préstamos y costo).
