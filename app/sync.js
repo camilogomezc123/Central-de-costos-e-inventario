@@ -52,6 +52,13 @@ function merge(L,R,first){
   const out={};for(const k of new Set([...Object.keys(R||{}),...Object.keys(L)])){if(LOCAL_ONLY.has(k))continue;const x=mv(k,L[k],R?.[k],0,k in L,!!R&&k in R);if(x.keep)out[k]=x.v}
   return out}
 
+/* ---------- reinicio general: el servidor trae una marca nueva (epoch) → este equipo deja en 0 sus movimientos, conteos, camas, préstamos y pedidos.
+   Se conservan los insumos, precios y plantillas. Lo anterior queda guardado en este equipo en «uci_antes_de_reinicio». ---------- */
+const WIPE=()=>({counts:{},moves:[],requests:[],supports:{},occupancy:{},bedPlans:{},audit:[],closings:[],loans:[],supplyOrders:[],monthReviews:{}});
+function wipe(k,epoch){const old=k.st;try{localStorage.setItem('uci_antes_de_reinicio',JSON.stringify(old))}catch{}
+  const s={...old,...WIPE(),undo:[],epoch,settings:{...(old.settings||{})}};delete s.settings.envioUnits;delete s.settings.autoDaily;
+  applying=true;try{k.st=s;k.persist()}finally{applying=false}}
+
 /* ---------- ciclo ---------- */
 function setStatus(s){if(s===status)return;status=s;window.dispatchEvent(new CustomEvent('uci:sync-status',{detail:{status}}))}
 async function call(method,body){const r=await fetch(API+(method==='GET'?'?ver='+ver+'&t='+Date.now():''),{method,headers:{'X-Clave':clave,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
@@ -60,7 +67,8 @@ async function call(method,body){const r=await fetch(API+(method==='GET'?'?ver='
   const j=await r.json().catch(()=>null);if(r.status===409)return {conflict:true};if(!r.ok||!j?.ok)throw new Error(j?.error||('HTTP '+r.status));return j}
 async function sync(){if(!enabled||off||!clave||needKey)return;const k=K();if(!k?.st)return;if(busy){again=true;return}busy=true;
   try{setStatus(status==='offline'?'offline':'busy');
-    const j=await call('GET');const local=k.st,first=ver<0||!H;
+    const j=await call('GET');let local=k.st,first=ver<0||!H;
+    if(j.state?.epoch&&j.state.epoch!==local.epoch){wipe(k,j.state.epoch);local=k.st;first=true;H=null}   // se reinició todo desde el servidor
     let merged,remoteHash=null;
     if(j.same)merged=strip(local);
     else{const R=j.state;if(!R){merged=strip(local)}else{merged=merge(strip(local),R,first);remoteHash=hs(J(R))}}
