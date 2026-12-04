@@ -37,6 +37,10 @@ const unitName=id=>UNITS().find(u=>u.id===id)?.name||K().locate(id);
 const items=()=>K().cat().filter(x=>x.kind==='almacen');
 const isCons=m=>m.type==='consumo_sala'||m.type==='consumo_paciente';
 const settings=()=>{const st=K().st;st.settings={planillaFromBodega:true,coverWeeks:1.5,...(st.settings||{})};return st.settings};
+const envioStart=unit=>settings().envioUnits?.[unit]||null;
+// ¿lo que gasta la UCI se descuenta de la bodega central? Sí (como el archivo), salvo en las UCI a las que la bodega ya les envía.
+const takeFromCentral=(unit,d)=>{const s=envioStart(unit);if(s&&d>=s)return false;return !!settings().planillaFromBodega};
+const valueOf=(x,q)=>{const p=x?.price;if(p==null||p===''||!Number.isFinite(Number(p)))return null;return q*Number(p)/(Number(x.clinicalToStock)>0?Number(x.clinicalToStock):1)};
 const coll=name=>{const st=K().st;if(!Array.isArray(st[name]))st[name]=[];return st[name]};
 function packOf(x){if(x.packSize)return x.packSize;const m=String(x.presentation||'').match(/x\s*(\d+(?:[.,]\d+)?)/i);return m?Number(m[1].replace(',','.')):null}
 const emp=x=>String(x.presentation||'').trim().toLowerCase()||'unidad';
@@ -96,7 +100,7 @@ function commitCell(inp,unitArg){const k=K(),st=k.st,unit=unitArg||P.unit,item=i
   if(v<other-1e-9){reset();k.notice(`No se puede dejar en ${nf(v)}: ese día hay ${nf(other)} registrados desde «Consumo del área». Corrígelo allá o con «Deshacer».`);return}
   if(v>cur&&!plausible(unit,x,v,d)){reset();return}
   const removed=own.map(m=>({...m}));st.moves=st.moves.filter(m=>!own.includes(m));const added=[],q=+(v-other).toFixed(4);
-  if(q>0){const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:item,qty:q};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);added.push(m.id)}
+  if(q>0){const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:item,qty:q};if(takeFromCentral(unit,d))m.takenFrom='central';st.moves.push(m);added.push(m.id)}
   k.pushUndo({label:`Planilla de ${unitName(unit)} ${dm(d)}: ${x?.name||item} ${nf(cur)} → ${nf(v)}`,moves:added,restore:removed});k.log('planilla',{unit,item,date:d,antes:cur,ahora:v});k.persist();k.head();
   const tr=inp.closest('tr');if(inp.classList.contains('pl-cell'))tr.querySelector('[data-tot]').textContent=nf([...tr.querySelectorAll('.pl-cell')].reduce((a,i)=>a+(num(i.value)||0),0));inp.classList.add('sem-saved');setTimeout(()=>inp.classList.remove('sem-saved'),900);
   if(settings().planillaFromBodega){const b=k.stock('central',item);if(b!==null&&b<0)k.notice(`Ojo: con este registro la bodega central queda en ${nf(b)} de «${x?.name}». Revisa el conteo en «Cierre y pedido».`)}}
@@ -372,7 +376,7 @@ function applyImport(p,o){if(!p)return;const k=K();let st=k.st;lastImport={snaps
   let nT=0,nC=0,nK=0,nL=0;
   if(o.targets)for(const [cn,t] of p.targets){const x=itemFor(p.names.get(cn)?.name||cn);if(x&&t!=null&&x.target!==t){x.target=t;nT++}}
   if(o.cons){const agg=new Map();for(const c of p.consumption){const x=itemFor(c.name);if(!x)continue;const key=c.unit+'|'+x.id+'|'+c.date;agg.set(key,{...c,x,qty:(agg.get(key)?.qty||0)+c.qty})}
-    for(const [key,c] of agg){const m={id:'imp-'+key.replace(/\|/g,'-'),time:c.date+'T22:00:00.000Z',localDate:c.date,serviceDate:c.date,actor:'Importado del archivo',unitPriceAtMovement:c.x.price??null,conversionAtMovement:c.x.clinicalToStock??1,type:'consumo_sala',source:'importado',from:c.unit,to:null,itemId:c.x.id,qty:c.qty};if(fromB)m.takenFrom='central';st.moves.push(m);nC++}}
+    for(const [key,c] of agg){const m={id:'imp-'+key.replace(/\|/g,'-'),time:c.date+'T22:00:00.000Z',localDate:c.date,serviceDate:c.date,actor:'Importado del archivo',unitPriceAtMovement:c.x.price??null,conversionAtMovement:c.x.clinicalToStock??1,type:'consumo_sala',source:'importado',from:c.unit,to:null,itemId:c.x.id,qty:c.qty};if(takeFromCentral(c.unit,c.date))m.takenFrom='central';st.moves.push(m);nC++}}
   const byDate=new Map();for(const c of p.counts){const x=itemFor(c.name);if(!x)continue;(byDate.get(c.date)||byDate.set(c.date,[]).get(c.date)).push({id:x.id,target:c.target,counted:c.value,expected:null,diff:null,order:c.target!=null?Math.max(0,Math.ceil(c.target-c.value)):0})}
   for(const [d,rows] of byDate)st.closings.push({id:'imp-cierre-'+d,source:'importado',week:weekStart(d),date:d,time:d+'T22:00:00.000Z',actor:'Importado del archivo',rows});
   if(o.counts&&byDate.size){const last=[...byDate.keys()].sort().pop();for(const r of byDate.get(last)){st.counts['central|'+r.id]=+(r.counted-k.netMoves('central',r.id,last)).toFixed(4);nK++}k.log('conteo_fisico_importado',{fecha:last,insumos:nK})}
@@ -502,9 +506,31 @@ const easy={
   recent(unit){const k=K(),from=addDays(today(),-28),r=new Map();for(const m of k.st.moves){if(!isCons(m)||m.from!==unit)continue;const d=k.recordDate(m);if(d<from)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
   dayCons(unit,d){const k=K(),r=new Map();for(const m of k.st.moves){if(m.type!=='consumo_sala'||m.from!==unit||k.recordDate(m)!==d)continue;r.set(m.itemId,(r.get(m.itemId)||0)+(Number(m.qty)||0))}return r},
   addConsumption(unit,d,list){const k=K(),st=k.st,ids=[];
-    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:id,qty:+qty};if(settings().planillaFromBodega)m.takenFrom='central';st.moves.push(m);ids.push(m.id)}
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id);const m={id:uid('pl'),time:new Date().toISOString(),localDate:k.date(),actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,serviceDate:d,type:'consumo_sala',source:'planilla',from:unit,to:null,itemId:id,qty:+qty};if(takeFromCentral(unit,d))m.takenFrom='central';st.moves.push(m);ids.push(m.id)}
     if(!ids.length)return 0;avgCache=null;k.pushUndo({label:`Gasto de ${unitName(unit)} del ${dm(d)} (${ins(ids.length)})`,moves:ids});k.log('planilla_facil',{unit,date:d,insumos:ids.length});k.persist();k.head();return ids.length},
+  envioStart,
+  // 🚚 la bodega envía a una UCI: entra a la UCI y sale de la bodega. Desde el primer envío, lo que la UCI gasta se descuenta de la UCI.
+  sendToUnit(unit,list){const k=K(),st=k.st,d=k.date(),set=settings();set.envioUnits=set.envioUnits||{};if(!set.envioUnits[unit])set.envioUnits[unit]=d;
+    const counts=[],ids=[],eid=uid('envio');let value=0;
+    for(const {id,qty} of list){if(!(qty>0))continue;const x=k.getSku(id),key=unit+'|'+id;
+      if(st.counts[key]==null){counts.push({key,prev:null});st.counts[key]=-k.netMoves(unit,id)}
+      const m={id:uid('env'),time:new Date().toISOString(),localDate:d,actor:st.operator||'Sin identificar',unitPriceAtMovement:x?.price??null,conversionAtMovement:x?.clinicalToStock??1,type:'despacho',source:'envio',envioId:eid,from:'central',to:unit,itemId:id,qty:+qty};
+      st.moves.push(m);ids.push(m.id);value+=valueOf(x,+qty)||0}
+    if(!ids.length)return {n:0,value:0};avgCache=null;
+    k.pushUndo({label:`Envío a ${unitName(unit)} (${ins(ids.length)})`,moves:ids,counts});k.log('envio_uci',{unit,insumos:ids.length,valor:Math.round(value)});k.persist();k.head();return {n:ids.length,value}},
+  value:(id,q)=>valueOf(K().getSku(id),q),
+  // 📋 consolidado del mes de una UCI: recibido, gastado y lo que queda, en cantidad y en plata
+  unitSummary(unit,ym){const k=K(),start=envioStart(unit);let antes=0;const by=new Map(),env=new Map(),row=id=>{let r=by.get(id);if(!r){r={id,rec:0,gas:0};by.set(id,r)}return r};
+    for(const m of k.st.moves){const d=k.recordDate(m)||'';if(d.slice(0,7)!==ym)continue;const q=Number(m.qty)||0;
+      if(m.to===unit&&(m.type==='despacho'||m.type==='traslado')){row(m.itemId).rec+=q;const g=m.envioId||m.requestId||d;let e=env.get(g);if(!e){e={date:d,n:0,value:0};env.set(g,e)}e.n++;e.value+=valueOf(k.getSku(m.itemId),q)||0}
+      else if(isCons(m)&&m.from===unit){if(start&&d<start)antes+=valueOf(k.getSku(m.itemId),q)||0;else row(m.itemId).gas+=q}}
+    for(const x of items()){const s=k.stock(unit,x.id);if(s!=null&&s>0)row(x.id)}
+    const rows=[...by.values()].map(r=>{const x=k.getSku(r.id),q=k.stock(unit,r.id);return {...r,name:x?.name||r.id,pres:emp(x||{}),queda:q,vRec:valueOf(x,r.rec),vGas:valueOf(x,r.gas),vQueda:q!=null&&q>0?valueOf(x,q):0,noPrice:valueOf(x,1)==null}});
+    const sum=f=>rows.reduce((a,r)=>a+(r[f]||0),0);
+    rows.sort((a,b)=>((b.vRec||0)+(b.vGas||0))-((a.vRec||0)+(a.vGas||0))||a.name.localeCompare(b.name));
+    return {rows,rec:sum('vRec'),gas:sum('vGas'),queda:sum('vQueda'),envios:[...env.values()].sort((a,b)=>b.date.localeCompare(a.date)),active:!!start,start,antes}},
   expected:id=>K().stock('central',id),
+  stock:(loc,id)=>K().stock(loc,id),
   saveCount(list){const k=K(),st=k.st,ws=weekStart(today()),counts=[],rows=[];
     for(const {id,counted} of list){if(counted==null||!(counted>=0))continue;const x=k.getSku(id),key='central|'+id,sys=k.stock('central',id);
       if(sys===null||Math.abs(sys-counted)>1e-9){counts.push({key,prev:st.counts[key]??null});st.counts[key]=counted-k.netMoves('central',id);k.log('conteo_fisico',{loc:'central',item:id,anterior:sys,nuevo:counted,origen:'modo fácil'})}

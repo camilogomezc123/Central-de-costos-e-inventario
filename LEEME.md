@@ -147,3 +147,12 @@ Al abrir la app aparece una pantalla sencilla, con letra y botones grandes, pens
 4. **💰 ¿Cuánto se gastó este mes?** — el total en plata, si es más o menos que el mes pasado y por qué (más cantidad o subieron precios), por UCI y lo que más subió.
 
 Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **⚙ Herramientas del coordinador**. Desde ahí, el botón verde **🏠 Modo fácil** vuelve a la pantalla sencilla. La app recuerda el último modo usado en cada equipo. Lo anotado en el modo fácil es exactamente lo mismo que en las pestañas completas (planilla, cierre, préstamos y costo).
+
+## v9.2 — Modo fácil: la bodega envía a la UCI y la UCI ve su consolidado
+
+- La primera vez el Modo fácil pregunta **¿Dónde trabajas?**: *Trabajo en la BODEGA* o *Trabajo en una UCI* (se cambia con «🔄 Cambiar» en el inicio).
+  - **Bodega**: 🚚 Enviar a una UCI · 📦 Contar la bodega · 🤝 Préstamos · 💰 Gasto del mes.
+  - **UCI**: ✏️ Anotar lo que se gastó · 📋 Mi UCI · 💰 Gasto del mes.
+- **🚚 Enviar a una UCI**: se elige la UCI, se marcan cantidades con − y + (se ve cuánto hay en bodega) y antes de guardar se ve el **valor del envío en plata**. Sale de la bodega y entra a la UCI (movimiento «despacho»).
+- **Desde el primer envío a una UCI, lo que esa UCI gasta se descuenta de lo que recibió** (no de la bodega). Lo anterior a esa fecha sigue como antes (descontado de la bodega). Al anotar, la app avisa si la UCI anota más de lo que tiene o algo que la bodega no le envió.
+- **📋 Mi UCI**: recibido, gastado y lo que queda del mes en plata, insumo por insumo (recibió · gastó · quedan = valor) y los envíos de la bodega del mes.

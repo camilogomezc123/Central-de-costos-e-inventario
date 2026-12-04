@@ -106,3 +106,25 @@ html.easy-on,html.easy-on body{overflow:hidden}
   .ez-pm{width:62px;height:62px}
 }
 @media (prefers-reduced-motion:reduce){.ez-big{transition:none}}
+/* v9.2: bodega → UCI y «Mi UCI» */
+.c5b{background:#00838f}.c6{background:#c2185b}
+.ez-static{display:inline-block;cursor:default}
+.ez-switch{display:block;margin:22px auto 0;padding:12px 18px;border:2px solid #0d6f66;border-radius:14px;background:#fff;color:#0d6f66!important;font-weight:700!important;font-size:17px!important}
+.ez-center{text-align:center}
+.ez-chg{margin:0 0 6px}
+.ez-val{float:right;font-weight:800;color:#0d47a1}
+.ez-sum li .ez-val{font-size:19px}
+.ez-total{font-size:22px;margin:0 0 16px;text-align:right}.ez-total b{color:#0d47a1;font-size:26px}.ez-total small{font-size:15px;color:#b26a00}
+.ez-tri{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 6px}
+.ez-k{border-radius:18px;padding:14px 10px;text-align:center;color:#fff}
+.ez-k small{display:block;font-size:14px;font-weight:800;letter-spacing:.05em;opacity:.95}
+.ez-k b{display:block;font-size:22px;margin-top:4px;word-break:break-word}
+.k1{background:#1565c0}.k2{background:#ef6c00}.k3{background:#2e7d32}
+.ez-items{display:flex;flex-direction:column;gap:8px}
+.ez-item{background:#fff;border:2px solid #dde3e8;border-radius:16px;padding:12px 14px}
+.ez-item>b{font-size:20px}.ez-item small{color:#546e7a;font-size:15px}
+.ez-item p{margin:4px 0 0;font-size:17px;color:#37474f}
+.ez-item .neg{color:#c62828}
+.ez-np{color:#b26a00;font-size:14px;font-weight:700}
+.ez-info{background:#e3f2fd;border-color:#90caf9;font-size:17px}
+@media(max-width:420px){.ez-k b{font-size:18px}.ez-tri{gap:6px}}

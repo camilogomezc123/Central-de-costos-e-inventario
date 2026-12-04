@@ -18,8 +18,10 @@ const dayTxt=iso=>{const d=new Date(iso+'T12:00:00');return DIAS[d.getDay()]+' '
 const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
 const COLORS=['#1e88e5','#e53935','#43a047','#fb8c00','#8e24aa','#00897b','#6d4c41','#3949ab','#546e7a'];
 
+const ROLE_KEY='uci_facil_rol_v1';
 let root=null,S={screen:'home'};
 const unit=()=>{const u=get(UNIT_KEY);return E()?.units().some(x=>x.id===u)?u:null};
+const role=()=>{const r=get(ROLE_KEY);return r==='bodega'||r==='uci'?r:null};
 
 /* ---------- mostrar / ocultar ---------- */
 function open(){if(!K()||!E())return setTimeout(open,200);put(MODE_KEY,'facil');put(GUIDE_KEY,'1');document.getElementById('uiGuide')?.setAttribute('hidden','');
@@ -30,21 +32,56 @@ const back=document.createElement('button');back.type='button';back.id='easyBack
 function goAdvanced(view){close();if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
 
 /* ---------- dibujo ---------- */
-function paint(){const f={home,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
+function paint(){if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
+  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
   const s=root.querySelector('[data-autofocus]');if(s&&matchMedia('(pointer:fine)').matches)s.focus()}
 const top=(title,backTo='home')=>`<div class="ez-top"><button type="button" class="ez-x" data-go="${backTo}">← Volver</button><h1>${title}</h1></div>`;
-function home(){const k=K(),u=unit(),name=k.st.operator?', '+esc(String(k.st.operator).split(' ')[0]):'';
-  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>
-   <button type="button" class="ez-unitchip" data-go="uci">📍 ${u?esc(E().unitName(u)):'Elegir mi UCI'} <small>${u?'cambiar':''}</small></button></header>
-  <div class="ez-menu">
-   <button type="button" class="ez-big c1" data-go="anotar"><span class="ez-ico">✏️</span><span><b>Anotar lo que se gastó hoy</b><small>Guantes, jeringas, gasas…</small></span></button>
-   <button type="button" class="ez-big c2" data-go="contar"><span class="ez-ico">📦</span><span><b>Contar la bodega</b><small>Los jueves: cuántos quedan</small></span></button>
-   <button type="button" class="ez-big c3" data-go="prestamo"><span class="ez-ico">🤝</span><span><b>Prestar o pedir prestado</b><small>A otras áreas del hospital</small></span></button>
-   <button type="button" class="ez-big c4" data-go="gasto"><span class="ez-ico">💰</span><span><b>¿Cuánto se gastó este mes?</b><small>En plata</small></span></button>
-  </div>
+const BIG=(c,go,ico,t,s)=>`<button type="button" class="ez-big ${c}" data-go="${go}"><span class="ez-ico">${ico}</span><span><b>${t}</b><small>${s}</small></span></button>`;
+function home(){const k=K(),u=unit(),r=role(),name=k.st.operator?', '+esc(String(k.st.operator).split(' ')[0]):'';
+  const chip=r==='bodega'?'<span class="ez-unitchip ez-static">🏬 Bodega</span>':`<button type="button" class="ez-unitchip" data-go="uci">📍 ${u?esc(E().unitName(u)):'Elegir mi UCI'} <small>${u?'cambiar':''}</small></button>`;
+  const btns=r==='bodega'
+   ?BIG('c5b','enviar','🚚','Enviar a una UCI','Lo que sale de la bodega')+BIG('c2','contar','📦','Contar la bodega','Los jueves: cuántos quedan')+BIG('c3','prestamo','🤝','Prestar o pedir prestado','A otras áreas del hospital')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata')
+   :BIG('c1','anotar','✏️','Anotar lo que se gastó hoy','Guantes, jeringas, gasas…')+BIG('c6','miuci','📋','Mi UCI','Lo que tengo y cuánto vale')+BIG('c4','gasto','💰','¿Cuánto se gastó este mes?','En plata');
+  return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}</header>
+  <div class="ez-menu">${btns}</div>
+  <button type="button" class="ez-switch" data-role="${r==='bodega'?'uci':'bodega'}">🔄 Cambiar: ${r==='bodega'?'trabajo en una UCI':'trabajo en la bodega'}</button>
   <button type="button" class="ez-adv" data-adv="1">⚙ Herramientas del coordinador <small>(avanzado)</small></button>`}
-function pickUnit(){const us=E().units(),u=unit();
-  return top('¿En qué UCI estás?',S.after||'home')+`<div class="ez-units">${us.map((x,i)=>`<button type="button" class="ez-unit ${x.id===u?'on':''}" style="--c:${COLORS[i%COLORS.length]}" data-unit="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`}
+function rol(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola 👋</h1><p>¿Dónde trabajas?</p></header>
+  <div class="ez-menu"><button type="button" class="ez-big c5b" data-role="bodega"><span class="ez-ico">🏬</span><span><b>Trabajo en la BODEGA</b><small>Envío insumos a las UCI y cuento la bodega</small></span></button>
+  <button type="button" class="ez-big c1" data-role="uci"><span class="ez-ico">🏥</span><span><b>Trabajo en una UCI</b><small>Anoto lo que se gasta y miro lo que tengo</small></span></button></div>
+  <p class="ez-help ez-center">Se puede cambiar después.</p>`}
+function pickUnit(){const us=E().units(),dest=S.pickFor==='dest',u=dest?S.dest:unit();
+  return top(dest?'🚚 ¿A qué UCI le envías?':'¿En qué UCI estás?',S.after||'home')+`<div class="ez-units">${us.map((x,i)=>`<button type="button" class="ez-unit ${x.id===u?'on':''}" style="--c:${COLORS[i%COLORS.length]}" data-unit="${esc(x.id)}">${esc(x.name)}</button>`).join('')}</div>`}
+
+/* ---------- 🚚 enviar a una UCI (bodega) ---------- */
+function enviar(){const e=E(),k=K(),u=S.dest,q=clean(S.q||'');S.env=S.env||{};
+  const rec=e.recent(u),all=e.items().map(x=>({x,r:rec.get(x.id)||0,b:e.stock('central',x.id)})).filter(o=>!q||clean(o.x.name).includes(q));
+  all.sort((a,b)=>(b.r>0)-(a.r>0)||b.r-a.r||a.x.name.localeCompare(b.x.name));
+  const used=all.filter(o=>o.r>0),rest=all.filter(o=>!o.r),n=Object.values(S.env).filter(v=>v>0).length,tot=Object.entries(S.env).reduce((a,[id,v])=>a+(e.value(id,v)||0),0);
+  const row=o=>{const v=S.env[o.x.id]||0;return `<div class="ez-row ${v?'has':''}"><div class="ez-name"><b>${esc(o.x.name)}</b><small>se cuenta en ${esc(e.emp(o.x))}${o.b!=null?` · en bodega: <b>${nf(o.b)}</b>`:''}</small></div>
+    <div class="ez-step"><button type="button" class="ez-pm" data-eminus="${esc(o.x.id)}" aria-label="Quitar uno">−</button><input type="number" inputmode="numeric" min="0" class="ez-num" data-e="${esc(o.x.id)}" value="${v||''}" placeholder="0" aria-label="Cantidad de ${esc(o.x.name)}"/><button type="button" class="ez-pm plus" data-eplus="${esc(o.x.id)}" aria-label="Agregar uno">+</button></div></div>`};
+  return top('🚚 Enviar a '+esc(e.unitName(u)))+`<button type="button" class="ez-no ez-small ez-chg" data-chgdest="1">Cambiar de UCI</button>
+  <p class="ez-help">Marca con <b>+</b> lo que le mandas a ${esc(e.unitName(u))}. Al guardar sale de la bodega y entra a la UCI.</p>
+  <input type="search" class="ez-search" data-search="1" placeholder="🔍 Buscar insumo…" value="${esc(S.q||'')}" aria-label="Buscar insumo"/>
+  <div class="ez-list">${used.length?`<h2>Lo que más usa ${esc(e.unitName(u))}</h2>${used.map(row).join('')}`:''}${rest.length?`<h2>${used.length?'Otros insumos':'Insumos'}</h2>${(S.all||q||!used.length?rest:[]).map(row).join('')}${!S.all&&!q&&used.length?`<button type="button" class="ez-more" data-all="1">Ver los ${rest.length} insumos restantes ▾</button>`:''}`:''}${!all.length?'<p class="ez-empty">No encontré ese insumo.</p>':''}</div>
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="enviar" ${n?'':'disabled'}>${envLabel(n,tot)}</button></div>`}
+const envLabel=(n,tot)=>'🚚 ENVIAR'+(n?` (${n} ${n===1?'insumo':'insumos'} · ${money(tot)})`:'');
+function confirmEnviar(){const e=E(),k=K(),u=S.dest,list=Object.entries(S.env).filter(([,v])=>v>0);let tot=0,sinPrecio=0;
+  const rows=list.map(([id,v])=>{const x=k.getSku(id),val=e.value(id,v),b=e.stock('central',id),low=b!=null&&v>b;if(val==null)sinPrecio++;else tot+=val;
+    return `<li class="${low?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)} <small>(${esc(e.emp(x||{}))})</small><span class="ez-val">${val==null?'sin precio':money(val)}</span>${low?`<em>⚠ En la bodega solo hay ${nf(b)}</em>`:''}</li>`}).join('');
+  sheet(`<h2>¿Está bien?</h2><p>Enviar a <b>${esc(e.unitName(u))}</b>:</p><ul class="ez-sum">${rows}</ul>
+   <p class="ez-total">Valor del envío: <b>${money(tot)}</b>${sinPrecio?`<small> (${sinPrecio} sin precio)</small>`:''}</p>
+   <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="enviar">✅ Sí, enviar</button></div>`)}
+
+/* ---------- 📋 mi UCI: consolidado del mes y su valor ---------- */
+function miuci(){const e=E(),k=K(),u=unit(),ym=k.date().slice(0,7),mes=MESES[Number(ym.slice(5))-1],R=e.unitSummary(u,ym);
+  const it=r=>`<div class="ez-item"><b>${esc(r.name)}</b> <small>(${esc(r.pres)})</small><p>recibió <b>${nf(r.rec)}</b> · gastó <b>${nf(r.gas)}</b>${r.queda!=null?` · quedan <b class="${r.queda<0?'neg':''}">${nf(r.queda)}</b>`:''}${r.noPrice?' <span class="ez-np">sin precio</span>':r.queda>0?` <span class="ez-val">= ${money(r.vQueda)}</span>`:''}</p></div>`;
+  return top('📋 '+esc(e.unitName(u))+' · '+mes)+`
+  ${R.active?'':`<div class="ez-card ez-info">ℹ La bodega todavía no le ha enviado nada a ${esc(e.unitName(u))} desde esta app. Cuando envíe, aquí verás lo que tienes.</div>`}
+  <div class="ez-tri"><div class="ez-k k1"><small>RECIBIDO</small><b>${money(R.rec)}</b></div><div class="ez-k k2"><small>GASTADO</small><b>${money(R.gas)}</b></div><div class="ez-k k3"><small>QUEDA</small><b>${money(R.queda)}</b></div></div>
+  ${R.antes>0?`<p class="ez-help">Antes de que la bodega empezara a enviarle (${esc(dayTxt(R.start))}), ${esc(e.unitName(u))} gastó <b>${money(R.antes)}</b> este mes; eso se descontó de la bodega.</p>`:''}
+  ${R.rows.length?`<h2 class="ez-h2">Insumo por insumo</h2><div class="ez-items">${R.rows.map(it).join('')}</div>`:'<p class="ez-empty">Este mes todavía no hay movimientos.</p>'}
+  ${R.envios.length?`<h2 class="ez-h2">🚚 Envíos de la bodega este mes</h2><div class="ez-items">${R.envios.slice(0,10).map(v=>`<div class="ez-item"><b>${esc(dayTxt(v.date))}</b><p>${v.n} ${v.n===1?'insumo':'insumos'} · <b>${money(v.value)}</b></p></div>`).join('')}</div>`:''}`}
 
 /* ---------- ✏️ anotar ---------- */
 function anotar(){const e=E(),u=unit(),t=e.today();if(!S.day)S.day=t;S.qty=S.qty||{};
@@ -61,7 +98,8 @@ function anotar(){const e=E(),u=unit(),t=e.today();if(!S.day)S.day=t;S.qty=S.qty
   <div class="ez-list">${used.length?`<h2>Los que más usa ${esc(e.unitName(u))}</h2>${used.map(row).join('')}`:''}${rest.length?`<h2>${used.length?'Otros insumos':'Insumos'}</h2>${(S.all||q||!used.length?rest:rest.slice(0,0)).map(row).join('')}${!S.all&&!q&&used.length?`<button type="button" class="ez-more" data-all="1">Ver los ${rest.length} insumos restantes ▾</button>`:''}`:''}${!all.length?'<p class="ez-empty">No encontré ese insumo. Revisa cómo lo escribiste.</p>':''}</div>
   <div class="ez-foot"><button type="button" class="ez-save" data-save="anotar" ${n?'':'disabled'}>✅ GUARDAR${n?` (${n} ${n===1?'insumo':'insumos'})`:''}</button></div>`}
 function confirmAnotar(){const e=E(),k=K(),u=unit(),rec=e.recent(u),list=Object.entries(S.qty).filter(([,v])=>v>0);
-  const rows=list.map(([id,v])=>{const x=k.getSku(id),typ=(rec.get(id)||0)/28,odd=v>=10&&(typ>0?v>8*typ:v>=50);return `<li class="${odd?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)} <small>(${esc(e.emp(x||{}))})</small>${odd?'<em>⚠ ¿Seguro? Es mucho más de lo normal</em>':''}</li>`}).join('');
+  const env=!!e.envioStart(u)&&S.day>=e.envioStart(u);
+  const rows=list.map(([id,v])=>{const x=k.getSku(id),typ=(rec.get(id)||0)/28,odd=v>=10&&(typ>0?v>8*typ:v>=50),st=env?e.stock(u,id):undefined,warn=odd?'⚠ ¿Seguro? Es mucho más de lo normal':env&&st==null?'⚠ La bodega no le ha enviado este insumo a esta UCI':env&&v>st?`⚠ La UCI solo tiene ${nf(Math.max(0,st))}`:'';return `<li class="${warn?'odd':''}"><b>${nf(v)}</b> ${esc(x?.name||id)} <small>(${esc(e.emp(x||{}))})</small>${warn?`<em>${warn}</em>`:''}</li>`}).join('');
   sheet(`<h2>¿Está bien?</h2><p>${esc(e.unitName(u))} · ${S.day===e.today()?'hoy':'ayer'}, ${dayTxt(S.day)}</p><ul class="ez-sum">${rows}</ul>
    <div class="ez-two"><button type="button" class="ez-no" data-sheet="close">✏️ Corregir</button><button type="button" class="ez-yes" data-sheet="anotar">✅ Sí, guardar</button></div>`)}
 
@@ -124,17 +162,25 @@ function sheet(html){let s=root.querySelector('.ez-sheet');if(!s){s=document.cre
 const closeSheet=()=>{const s=root.querySelector('.ez-sheet');if(s)s.hidden=true};
 
 /* ---------- eventos ---------- */
-function go(screen){S.q='';if(screen==='anotar'&&!unit()){S.after='home';S.next='anotar';screen='uci'}
+function go(screen){S.q='';if(screen==='uci'){S.pickFor='mine';S.after='home';S.next=null}
+  if((screen==='anotar'||screen==='miuci')&&!unit()){S.pickFor='mine';S.after='home';S.next=screen;screen='uci'}
+  if(screen==='enviar'){S.env={};S.all=false;if(!S.keepDest)S.dest=null;S.keepDest=false;if(!S.dest){S.pickFor='dest';S.after='home';S.next='enviar';screen='uci'}}
   if(screen==='anotar'){S.qty={};S.day=null;S.all=false}if(screen==='contar')S.cnt={};S.screen=screen;paint()}
 function setQ(map,id,v,allowNull){map[id]=v==null&&allowNull?null:Math.max(0,v||0);if(!allowNull&&!map[id])delete map[id]}
-function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.qty,id=inp?.dataset.q||inp?.dataset.c;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
+function refreshRow(btn){const row=btn.closest('.ez-row');const inp=row?.querySelector('.ez-num');const map=S.screen==='contar'?S.cnt:S.screen==='enviar'?S.env:S.qty,id=inp?.dataset.q||inp?.dataset.c||inp?.dataset.e;if(!inp)return;const v=map[id];inp.value=v==null||(!v&&S.screen!=='contar')?'':v;row.classList.toggle('has',S.screen==='contar'?v!=null:!!v);footer()}
 function footer(){const b=root.querySelector('.ez-save');if(!b)return;if(S.screen==='anotar'){const n=Object.values(S.qty).filter(v=>v>0).length;b.disabled=!n;b.textContent='✅ GUARDAR'+(n?` (${n} ${n===1?'insumo':'insumos'})`:'')}
   else if(S.screen==='contar'){const n=Object.values(S.cnt).filter(v=>v!=null).length;b.disabled=!n;b.textContent='✅ GUARDAR CONTEO'+(n?` (${n} contados)`:'')}
+  else if(S.screen==='enviar'){const n=Object.values(S.env).filter(v=>v>0).length,tot=Object.entries(S.env).reduce((a,[id,v])=>a+(E().value(id,v)||0),0);b.disabled=!n;b.textContent=envLabel(n,tot)}
   else if(S.screen==='prestamoForm'){const F=S.form;b.disabled=!((F.itemId||F.q)&&F.qty>0&&F.area)}}
 function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.dataset,e2=E(),k=K();
   if(d.go){go(d.go);return}
   if(d.adv){goAdvanced(d.adv==='1'?null:d.adv);return}
-  if(d.unit){put(UNIT_KEY,d.unit);const nx=S.next;S.next=null;go(nx||'home');return}
+  if(d.unit){const nx=S.next;S.next=null;if(S.pickFor==='dest'){S.dest=d.unit;S.pickFor=null;S.keepDest=true;go('enviar')}else{put(UNIT_KEY,d.unit);go(nx||'home')}return}
+  if(d.role){put(ROLE_KEY,d.role);S.screen='home';paint();return}
+  if(d.chgdest){S.pickFor='dest';S.after='home';S.next='enviar';S.screen='uci';paint();return}
+  if(d.eplus||d.eminus){const id=d.eplus||d.eminus;setQ(S.env,id,(S.env[id]||0)+(d.eplus?1:-1));refreshRow(b);return}
+  if(d.save==='enviar'){confirmEnviar();return}
+  if(d.sheet==='enviar'){const u=S.dest,r=e2.sendToUnit(u,Object.entries(S.env).map(([id,qty])=>({id,qty})));closeSheet();S.done={msg:`Se enviaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a <b>${esc(e2.unitName(u))}</b> por <b>${money(r.value)}</b>. Ya salieron de la bodega y entraron a la UCI.`,again:'enviar',againTxt:'🚚 Enviar a otra UCI'};S.screen='listo';paint();return}
   if(d.day){S.day=d.day;paint();return}
   if(d.all){S.all=true;paint();return}
   if(d.plus||d.minus){const id=d.plus||d.minus;setQ(S.qty,id,(S.qty[id]||0)+(d.plus?1:-1));refreshRow(b);return}
@@ -161,6 +207,7 @@ function onInput(e){const t=e.target,d=t.dataset;
   if(d.farea){S.form.area=t.value.trim();footer();return}
   if(d.fwho){S.form.who=t.value.trim();return}
   if(d.fqty){S.form.qty=Math.max(0,Number(t.value)||0);footer();return}
+  if(d.e){const v=t.value===''?0:Number(t.value);setQ(S.env,d.e,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.env[d.e]);footer();return}
   if(d.q){const v=t.value===''?0:Number(t.value);setQ(S.qty,d.q,Number.isFinite(v)?v:0);t.closest('.ez-row').classList.toggle('has',!!S.qty[d.q]);footer();return}
   if(d.c){const v=t.value===''?null:Number(t.value);S.cnt[d.c]=v==null||!Number.isFinite(v)?null:Math.max(0,v);if(S.cnt[d.c]==null)delete S.cnt[d.c];t.closest('.ez-row').classList.toggle('has',S.cnt[d.c]!=null);footer()}}
 function onChange(){}
