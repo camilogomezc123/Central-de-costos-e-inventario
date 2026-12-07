@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>CDO Intelligence · Centro de Comando de Coordinación Médica</title>
+<link rel="stylesheet" href="cdo.css">
+</head>
+<body>
+<div id="entorno" class="entorno" hidden></div>
+<header class="top">
+  <div class="brand"><b>CDO Intelligence</b><small>Centro de Comando de Coordinación Médica · Clínica de Occidente</small></div>
+  <nav id="nav" class="nav" hidden aria-label="Secciones">
+    <button data-v="hoy" class="on">Decidir hoy</button>
+    <button data-v="tablero">Tablero completo</button>
+    <button data-v="decisiones">Bandeja de decisiones</button>
+    <button data-v="capacidad">Capacidad</button>
+    <button data-v="fuentes">Fuentes</button>
+    <button data-v="proyectos">Proyectos</button>
+    <button data-v="informes">Informes</button>
+    <button data-v="auditoria" data-rol="admin" hidden>Auditoría</button>
+  </nav>
+  <div class="who"><span id="quien"></span> <a href="../" class="volver">← Volver a la app</a> <button id="salir" hidden>Salir</button></div>
+</header>
+
+<main id="main">
+  <section id="login" class="card login" hidden>
+    <h1>Ingresar</h1>
+    <p class="quiet">Acceso personal. Cada acción queda registrada con tu nombre.</p>
+    <form id="loginForm">
+      <label>Usuario <input name="usuario" autocomplete="username" required></label>
+      <label>Clave <input name="clave" type="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Entrar</button>
+      <p id="loginMsg" class="err" role="alert"></p>
+    </form>
+  </section>
+  <div id="vista" aria-live="polite"></div>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm"></form></dialog>
+<script src="cdo.js"></script>
+</body>
+</html>

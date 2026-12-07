@@ -202,3 +202,12 @@ Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **
 - **Hoy · Resumen del día** (datos reales): camas ocupadas, gasto de hoy, gastado en el mes, pedidos por despachar, préstamos sin devolver, qué UCI ya anotó el gasto de hoy y atajos.
 - El título de arriba cambia según donde estés. Dentro de la app, la Torre ya no muestra su propio menú: la maneja el menú del coordinador.
 - Archivos: `app/coord.js`, `app/coord.css`; cambios en `api.php`, `sync.js`, `facil.js` y `torre/src/cdo-shell.*`.
+
+## v10.0 (rama de trabajo) — CDO Intelligence: «Decidir hoy»
+- Nueva carpeta `app/cdo/`: vista única de coordinación con sesión por persona, roles (lector, coordinador, admin), auditoría y base de datos propia (MySQL en producción, SQLite en pruebas). Detalles en `app/cdo/README.md`.
+- **Decidir hoy** es la primera pantalla: tarjetas con qué cambió, impacto, recomendación, responsable (solo si está confirmado), fecha límite y fuente con fecha de corte. Debajo: Delegado, Por verificar y Cerrado. Reutiliza la bandeja de decisiones (aprobar, delegar, posponer, rechazar, verificar).
+- Cuatro dominios: Camas y flujo · Finanzas e inventario · Turnos · Calidad y docencia. Sin dato no es cero; el margen solo con periodos conciliados; cobertura programada / registrada / validada con los vacíos del fin de semana resaltados.
+- DOT propone y nunca decide. Si la fuente deja de mostrar un pendiente, pasa a «Por verificar» (nunca a cerrado).
+- Datos sintéticos solo en una base aparte (`data/cdo-sintetico.sqlite`) y con aviso morado en pantalla; la base real se niega a abrir si encuentra uno.
+- En el menú del coordinador: Hoy → «CDO Intelligence · Decidir hoy» (no aparece en el archivo único sin servidor). Sube `CACHE` a v9.9.
+- Pruebas: `php tests/cdo/run_tests.php` (69 pruebas funcionales, de seguridad y de la app existente).

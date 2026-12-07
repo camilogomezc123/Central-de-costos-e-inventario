@@ -20,6 +20,7 @@ const mq=window.matchMedia('(max-width:760px)');
 const AREAS=[
   {id:'hoy',icon:'🏠',name:'Hoy',parts:[
     {id:'resumen',icon:'📊',name:'Resumen del día',view:'home',desc:'Camas ocupadas, gasto, pedidos, préstamos y qué UCI ya anotó hoy.'},
+    {id:'cdo',icon:'🧭',name:'CDO Intelligence · Decidir hoy',href:'./cdo/',desc:'Decisiones del día, delegados, por verificar y estado de cada fuente (requiere usuario propio).'},
     {id:'turno',icon:'🚑',name:'Turno y traslados',torre:'Torre UCI',desc:'Pendientes de la ronda, traslados y el hospital 3D por pisos.'}]},
   {id:'pac',icon:'🛏',name:'Pacientes y UCIs',parts:[
     {id:'3d',icon:'🧊',name:'Camas en 3D y costo',view:'tour'},
@@ -59,6 +60,8 @@ const AREAS=[
     {id:'integrada',icon:'🔗',name:'Del paciente al presupuesto',torre:'Vista integrada'},
     {id:'fuentes',icon:'📚',name:'Fuentes del simulador',torre:'Fuentes'}]}
 ];
+// CDO Intelligence necesita el servidor: en el archivo único (sin servidor) no se muestra.
+if(location.protocol==='file:')AREAS.forEach(a=>a.parts=a.parts.filter(p=>!p.href));
 const PARTS=AREAS.flatMap(a=>a.parts.map(p=>({...p,area:a})));
 const part=id=>PARTS.find(p=>p.id===id);
 const SIM='<span class="cn-sim" title="Casos de ejemplo, no pacientes reales">simulador</span>';
@@ -69,6 +72,7 @@ function clickTab(view){const t=$(`.tab[data-view="${view}"]`);if(t&&!t.classLis
 function until(test,fn,tries=80){const r=test();if(r)return fn(r);if(tries>0)setTimeout(()=>until(test,fn,tries-1),100)}
 function go(id,opts={}){
   const p=part(id)||part('resumen');
+  if(p.href){if(opts.init)return go('resumen',opts);window.location.href=p.href;return}
   if(!opts.init&&window.UciFacil&&document.documentElement.classList.contains('easy-on'))window.UciFacil.close();
   if(p.view==='tour'&&mq.matches){const m=$('#mNav [data-m="3d"]');if(m)m.click();else clickTab('tour')}
   else if(p.view)clickTab(p.view);
