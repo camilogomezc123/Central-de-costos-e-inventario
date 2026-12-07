@@ -119,6 +119,7 @@
   // On the map, the queue is an explicitly separate, simulated shift.
   // Outside this mode the individual trajectory and original transfer exercise are untouched.
   window.CdoRoundQueue = {
+    getState() { return state; },   // lectura para el panel del turno (cdo-shell.js)
     atlasState(code) {
       if (!mapMode) return null;
       const t = state.tasks.find(task => task.code === code);

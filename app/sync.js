@@ -3,14 +3,17 @@
  * - Mezcla de 3 vías por registro: lo que cambió aquí desde la última sincronización gana; lo que cambió en otro equipo se trae.
  *   Movimientos, préstamos, cierres, pedidos e insumos se mezclan por id; conteos, camas y ajustes por clave.
  * - Solo funciona en la página publicada (https). Abierta como archivo, la app sigue local como antes.
+ * - Dos claves: la del personal (Modo fácil) y la del coordinador (todo lo demás). El servidor dice el rol en cada respuesta.
+ *   Con la del personal, los insumos, plantillas y ajustes del coordinador siempre se toman del servidor.
  */
 (function(){
 'use strict';
-const API='./api.php',KEY='uci_sync_clave_v1',BASE='uci_sync_base_v1';
+const API='./api.php',KEY='uci_sync_clave_v1',BASE='uci_sync_base_v1',STAFF='uci_sync_clave_personal_v1',ROLE='uci_sync_rol_v1';
+const SOLO_COORD=['catalog','templateOverrides','epoch','monthReviews'],AJUSTES_PERSONAL=['autoDaily','envioUnits'];
 const LOCAL_ONLY=new Set(['undo','operator','savedAt']);
 const K=()=>window.UciInventory?._core;
 const enabled=/^https?:$/.test(location.protocol)&&!/^(localhost|127\.)/.test(location.hostname)||/[?&]sync=1/.test(location.search);
-let clave=get(KEY)||'',ver=-1,H=null,busy=false,again=false,applying=false,status='busy',needKey=false,synced=false,off=false,timer=null;
+let rol=get(ROLE)||'',clave=get(KEY)||'',ver=-1,H=null,busy=false,again=false,applying=false,status='busy',needKey=false,synced=false,off=false,timer=null;
 function get(k){try{return localStorage.getItem(k)}catch{return null}}
 function put(k,v){try{localStorage.setItem(k,v)}catch(e){console.warn('sync: sin espacio para la base',e)}}
 try{const b=JSON.parse(get(BASE)||'null');if(b&&b.h){ver=b.ver;H=b.h}}catch{}
@@ -59,19 +62,23 @@ function wipe(k,epoch){const old=k.st;try{localStorage.setItem('uci_antes_de_rei
   const s={...old,...WIPE(),undo:[],epoch,settings:{...(old.settings||{})}};delete s.settings.envioUnits;delete s.settings.autoDaily;
   applying=true;try{k.st=s;k.persist()}finally{applying=false}}
 
+/* ---------- personal: lo del coordinador siempre viene del servidor (así nunca queda una diferencia que se reenvíe) ---------- */
+function serverRules(L,R){const o={...L};for(const k of SOLO_COORD){if(k in R)o[k]=R[k];else delete o[k]}
+  const s={...(R.settings||{})};for(const k of AJUSTES_PERSONAL){if(L.settings&&k in L.settings)s[k]=L.settings[k];else delete s[k]}o.settings=s;return o}
+
 /* ---------- ciclo ---------- */
 function setStatus(s){if(s===status)return;status=s;window.dispatchEvent(new CustomEvent('uci:sync-status',{detail:{status}}))}
 async function call(method,body){const r=await fetch(API+(method==='GET'?'?ver='+ver+'&t='+Date.now():''),{method,headers:{'X-Clave':clave,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined,cache:'no-store'});
   if(r.status===401){needKey=true;setStatus('busy');window.dispatchEvent(new CustomEvent('uci:sync-changed'));throw Object.assign(new Error('clave'),{quiet:true})}
   if(r.status===503||r.status===404){off=true;throw Object.assign(new Error('sin servidor'),{quiet:true})}
-  const j=await r.json().catch(()=>null);if(r.status===409)return {conflict:true};if(!r.ok||!j?.ok)throw new Error(j?.error||('HTTP '+r.status));return j}
+  const j=await r.json().catch(()=>null);if(j?.rol&&j.rol!==rol){rol=j.rol;put(ROLE,rol);window.dispatchEvent(new CustomEvent('uci:rol',{detail:{rol}}))}if(r.status===409)return {conflict:true};if(!r.ok||!j?.ok)throw new Error(j?.error||('HTTP '+r.status));return j}
 async function sync(){if(!enabled||off||!clave||needKey)return;const k=K();if(!k?.st)return;if(busy){again=true;return}busy=true;
   try{setStatus(status==='offline'?'offline':'busy');
     const j=await call('GET');let local=k.st,first=ver<0||!H;
     if(j.state?.epoch&&j.state.epoch!==local.epoch){wipe(k,j.state.epoch);local=k.st;first=true;H=null}   // se reinició todo desde el servidor
     let merged,remoteHash=null;
     if(j.same)merged=strip(local);
-    else{const R=j.state;if(!R){merged=strip(local)}else{merged=merge(strip(local),R,first);remoteHash=hs(J(R))}}
+    else{const R=j.state;if(!R){merged=strip(local)}else{merged=merge(rol==='personal'?serverRules(strip(local),R):strip(local),R,first);remoteHash=hs(J(R))}}
     const mh=hs(J(merged)),lh=hs(J(strip(local)));
     if(mh!==lh){applying=true;try{const keep={undo:local.undo,operator:local.operator};k.st={...merged,...keep};k.persist()}finally{applying=false}
       if(document.querySelector('#inventoryView:not([hidden])'))try{k.render()}catch{}
@@ -79,7 +86,7 @@ async function sync(){if(!enabled||off||!clave||needKey)return;const k=K();if(!k
     const newH=hashes(merged);
     const changedVsBase=!H||Object.keys(newH).length!==Object.keys(H).length||Object.keys(newH).some(p=>H[p]!==newH[p]);
     const needPush=j.same?changedVsBase:(remoteHash===null||mh!==remoteHash);
-    if(needPush){const p=await call('POST',{base:j.ver,state:merged});if(p.conflict){again=true;return}ver=p.ver}else ver=j.ver;
+    if(needPush){const p=await call('POST',{base:j.ver,state:merged});if(p.conflict){again=true;return}ver=p.revertido?-1:p.ver;if(p.revertido)again=true}else ver=j.ver;
     H=newH;put(BASE,J({ver,h:H}));synced=true;setStatus('ok');
     if(!j.same||needPush)window.dispatchEvent(new CustomEvent('uci:sync-changed'));
   }catch(e){if(!e.quiet){console.warn('sync',e);setStatus('offline')}}
@@ -90,7 +97,17 @@ window.addEventListener('online',()=>soon(200));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(200)});
 setInterval(()=>{if(document.visibilityState==='visible')sync()},15000);
 async function setKey(v){clave=String(v||'').trim();needKey=false;off=false;put(KEY,clave);try{await call('GET');ver=ver;soon(50);return true}catch(e){if(needKey){put(KEY,'');clave='';}return !needKey}}
+// 🔑 Entrar como coordinador en este equipo (guarda la clave del personal para volver a ella al salir)
+async function loginCoord(v){v=String(v||'').trim();if(!v)return false;
+  if(!enabled||off)return true;                                   // sin servidor (archivo local): no hay roles
+  try{const r=await fetch(API+'?ver=-2&t='+Date.now(),{headers:{'X-Clave':v},cache:'no-store'});const j=await r.json().catch(()=>null);
+    if(!r.ok||j?.rol!=='coordinador')return false;
+    if(rol!=='coordinador'&&clave)put(STAFF,clave);
+    clave=v;put(KEY,v);needKey=false;rol='coordinador';put(ROLE,rol);window.dispatchEvent(new CustomEvent('uci:rol',{detail:{rol}}));soon(50);return true}
+  catch(e){return false}}
+function logoutCoord(){const s=get(STAFF);if(!s)return false;clave=s;put(KEY,s);put(STAFF,'');rol='personal';put(ROLE,rol);
+  window.dispatchEvent(new CustomEvent('uci:rol',{detail:{rol}}));soon(50);return true}
 function start(){if(!enabled)return;if(!clave){fetch(API+'?ver=-2',{cache:'no-store'}).then(r=>{if(r.status===401){needKey=true;window.dispatchEvent(new CustomEvent('uci:sync-changed'))}else off=true}).catch(()=>{});return}soon(300)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(start,400));else setTimeout(start,400);
-window.UciSync={get enabled(){return enabled&&!off},get status(){return status},get synced(){return synced||!enabled||off},needKey:()=>enabled&&!off&&needKey,setKey,sync:()=>sync(),_merge:merge,_hashes:hashes,_setH:h=>{H=h}};
+window.UciSync={get rol(){return enabled&&!off?rol:'coordinador'},isCoord:()=>!(enabled&&!off)||rol==='coordinador',canLogout:()=>!!get(STAFF),loginCoord,logoutCoord,get enabled(){return enabled&&!off},get status(){return status},get synced(){return synced||!enabled||off},needKey:()=>enabled&&!off&&needKey,setKey,sync:()=>sync(),_merge:merge,_hashes:hashes,_setH:h=>{H=h}};
 })();

@@ -185,3 +185,20 @@ Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **
 - Usa solo casos de demostración con códigos (sin nombres) y guarda en la pestaña (sessionStorage); no lee ni cambia los datos del inventario.
 - En el archivo único `_Abrir.html` el módulo va adentro (base64) y funciona sin internet.
 - Para actualizarlo: copiar de nuevo `index.html` y `src/*.js|css` del repositorio torre-predictiva a `app/torre/`, subir `CACHE` en `app/sw.js` y correr `node build_bundle.js`.
+
+## v9.7 — Torre de gestión: nueva interfaz
+- Un solo encabezado verde-azul con **6 grupos** en lugar de 13 pestañas: 🗓️ Hoy · 🧑‍⚕️ Pacientes · 💰 Costos y presupuesto · ❤️ Resultados en salud · 🧭 Cómo se conecta · 📚 Fuentes. Cada grupo muestra debajo sus partes con nombres en español (p. ej. «Seguimiento después de la UCI» en vez de «CDO Recovery Intelligence»).
+- **Hoy** abre con el **panel del turno**: camas ocupadas por servicio con barra de color (verde/naranja/rojo), pendientes abiertos por tipo y traslados en espera con las horas. Debajo siguen la bandeja de ronda y el hospital 3D.
+- Estilo claro con la letra y los colores de la app; tarjetas, botones y formularios más grandes y parejos.
+- Todo va en `app/torre/src/cdo-shell.js` y `cdo-shell.css` (capa aparte). El simulador original solo cambió en una línea: `CdoRoundQueue.getState()` para leer la bandeja. Sus 7 pruebas siguen pasando.
+- Al actualizar desde el repositorio torre-predictiva: conservar `cdo-shell.*`, sus dos líneas en `torre/index.html` y la línea `getState` en `round-queue.js`.
+
+## v9.8 — Todo en uno: panel del coordinador y dos claves
+- **Modo fácil = auxiliares.** El botón «🔒 Coordinador» ahora pide la clave del coordinador; con la clave del hospital no entra.
+- **Dos claves en el servidor** (`data/config.json`, fuera de GitHub): `clave` (personal) y `claveCoordinador`. Sin `claveCoordinador`, la clave del personal sirve para todo, como antes.
+  - Con la clave del personal se puede anotar gasto, contar, pedir, enviar, prestar y marcar camas. Los **insumos y precios, las plantillas, los ajustes, la revisión mensual y el reinicio** solo los cambia el coordinador: si otro equipo lo intenta, el servidor guarda lo demás y deja eso como estaba.
+  - «🔒 Salir del coordinador» devuelve el equipo a la clave del personal y al Modo fácil.
+- **Menú por tareas** (barra izquierda; en celular, barra abajo con hojas): 🏠 Hoy · 🛏 Pacientes y UCIs · 📦 Bodega e insumos · 💰 Costos y presupuesto · ⚙️ Ajustes y datos. Junta en un solo lugar las secciones de Inventario, el 3D, los precios y la Torre de gestión (marcada como «simulador»). Tiene buscador de opciones y recuerda la última parte abierta.
+- **Hoy · Resumen del día** (datos reales): camas ocupadas, gasto de hoy, gastado en el mes, pedidos por despachar, préstamos sin devolver, qué UCI ya anotó el gasto de hoy y atajos.
+- El título de arriba cambia según donde estés. Dentro de la app, la Torre ya no muestra su propio menú: la maneja el menú del coordinador.
+- Archivos: `app/coord.js`, `app/coord.css`; cambios en `api.php`, `sync.js`, `facil.js` y `torre/src/cdo-shell.*`.

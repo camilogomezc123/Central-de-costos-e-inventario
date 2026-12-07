@@ -1,0 +1,97 @@
+/* Torre de gestión UCI · estilo claro con los colores y la letra de la app Central de costos e inventario */
+body.cdo{--f:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;--ink:#10283a;--soft:#4d6676;--line:#d6e2e9;--bg:#eef3f6;--pri:#12665c;--pri2:#0e5249;--mint:#73e5ce;--card:#fff;
+  background:var(--bg)!important;color:var(--ink)!important;font:16px/1.55 var(--f)!important}
+body.cdo>header{display:none!important}
+body.cdo>main{max-width:1320px!important;padding:18px 22px 40px!important}
+body.cdo :is(h1,h2,h3,h4,h5,em){font-family:var(--f)!important;letter-spacing:-.01em}
+body.cdo :is(h2){font-weight:800!important;color:var(--ink)}
+body.cdo small{color:var(--soft)}
+
+/* ---- encabezado único con los 6 grupos ---- */
+.cdo-shell{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0b2337,#12344c);color:#eaf6f8;box-shadow:0 4px 18px #0b233740}
+.cdo-top{display:flex;align-items:center;gap:12px;max-width:1320px;margin:auto;padding:14px 22px 4px}
+.cdo-top b{display:block;font:800 19px/1.2 var(--f);color:#fff}
+.cdo-top small{display:block;color:#9fc0cf;font-size:12.5px}
+.cdo-logo{width:40px;height:40px;border-radius:11px;background:#73e5ce22;border:1px solid #73e5ce66;display:grid;place-items:center;font-size:21px}
+.cdo-embedded .cdo-top{display:none}
+.cdo-embedded .cdo-shell{display:none}
+body.cdo .cdo-shell nav{display:flex;gap:6px;max-width:1320px;margin:auto;padding:10px 22px;border:0}
+body.cdo .cdo-groups button{background:#ffffff12;color:#d9edf2;border:1px solid #ffffff26;border-radius:12px;padding:10px 15px;font:700 14.5px/1.2 var(--f);white-space:nowrap;cursor:pointer}
+body.cdo .cdo-groups button:hover{background:#ffffff22}
+body.cdo .cdo-groups button[aria-current=true]{background:var(--mint);color:#0b2337;border-color:var(--mint)}
+body.cdo .cdo-sub{background:#fff!important;max-width:none!important;padding:8px 22px!important;border-bottom:1px solid var(--line)!important;justify-content:center}
+body.cdo .cdo-sub[hidden]{display:none!important}
+body.cdo .cdo-sub button{background:#f1f6f8;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font:650 13.5px/1.2 var(--f);white-space:nowrap}
+body.cdo .cdo-sub button[aria-current=true]{background:var(--pri);color:#fff;border-color:var(--pri)}
+@media(max-width:760px){
+  .cdo-top{padding:10px 14px 0}.cdo-top small{display:none}
+  body.cdo .cdo-shell nav{overflow-x:auto;flex-wrap:nowrap;padding:8px 12px;scrollbar-width:none}
+  body.cdo .cdo-sub{justify-content:flex-start;padding:7px 12px!important}
+  body.cdo>main{padding:12px 10px 30px!important}
+}
+
+/* ---- tarjetas, botones, tablas y formularios ---- */
+body.cdo section,body.cdo .ep-card,body.cdo details.ep-card{background:var(--card);border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 2px 12px #0f2a3d0d}
+body.cdo button,body.cdo .upload{border-radius:10px;font-family:var(--f);font-weight:650;min-height:38px}
+body.cdo main button:not(.cdo-link):not([aria-current=true]):not(.primary){background:#fff;color:var(--pri2);border:1px solid #b7cdd3}
+body.cdo main button:not(.cdo-link):not([aria-current=true]):not(.primary):hover{background:#eef7f5;border-color:var(--pri)}
+body.cdo main button[aria-current=true],body.cdo main button.primary,body.cdo main button[aria-pressed=true]{background:var(--pri)!important;color:#fff!important;border-color:var(--pri)!important}
+body.cdo :is(input,select,textarea){border:1px solid #b7cdd3;border-radius:9px;padding:8px 10px;font-family:var(--f)}
+body.cdo :is(input,select,textarea):focus{outline:3px solid #73e5ce88;border-color:var(--pri)}
+body.cdo th{background:#eef5f4;color:var(--ink);font-weight:700}
+body.cdo td,body.cdo th{border-bottom:1px solid #e3ecf0}
+body.cdo summary{cursor:pointer;font-weight:700;color:var(--ink)}
+body.cdo a{color:var(--pri)}
+
+/* ---- «Hoy»: la torre deja de ser oscura y usa el mismo estilo claro ---- */
+body.cdo.tower-mode{background:var(--bg)!important;color:var(--ink)!important}
+body.cdo .camp-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:4px 0 12px}
+body.cdo .camp-head h2{font-size:clamp(22px,3vw,30px)!important;margin:2px 0!important}
+body.cdo .camp-head h2 em{font-style:normal;color:var(--pri)}
+body.cdo .camp-head p{margin:0;color:var(--soft)}
+body.cdo .camp-kicker{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--pri)}
+body.cdo #roundQueue{background:#f6faf9;border-color:var(--line);border-radius:16px}
+body.cdo #roundQueue .queue-head h3{font:800 clamp(20px,2.6vw,26px)/1.2 var(--f)!important;color:var(--ink)}
+body.cdo #queueCards{align-items:start}
+body.cdo #roundQueue .queue-card{border-radius:14px;border-left-width:6px;padding:14px;box-shadow:0 2px 8px #0f2a3d0d}
+body.cdo #roundQueue .queue-clinical{--queue-accent:#c2413b}
+body.cdo #roundQueue .queue-transfer{--queue-accent:#d9730d}
+body.cdo #roundQueue .queue-stay{--queue-accent:#2f6db5}
+body.cdo #roundQueue .queue-cost{--queue-accent:#7b4bb3}
+body.cdo .queue-tag{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em}
+body.cdo #roundQueue .queue-card h4{font:750 1.03rem/1.3 var(--f)!important}
+
+/* ---- panel del turno ---- */
+.cdo-today{margin:0 0 16px;padding:18px!important}
+.cdo-today-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.cdo-today-head small{font-size:11px;letter-spacing:.14em;font-weight:800;color:var(--pri)}
+.cdo-today-head h3{margin:2px 0 0;font:800 22px/1.2 var(--f)}
+.cdo-clock{background:#0b2337;color:#73e5ce;border-radius:12px;padding:9px 14px;font-weight:800;font-size:16px;white-space:nowrap}
+.cdo-today-grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}
+@media(max-width:980px){.cdo-today-grid{grid-template-columns:1fr}}
+.cdo-card{background:#f6faf9;border:1px solid var(--line);border-radius:14px;padding:14px}
+.cdo-card h4{margin:0 0 10px;font:800 15px/1.3 var(--f);display:flex;align-items:center;gap:8px}
+.cdo-n{margin-left:auto;background:#0b2337;color:#fff;border-radius:999px;padding:2px 11px;font-size:14px}
+.cdo-beds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.cdo-bed{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px}
+.cdo-bed span{font-size:13px;font-weight:700;color:var(--soft)}
+.cdo-bed b{font-size:26px;line-height:1;font-weight:900}
+.cdo-bed b small{font-size:13px;font-weight:700}
+.cdo-bed i{display:block;height:8px;border-radius:9px;background:#e3ecf0;position:relative;overflow:hidden}
+.cdo-bed i::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:#2f9e44;border-radius:9px}
+.cdo-bed.mid i::after{background:#f08c00}.cdo-bed.hi i::after{background:#e03131}
+.cdo-bed em{font-style:normal;font-size:12.5px;color:var(--soft)}
+.cdo-types,.cdo-waits{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cdo-types li{display:flex;align-items:center;gap:9px;font-weight:650;background:#fff;border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:7px 10px}
+.cdo-types li b{font-size:19px;min-width:20px}
+.cdo-types li.zero{opacity:.55}
+.cdo-waits li{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.cdo-waits li.zero{color:var(--soft)}
+.cdo-wait{font-weight:800;color:#d9730d}.cdo-wait.long{color:#e03131}
+.cdo-note{margin:8px 0 0;font-size:13.5px;color:var(--soft)}
+body.cdo .cdo-link{margin-top:10px;background:none!important;border:0!important;color:var(--pri)!important;font-weight:800;padding:4px 0;min-height:0;cursor:pointer}
+@media(max-width:560px){.cdo-beds{grid-template-columns:1fr 1fr 1fr}.cdo-bed b{font-size:21px}.cdo-today-head h3{font-size:19px}}
+body.cdo .atHead strong{font:800 22px/1.2 var(--f)!important;color:var(--ink)}
+body.cdo .atHead strong em{font-weight:600;font-style:normal;color:var(--soft)}
+body.cdo #atlas3D{background:#fff!important}
+body.cdo .camp-head h2 em{font-weight:800}

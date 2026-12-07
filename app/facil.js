@@ -29,11 +29,13 @@ function open(){if(!K()||!E())return setTimeout(open,200);put(MODE_KEY,'facil');
   root.hidden=false;document.documentElement.classList.add('easy-on');back.hidden=true;S={screen:'home'};paint()}
 function close(){put(MODE_KEY,'avanzado');if(root)root.hidden=true;document.documentElement.classList.remove('easy-on');back.hidden=false;window.scrollTo(0,0)}
 const back=document.createElement('button');back.type='button';back.id='easyBack';back.className='easy-back';back.hidden=true;back.innerHTML='🏠 <span>Modo fácil</span>';back.title='Volver a la pantalla sencilla de 4 botones';back.onclick=open;
-function goAdvanced(view){close();if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
+const isCoord=()=>!window.UciSync||window.UciSync.isCoord();
+function goAdvanced(view){if(!isCoord()){S.screen='coordclave';S.advView=view;S.claveErr='';paint();return}
+  close();if(window.UciCoord&&view){window.UciCoord.go(view);return}if(!view)return;document.querySelector('.tab[data-view="inventory"]')?.click();setTimeout(()=>document.querySelector(`#invNav [data-invview="${view}"]`)?.click(),80)}
 
 /* ---------- dibujo ---------- */
 function paint(){if(window.UciSync?.needKey())S.screen='clave';else if(S.screen==='clave')S.screen='home';if(S.screen==='home'&&!role())S.screen='rol';if(S.screen==='home'&&role()==='uci'&&!unit()){S.pickFor='mine';S.next='home';S.screen='uci'}
-  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci,recibir,pacientes,clave}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
+  const f={home,rol,uci:pickUnit,anotar,contar,prestamo,prestamoForm,gasto,listo,enviar,miuci,recibir,pacientes,clave,coordclave}[S.screen]||home;root.innerHTML=`<div class="ez-wrap">${f()}</div>`;root.scrollTop=0;window.scrollTo(0,0);
   const s=root.querySelector('[data-autofocus]');if(s&&matchMedia('(pointer:fine)').matches)s.focus()}
 const top=(title,backTo='home')=>`<div class="ez-top"><button type="button" class="ez-x" data-go="${backTo}">← Volver</button><h1>${title}</h1></div>`;
 const BIG=(c,go,ico,t,s)=>`<button type="button" class="ez-big ${c}" data-go="${go}"><span class="ez-ico">${ico}</span><span><b>${t}</b><small>${s}</small></span></button>`;
@@ -45,7 +47,7 @@ function home(){const k=K(),u=unit(),r=role(),name=k.st.operator?', '+esc(String
   return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola${name} 👋</h1><p>¿Qué vas a hacer?</p>${chip}${syncTxt()}</header>
   <div class="ez-menu">${btns}</div>
   <button type="button" class="ez-switch" data-role="${r==='bodega'?'uci':'bodega'}">🔄 Cambiar: ${r==='bodega'?'trabajo en una UCI':'trabajo en la bodega'}</button>
-  <button type="button" class="ez-adv" data-adv="1">⚙ Herramientas del coordinador <small>(avanzado)</small></button>`}
+  <button type="button" class="ez-adv" data-adv="1">🔒 Coordinador <small>(solo con su clave)</small></button>`}
 function rol(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>Hola 👋</h1><p>¿Dónde trabajas?</p></header>
   <div class="ez-menu"><button type="button" class="ez-big c5b" data-role="bodega"><span class="ez-ico">🏬</span><span><b>Trabajo en la BODEGA</b><small>Envío insumos a las UCI y cuento la bodega</small></span></button>
   <button type="button" class="ez-big c1" data-role="uci"><span class="ez-ico">🏥</span><span><b>Trabajo en una UCI</b><small>Anoto lo que se gasta y miro lo que tengo</small></span></button></div>
@@ -101,6 +103,10 @@ function pacientes(){const e=E(),u=unit();if(!S.beds){S.beds={};for(const r of e
   <div class="ez-beds">${ids.map(b=>`<div class="ez-bed ${S.beds[b]!=='vacia'?'on':''}"><b>Cama ${b+1}</b><div class="ez-prof">${PROF.map(([p,l,i])=>`<button type="button" class="${S.beds[b]===p?'sel':''} p-${p}" data-bed="${b}" data-prof="${p}" aria-pressed="${S.beds[b]===p}">${i} ${l}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="ez-foot"><button type="button" class="ez-save" data-save="pacientes">✅ GUARDAR</button></div>`}
 
+function coordclave(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>🔒 Solo el coordinador</h1><p>Esta parte es para el coordinador. Escribe su clave.</p></header>
+  <input type="password" class="ez-search" data-coordclave="1" placeholder="Clave del coordinador" autocomplete="current-password" data-autofocus="1"/>${S.claveErr?`<p class="ez-err">${esc(S.claveErr)}</p>`:''}
+  <div class="ez-foot"><button type="button" class="ez-save" data-save="coordclave">✅ ENTRAR</button></div>
+  <button type="button" class="ez-adv" data-go="home">🏠 Volver al inicio</button>`}
 function clave(){return `<header class="ez-head"><div class="ez-brand">🏥 UCI Occidente</div><h1>🔑 Clave del hospital</h1><p>Escríbela una sola vez en este equipo. Te la da el coordinador.</p></header>
   <input type="password" class="ez-search" data-clave="1" placeholder="Clave" autocomplete="current-password" data-autofocus="1"/>${S.claveErr?`<p class="ez-err">${esc(S.claveErr)}</p>`:''}
   <div class="ez-foot"><button type="button" class="ez-save" data-save="clave">✅ ENTRAR</button></div>`}
@@ -219,6 +225,7 @@ function onClick(e){const b=e.target.closest('button');if(!b)return;const d=b.da
   if(d.sheet==='recibir'){const r=e2.receive(Object.entries(S.rec).map(([id,qty])=>({id,qty})),S.recSrc);closeSheet();S.done={msg:`Se sumaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a la bodega (<b>${money(r.value)}</b>).`,again:'enviar',againTxt:'🚚 Ahora enviar a una UCI'};S.screen='listo';paint();return}
   if(d.prof){S.beds[d.bed]=d.prof;const y=root.scrollTop,wy=window.scrollY;paint();root.scrollTop=y;window.scrollTo(0,wy);return}
   if(d.save==='pacientes'){const u=unit(),cur=Object.fromEntries(e2.beds(u).map(r=>[r.bed,r.profile])),ch=Object.fromEntries(Object.entries(S.beds).filter(([b,p])=>cur[b]!==p));e2.setBeds(u,ch);const made=e2.runDaily();const occ=Object.values(S.beds).filter(p=>p!=='vacia').length;S.done={msg:`Quedó guardado: <b>${occ}</b> ${occ===1?'paciente':'pacientes'} en ${esc(e2.unitName(u))}. Cada día se descuenta solo lo que gasta cada uno según su condición.${made?` Hoy ya se descontaron ${made} registros.`:''}`,again:'miuci',againTxt:'📋 Ver Mi UCI'};S.screen='listo';paint();return}
+  if(d.save==='coordclave'){const v=root.querySelector('[data-coordclave]')?.value.trim();if(!v)return;b.disabled=true;window.UciSync.loginCoord(v).then(ok=>{if(ok){S.screen='home';goAdvanced(S.advView==='1'?null:S.advView)}else{S.claveErr='Esa no es la clave del coordinador.';paint()}});return}
   if(d.save==='clave'){const v=root.querySelector('[data-clave]')?.value.trim();if(!v)return;b.disabled=true;window.UciSync.setKey(v).then(ok=>{S.claveErr=ok?'':'Esa clave no es. Pregúntale al coordinador.';S.screen=ok?'home':'clave';paint()});return}
   if(d.sheet==='enviar'){const u=S.dest,r=e2.sendToUnit(u,Object.entries(S.env).map(([id,qty])=>({id,qty})));closeSheet();S.done={msg:`Se enviaron <b>${r.n}</b> ${r.n===1?'insumo':'insumos'} a <b>${esc(e2.unitName(u))}</b> por <b>${money(r.value)}</b>. Ya salieron de la bodega y entraron a la UCI.`,again:'enviar',againTxt:'🚚 Enviar a otra UCI'};S.screen='listo';paint();return}
   if(d.day){S.day=d.day;paint();return}
@@ -257,7 +264,9 @@ function onChange(){}
 function daily(){try{if(window.UciSync?.enabled&&!window.UciSync.synced)return;E()?.runDaily()}catch(e){console.error(e)}}
 window.addEventListener('uci:sync-changed',()=>{daily();if(root&&!root.hidden&&['home','miuci','gasto','prestamo','clave'].includes(S.screen)&&!root.querySelector('.ez-sheet:not([hidden])'))paint()});
 setInterval(daily,30*60000);
-function init(){setTimeout(daily,1500);document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'){back.hidden=false;return}open()}
+function init(){setTimeout(daily,1500);document.body.appendChild(back);if(get(MODE_KEY)==='avanzado'&&isCoord()){back.hidden=false;return}open()}
+// Si este equipo deja de ser del coordinador (salió o cambió la clave), vuelve a la pantalla sencilla.
+window.addEventListener('uci:rol',e=>{if(e.detail?.rol!=='coordinador'&&(!root||root.hidden))open()});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(init,50));else setTimeout(init,50);
 window.UciFacil={open,close};
 })();
