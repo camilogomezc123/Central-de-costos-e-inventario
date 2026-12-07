@@ -1,0 +1,27 @@
+#roundQueue{color:#183c36;background:#f0f6ef;border:1px solid #c1d8ca;border-radius:16px;padding:clamp(12px,2.4vw,23px);margin:10px 0 15px}
+#roundQueue h3,#roundQueue h4,#roundQueue p{margin:0 0 7px}
+#roundQueue .queue-head{display:flex;justify-content:space-between;align-items:start;gap:12px;flex-wrap:wrap}
+#roundQueue .queue-head h3{font:600 clamp(20px,3vw,32px) Georgia;color:#173d34}
+#roundQueue .queue-head small{font-weight:700;letter-spacing:.09em;color:#2c6253}
+#roundQueue .queue-head output{font-weight:750;color:#163c36}
+#roundQueue .queue-tools,#roundQueue .queue-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:.4rem 0}
+#roundQueue .queue-tools label,#roundQueue .queue-actions label{color:#183c36;font-size:.9rem;display:flex;gap:6px;align-items:center}
+#roundQueue :is(button,select),#queueMapMode button{color:#1b453b;background:#fff;border:1px solid #a3bfb3;border-radius:8px;padding:.4rem .65rem;font:inherit;line-height:1.25}
+#roundQueue button:hover,#queueMapMode button:hover{background:#eaf3ed}
+#roundQueue button:focus-visible,#roundQueue select:focus-visible,#queueMapMode button:focus-visible{outline:3px solid #206251;outline-offset:2px}
+#queueCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px;margin:.55rem 0}
+#roundQueue .queue-card{min-width:0;border:1px solid #c7d9ce;border-left:4px solid var(--queue-accent,#377765);border-radius:10px;background:#fff;padding:11px;overflow-wrap:anywhere}
+#roundQueue .queue-card h4{font:650 1rem/1.3 system-ui}
+#roundQueue .queue-clinical{--queue-accent:#a64845}
+#roundQueue .queue-transfer{--queue-accent:#98601d}
+#roundQueue .queue-stay{--queue-accent:#406387}
+#roundQueue .queue-cost{--queue-accent:#6c5181}
+.queue-tag{display:block;font-size:.76rem;font-weight:750;color:var(--queue-accent,#377765);margin-bottom:4px}
+.queue-owner,.queue-phases,.queue-empty{font-size:.89rem;line-height:1.35}
+.queue-phases,.queue-history-row{background:#edf5f0;border-radius:6px;padding:7px}
+.queue-history-row{margin:8px 0}
+.queue-defer summary,#roundQueue>details summary{cursor:pointer;font-weight:600}
+#queueMapMode{padding:9px;background:#e3f0e9;color:#183c36;border-radius:8px;margin:6px 0}
+#queueMapMode button{margin-left:5px}
+#queueUpdate:not(:empty){padding:.38rem .5rem;background:#e0eee6;border-radius:5px}
+#queueTitle,#queueMapMode{scroll-margin-top:85px}

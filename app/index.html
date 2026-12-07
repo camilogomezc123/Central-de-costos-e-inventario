@@ -45,6 +45,7 @@
       <button class="tab" data-view="inventory" role="tab" aria-selected="false">📦 <span>Inventario</span></button>
       <button class="tab" data-view="inputs" role="tab" aria-selected="false">💲 <span>Precios de insumos</span></button>
       <button class="tab" data-view="method" role="tab" aria-selected="false">📘 <span>Cómo se calcula</span></button>
+      <button class="tab" data-view="torre" role="tab" aria-selected="false">🏢 <span>Torre de gestión</span></button>
       <div class="tabs-filler"></div><span class="subtitle-pill" id="selectedUnitBadge">NEURO · 8 CAMAS</span>
     </div>
 
@@ -114,6 +115,11 @@
       <div class="inv-title"><div><div class="eyebrow">BODEGA Y UCI</div><h2>Inventario</h2><p>Consulta existencias, pide insumos a bodega y registra lo que se gasta en cada cama. Datos base: inventario de noviembre de 2026.</p></div><div class="inv-head-actions"><label class="inv-loc-label" for="invLocation">Ver:</label><select id="invLocation" aria-label="Bodega o UCI"></select><button id="invSnapshotInfo" type="button" class="inv-btn secondary">ⓘ ¿De dónde salen los datos?</button></div></div>
       <div class="inv-tabs" id="invNav"><button class="chosen" data-invview="bodega">📦 Existencias</button><button data-invview="hojas">📗 Hojas del archivo</button><button data-invview="planilla">🗓 Planilla semanal</button><button data-invview="cierre">✅ Cierre y pedido</button><button data-invview="conteo">🔢 Conteo rápido</button><button data-invview="pedidos">📋 Pedir insumos</button><button data-invview="despachos">🚚 Despachar pedidos</button><button data-invview="cruce">📊 Consumo vs. bodega</button><button data-invview="prestamos">🤝 Préstamos</button><button data-invview="paciente">🛏 Consumo por cama</button><button data-invview="registro">✎ Consumo del área</button><button data-invview="costomes">💰 Costo mensual</button><button data-invview="informes">📊 Informes</button><button type="button" class="inv-more-toggle" id="invMoreToggle" aria-expanded="false">⋯ Más opciones</button><span class="inv-more" id="invMore" hidden><button data-invview="movimientos">↔ Entradas y traslados</button><button data-invview="prevision">◴ Proyección 7 días</button><button data-invview="plantillas">⚙ Insumos por tipo de paciente</button><button data-invview="unidades">📏 Unidades y metas</button><button data-invview="archivo">📥 Importar / exportar el archivo de Excel</button><button class="inv-btn secondary" id="invBackup" type="button">💾 Guardar copia de seguridad</button><label class="inv-btn secondary" for="invImport">📂 Recuperar copia</label><input type="file" accept="application/json" id="invImport" hidden /></span></div>
       <div class="inv-live-row"><div id="invLive" class="eyebrow">Guardado en este equipo</div><button id="invUndo" type="button" class="inv-btn secondary inv-undo" hidden>↶ Deshacer</button></div><div id="invNotice" role="status" aria-live="polite" hidden></div><div id="invBody"></div>
+    </section>
+
+    <section id="torreView" class="view-section torre-view" hidden>
+      <div class="torre-bar"><div><strong>🏢 Torre de gestión UCI</strong><span>Simulador de trayectorias, ocupación por pisos, traslados, costos y seguimiento PosUCI. Usa casos de demostración, no pacientes reales.</span></div><a id="torreFull" href="./torre/index.html" target="_blank" rel="noopener">Abrir en pantalla completa ↗</a></div>
+      <iframe id="torreFrame" title="Torre de gestión UCI"></iframe>
     </section>
 
     <section id="methodView" class="view-section inner-page" hidden>

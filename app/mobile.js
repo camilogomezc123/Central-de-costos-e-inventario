@@ -47,6 +47,7 @@ function build(){
   sheet.innerHTML=`<div class="m-sheet-card" role="dialog" aria-label="Más opciones"><div class="m-grip"></div><h3>Más opciones</h3>
     <button type="button" data-act="cons">📥 <span>Descargar consolidado (Excel o PDF)</span></button>
     <button type="button" data-act="inputs">💲 <span>Precios de insumos</span></button>
+    <button type="button" data-act="torre">🏢 <span>Torre de gestión (simulador)</span></button>
     <button type="button" data-act="method">📘 <span>Cómo se calcula (cambiar valores)</span></button>
     <button type="button" data-act="guide">▶ <span>Recorrido guiado</span></button>
     <button type="button" data-act="help">? <span>Ayuda</span></button>
@@ -56,7 +57,7 @@ function build(){
     <p class="m-sheet-note" id="mInstallHint"></p>
     <button type="button" data-act="close" class="m-close">Cerrar</button></div>`;
   sheet.addEventListener('click',e=>{if(e.target===sheet)return closeSheet();const a=e.target.closest('button')?.dataset.act;if(!a)return;closeSheet();
-    if(a==='method'||a==='inputs'){document.body.classList.remove('m-bed');clickTab(a);setActive('more');window.scrollTo(0,0)}
+    if(a==='method'||a==='inputs'||a==='torre'){document.body.classList.remove('m-bed');clickTab(a);setActive('more');window.scrollTo(0,0)}
     else if(a==='help')$('#helpModal')&&($('#helpModal').hidden=false);
     else if(a==='guide')window.UciUI?.startGuide();
     else if(a==='cons')window.UciUI?.openConsolidado();

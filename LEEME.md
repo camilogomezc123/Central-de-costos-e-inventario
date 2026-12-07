@@ -178,3 +178,10 @@ Todo lo demás (3D, hojas del archivo, informes, Excel, unidades…) está en **
 - Etiquetas grandes sin abreviaturas («Cama 2 · Traqueostomía»).
 - **☰ Ver como lista**: cuadros de colores sin 3D, más liviano. En celulares abre así por defecto.
 - Con datos compartidos ya no se pide la copia semanal (el servidor guarda un respaldo diario) y el aviso dice «Datos compartidos».
+
+## v9.6 — Módulo Torre de gestión (torre-predictiva)
+- Nueva pestaña **🏢 Torre de gestión** (en celular: ☰ Más → Torre de gestión). Trae el simulador del repositorio `camilogomezc123/torre-predictiva`: trayectoria individual, hospital 3D por pisos, bandeja de ronda, traslados, estancia y riesgos, predicción y costo, presupuesto, economía en salud (QALY/DALY) y fuentes.
+- Va en `app/torre/` (copia de `index.html` y `src/`) y se abre en un marco aparte la primera vez que se entra, para que su código no se mezcle con el del inventario. También hay «Abrir en pantalla completa».
+- Usa solo casos de demostración con códigos (sin nombres) y guarda en la pestaña (sessionStorage); no lee ni cambia los datos del inventario.
+- En el archivo único `_Abrir.html` el módulo va adentro (base64) y funciona sin internet.
+- Para actualizarlo: copiar de nuevo `index.html` y `src/*.js|css` del repositorio torre-predictiva a `app/torre/`, subir `CACHE` en `app/sw.js` y correr `node build_bundle.js`.
